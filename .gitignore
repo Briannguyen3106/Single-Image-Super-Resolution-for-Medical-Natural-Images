@@ -1,0 +1,25 @@
+# Large datasets; keep reproducible split manifests
+/data/*
+!/data/splits/
+/data/splits/*
+!/data/splits/*.json
+
+# Generated results and model checkpoints
+/outputs/
+*.pt
+*.pth
+*.ckpt
+*.zip
+
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+
+# Local credentials
+.env
+.env.*
+!.env.example
