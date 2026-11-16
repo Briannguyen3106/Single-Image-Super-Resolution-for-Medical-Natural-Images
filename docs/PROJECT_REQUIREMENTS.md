@@ -80,8 +80,9 @@ K1–K7 vẫn là tiêu chí làm việc hiện hành; xác minh PDF không tự
 
 Người dùng muốn quay lại SRResNet để chọn nền có căn cứ, rồi cân nhắc cải tiến sau baseline.
 Khảo sát đã có ở [báo cáo cấu hình](research/2026-11-16-srresnet-div2k-x4-survey.md).
-BasicSR Modified SRResNet là ứng viên khuyến nghị, chưa phải lựa chọn đã chốt.
-Kiến trúc, mức tái lập/adaptation, ngân sách và điều kiện dừng cần được thống nhất trước notebook mới.
+Người dùng đã chốt baseline BasicSR Modified SRResNet noBN1Mupdate trên Kaggle T4 và đồng ý soạn notebook.
+[Quyết định triển khai](decisions/2026-11-16-srresnet-baseline-rebuild.md) ghi recipe/adaptation và ranh giới thực thi.
+Đang xét lại cả hai mô hình; hiện chỉ triển khai baseline SRResNet mới, chưa chốt recipe SRGAN mới.
 Không bỏ kết quả best792/B260/B833, không tự mở training hoặc đổi sang bài toán khác.
 
 Khi cập nhật kế hoạch, ghi rõ nhãn **đề chính thức**, **nhóm đã thống nhất** hoặc **đề xuất**.

@@ -13,15 +13,18 @@ Không đổi trạng thái model hay xác nhận kết quả mới từ việc 
 
 ## Việc cần tiếp tục
 
-**Ưu tiên hiện tại: quay lại SRResNet, khảo sát cấu hình DIV2K Bicubic×4 trước khi train mới.**
-Người dùng muốn chọn bản nền có căn cứ và khảo sát cải tiến để thử sau baseline.
-[Khảo sát ngày16/11](docs/research/2026-11-16-srresnet-div2k-x4-survey.md) đã đối chiếu nguồn/config/log và kỹ thuật bổ sung.
-Ứng viên khuyến nghị là BasicSR Modified SRResNet; chưa được chọn thay cho bản cóBN.
-Chưa chốt kiến trúc, ngân sách hoặc recipe chạy; chưa soạn notebook/training SRResNet mới.
+**Đang xét lại quy trình xây dựng cả SRResNet và SRGAN; hiện triển khai baseline SRResNet mới.**
+Người dùng đã chốt Modified SRResNet noBN,16block/64feature, train từ đầu trên Kaggle T4 FP32.
+Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate.
+Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
+[Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
+[Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) được soạn để người dùng kiểm tra ngắn rồi chạy/nối nhiều phiên.
+Assistant chỉ kiểm tra tĩnh; chưa có preflight, tốc độ hoặc kết quả training baseline mới được xác nhận.
+[Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.
 Nhận định chính: thiếu liên kết từ căn cứ cấu hình, câu hỏi, ngân sách đến tiêu chí chọn/dừng.
-Đề xuất trong báo cáo chưa là kế hoạch đã chốt; chưa quyết định train lại/train thêm hoặc đổi nguồn.
+Các đề xuất khác trong báo cáo vẫn chưa được chốt; baseline mới theo quyết định riêng ở trên.
 Trước khi soạn notebook/thí nghiệm mới, assistant phải trình bày hướng và chờ người dùng đồng ý.
 
 **Phần SRGAN còn mở, giữ làm bằng chứng khi quay lại sau lựa chọn nền SRResNet.**
@@ -51,7 +54,9 @@ B260/B833 còn sọc trong ảnh đã xem và chưa được người dùng ch�
 
 Trạng thái này dựa trên workspace và kết quả đã báo. Các thành phần đã có vẫn được dùng để hoàn thành K1–K7.
 
-## Thành phần đã có bằng chứng
+## Thành phần cũ đã có bằng chứng, giữ làm lịch sử
+
+Theo yêu cầu người dùng, lập luận cho lượt xây dựng mới như bắt đầu lại; không xóa thành phần cũ.
 
 - Môi trường local GPU và Kaggle đã chạy thực nghiệm.
 - Đủ800 cặp train và100 cặp official, manifest750/50 và pipeline paired crop/augmentation.
@@ -77,7 +82,7 @@ Checkpoint, điểm số, báo cáo và giới hạn từng phép so tra tại [
 ## Quyết định còn mở
 
 - Model/checkpoint SRGAN cuối, bộ ảnh/crop đại diện và mức lỗi thị giác chấp nhận được.
-- Nền SRResNet cóBN hay Modified noBN, recipe/lịch/budget và cải tiến đầu tiên sau baseline.
+- Kết quả preflight/baseline1M mới; cải tiến đầu tiên hoặc refinement sau baseline nếu có căn cứ.
 - Thiết bị, định dạng/kích thước ảnh hỗ trợ và thời gian xử lý chấp nhận được.
 - Framework giao diện và cách chạy ứng dụng.
 

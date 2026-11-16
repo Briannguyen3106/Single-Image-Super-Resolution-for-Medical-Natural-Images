@@ -2,6 +2,9 @@
 
 Ngày: 16/11/2026. Người dùng đã gửi PDF đề chính thức và yêu cầu làm rõ các file Markdown.
 
+Ghi nhận này mô tả thời điểm vừa nhận đề. Quyết định sau đó về noBN/1Mupdate ở
+[baseline xây lại](2026-11-16-srresnet-baseline-rebuild.md); không hiểu trạng thái chưa chốt bên dưới là hiện tại.
+
 ## Căn cứ mới
 
 Đã đọc toàn bộ text PDF và kiểm tra hình trang1/7/15.

@@ -71,12 +71,13 @@ ESRGAN/Real-ESRGAN, diffusion, blind degradation và ảnh y tế cần quyết 
 Đề không quy định số epoch/update, cấu hình BN/noBN hoặc yêu cầu đạt SOTA.
 Lộ trình học tám phase ban đầu tra tại [lịch sử kế hoạch](docs/history/2026-11-16-before-reorganization/plainning.before.md).
 
-## Hướng đang xem xét
+## Hướng đã chốt cho giai đoạn xây lại
 
-Người dùng muốn quay lại chọn nền SRResNet có căn cứ, rồi cân nhắc kỹ thuật nâng chất lượng.
-[Khảo sát cấu hình](docs/research/2026-11-16-srresnet-div2k-x4-survey.md) là đề xuất, chưa chốt noBN hoặc lượt train mới.
-Trước notebook mới, thống nhất kiến trúc, data/protocol, nguồn recipe, ngân sách và điều kiện dừng.
-Giữ kết quả cũ để đối chiếu; không dùng việc đọc đề làm lý do tự train lại hoặc mở nhiều thí nghiệm.
+Xét lại quy trình xây dựng cả SRResNet/SRGAN; hiện làm baseline Modified SRResNet noBN từ đầu.
+Người dùng đã đồng ý recipe1Mupdate trên Kaggle T4, checkpoint đầy đủ để nối phiên.
+[Quyết định cấu hình](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md) là chuẩn triển khai lượt mới.
+Sau kiểm tra ngắn và baseline mới, mới quyết định cải tiến hoặc recipe SRGAN tiếp theo.
+Giữ kết quả cũ như lịch sử; chưa coi baseline mới đạt từ bằng chứng cũ hoặc từ việc soạn notebook.
 
 ## Cách quản lý công việc
 

@@ -1,0 +1,66 @@
+# Bàn giao baseline Modified SRResNet mới
+
+Ngày soạn: 16/11/2026. Phê duyệt cấu hình ở
+[quyết định baseline](../decisions/2026-11-16-srresnet-baseline-rebuild.md).
+
+## Vị trí trong project
+
+Ta đang xét lại việc xây dựng **SRResNet và SRGAN**. Hiện làm baseline MSRResNet noBN
+từ đầu; chưa thiết kế/chạy lại SRGAN mới. Kết quả cũ được giữ làm lịch sử.
+Notebook mới: [Lesson24](../../lesson_24_msrresnet_baseline_kaggle.ipynb).
+
+Đây là baseline reconstruction theo recipe nguồn có điều chỉnh data/sampler;
+không phải reproduction hoàn toàn hoặc lời hứa đạt model zoo.
+Không thêm EMA/FFT/VGG/GAN vào lượt baseline đã chốt.
+
+## Trình tự người dùng chạy
+
+1. Import notebook vào Kaggle; gắn DIV2K training HR/LR Bicubic×4. Chọn T4, bật Internet cho LPIPS lần đầu.
+2. Mục1: fresh để RESUME_FROM=None. Có đường dẫn ghi đè nếu nhiều bản dữ liệu; không nạp checkpoint cũ.
+3. Mục2–4: kiểm800cặp, xem crop, xác nhận model/split/recipe và update0 hoặc update resume.
+4. Mục5: chạy preflight trên model riêng; kiểm forward/backward và save/load so với chạy liền.
+5. Mục6: chạy kiểm direct/tiled, core256/64, LPIPS CPU/backend. Nếu không đạt, gửi output, không nới ngưỡng.
+6. Mục7: hoàn tất validation0 (hoặc validation pending của checkpoint resume).
+7. Đọc kết quả kiểm tra rồi đổi RUN_LONG_TRAINING=True ở mục8 để chạy lượt chính.
+8. Sau khi dừng chủ động hoặc có lỗi/ngắt, dùng mục9 xuất gói từ last đã commit.
+   Tải ZIP và kiểm file đã tải, hoặc lưu version Kaggle có output và xác nhận file hiện diện.
+
+Không đổi batch/crop/precision để chữa OOM trong cùng lượt. Báo lỗi và thống nhất phương án trước.
+Mặc định chạy cả notebook với cờ dài=False chỉ làm setup/preflight/validation và xuất gói, không train1M.
+Preflight vẫn có các update thử trên model riêng khi **người dùng** thực thi; lượt chính không tiến.
+
+## Nối phiên
+
+- Mỗi phiên ghi thư mục vật lý mới; logical_run_id giữ nguyên khi resume.
+- Last định kỳ1.000update; validation5.000update có cờ pending và commit sau đủ50ID.
+- Chọn RESUME_FROM là last.pt hoặc ZIP Lesson24 mới nhất đã lưu, không là best.pt inference.
+- Checkpoint chứa model, Adam, scheduler, update, history/best, RNG và next_sample_index.
+- Lấy mẫu theo chỉ số toàn cục không phụ thuộc trạng thái worker prefetch; đây là adaptation của project.
+- Khi có lỗi/ngắt bất ngờ trong training, không tiếp tục RAM; restart kernel và nạp last đã commit.
+- Last chứa bản best để phục hồi best.pt/file metadata khi thao tác ghi file phụ bị ngắt.
+- Các folder preview dở có thể tồn tại; chỉ dùng validation được dẫn trong history đã commit để kết luận.
+- Khác phần cứng/phiên bản không được hứa bitwise. Code kiểm recipe/catalog/update trước khi nối.
+- Mốc10,5giờ tính từ setup notebook; nếu GPU đã chạy lâu trước setup, cần chừa thêm thời gian.
+  Đây là mốc vận hành phiên; không dừng baseline vì đã dùng hết một phiên.
+
+## Protocol và nguồn
+
+- Primary:50ảnh nội bộ, RGBfloat clamp[0,1], PSNR, Gaussian SSIM mean full map và LPIPS AlexNet0.1 toàn ảnh.
+- Secondary:PSNR RGBuint8 crop4; không dùng nó thay primary để chọn best hoặc so lẫn bảng.
+- Preview0007/0518/0575 có thể chỉnh trong cell setup; không gọi là mẫu ngẫu nhiên đại diện toàn tập.
+- Model/helper/scheduler trích BasicSR b638e0e; AST đối chiếu nguồn, bỏ namespace helper duy nhất.
+- Loss mean theo log001. Nguồn/codehash/license được lưu trong notebook và gói kết quả.
+- Full-image crop sampling750/50 khác subimages800 của nguồn. Catalog kiểm tên/kích thước/số byte,
+  không phải hash nội dung toàn800ảnh; resume phải gắn đúng dataset, không chỉ một bộ ảnh cùng tên.
+
+## Trạng thái bàn giao
+
+**Đã làm:** soạn notebook và tài liệu; kiểm schema/cú pháp, AST model/helper/scheduler so nguồn;
+rà tĩnh vị trí sampler, ranh giới update/validation và gói resume.
+[Audit tĩnh](../../outputs/code_audit/lesson24_static_delivery_audit.json) ghi hash notebook và phạm vi kiểm tra.
+
+**Chưa làm:** chạy bất kỳ cell, tạo/nạp model, forward/backward, thử resume thực thi,
+đo trên T4, validation hoặc training của baseline mới. Những kiểm tra trong mục5–7 chờ người dùng chạy.
+
+Hoàn tất1M rồi cùng đọc đường học/ảnh trước khi quyết định refinement, cải tiến hoặc SRGAN mới.
+Không tự dùng0,02dB làm early stopping vì ngưỡng này chưa được chốt.

@@ -1,12 +1,14 @@
 # Khảo sát cấu hình SRResNet trên DIV2K Bicubic ×4 và hướng cải tiến
 
-Ngày khảo sát: 16/11/2026. Trạng thái: nghiên cứu/đề xuất, chưa chốt cấu hình hoặc ngân sách chạy.
+Ngày khảo sát: 16/11/2026. Trạng thái lúc khảo sát: nghiên cứu/đề xuất; quyết định sau khảo sát được dẫn bên dưới.
 Theo yêu cầu mới, quay lại lựa chọn nền SRResNet trước; giữ checkpoint và kết quả cũ làm đối chiếu.
 Chỉ đọc nguồn, config, log và mã. Không tải trọng số SRResNet mới, không chạy model, benchmark hoặc training; không soạn notebook mới.
 
 Bổ sung sau khi nhận đề chính thức cùng ngày: [yêu cầu và phạm vi nhóm chọn](../PROJECT_REQUIREMENTS.md).
 Quay lại SRResNet/cải tiến sau baseline là hướng người dùng mong muốn; đề không bắt tìm cấu hình tốt nhất hoặc làm cải tiến.
-Khuyến nghị Modified noBN và các ngân sách trong khảo sát vẫn là đề xuất, chưa được người dùng chốt.
+Thời điểm viết khảo sát các khuyến nghị chưa được chốt. Sau đó người dùng đã đồng ý baseline noBN1M;
+[quyết định triển khai mới](../decisions/2026-11-16-srresnet-baseline-rebuild.md) thay trạng thái đề xuất cho riêng baseline này.
+Các cải tiến/budget bổ sung trong khảo sát vẫn chưa được duyệt.
 
 ## 1. Kết luận để ra quyết định
 
@@ -156,4 +158,5 @@ Recipe1M của nguồn dài gấp52,1lần19.200update SRResNet cũ; batch/crop/
 | N1 | [AdaptiveDropout2025](https://arxiv.org/html/2506.12738v1); code đã resolve e0461bbba2500211c984f0631463335c2fa8f888, chưa audit hết implementation |
 | N2 | [NTIRE2026 efficientSR,v1](https://arxiv.org/html/2604.03198v1), nguồn xu hướng mới; không phải recipe trực tiếp của SRResNet |
 
-Mốc nghiên cứu local: [báo cáo quy trình](../reviews/2026-11-16-process-and-configuration-review.md), [MODELScũ](../MODELS.md). Các khuyến nghị trong tài liệu này chờ người dùng chọn, không tự trở thành tiêu chí nghiệm thu mới.
+Mốc nghiên cứu local: [báo cáo quy trình](../reviews/2026-11-16-process-and-configuration-review.md), [MODELScũ](../MODELS.md).
+Baseline đã được chọn theo quyết định mới dẫn ở đầu; các khuyến nghị cải tiến còn lại vẫn chờ người dùng chốt.
