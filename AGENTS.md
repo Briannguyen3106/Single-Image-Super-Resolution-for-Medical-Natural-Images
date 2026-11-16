@@ -1,9 +1,45 @@
 # Project guidance
 
-Before working in this project, read `PROGRESS.md`, `TEACHING_GUIDE.md`, and `plainning.md` for the current learning state and agreed teaching approach.
+## Bắt đầu mỗi công việc
 
-- Teach in Vietnamese: purpose and role before mechanism, formulas, and code.
-- Deliver learning experiments as `.ipynb`; the user runs the cells. Do not execute training or notebook cells unless explicitly asked.
-- Use this primary project directory for artifacts. Preserve user notebook edits and outputs.
-- Do not interpret theoretical questions as requests for tuning or new experiments.
-- Update progress only from observed/reported evidence; do not assume a phase or download is complete.
+Đọc [PROGRESS.md](PROGRESS.md), [plainning.md](plainning.md) và
+[TEACHING_GUIDE.md](TEACHING_GUIDE.md) trước khi làm việc trong project.
+Ba file này chứa trạng thái hiện tại, tiêu chí nghiệm thu và vai trò/cách cộng tác.
+
+## Quy tắc bắt buộc
+
+- Dạy bằng tiếng Việt, giải thích mục đích và vai trò trước cơ chế, công thức, code.
+- Bài học/thí nghiệm được giao bằng `.ipynb`, người dùng chạy các cell.
+- Không tự thực thi cell, training hoặc benchmark trừ khi người dùng yêu cầu rõ.
+- Phân biệt câu hỏi lý thuyết với yêu cầu tuning hoặc mở thí nghiệm.
+- Trước notebook/thí nghiệm mới hoặc đổi hướng kỹ thuật, trình bày đề xuất và chờ người dùng đồng ý.
+- Phân biệt yêu cầu chính thức, lựa chọn nhóm đã chốt và đề xuất; K1–K7 không phải rubric giảng viên.
+- Dùng thư mục project này cho artifact và giữ sửa đổi/output của người dùng.
+- Đọc bản mới nhất trước khi sửa notebook hoặc tài liệu.
+- Chỉ cập nhật kết quả từ bằng chứng quan sát hoặc người dùng báo.
+- Ghi rõ phần soạn code, kiểm tra tĩnh và phần đã thực sự chạy.
+- Đề xuất train thêm phải gắn với tiêu chí còn thiếu, ngân sách và điều kiện kết thúc.
+- Mọi triển khai tham chiếu cần đối chiếu cả preprocessing, model, loss và đường chạy thực tế.
+- Giữ nguồn và định danh của code/cấu hình/checkpoint tái sử dụng.
+- Dùng Git local để theo dõi thay đổi theo quy ước đã thống nhất.
+- Push/publish và xóa dữ liệu cần yêu cầu rõ của người dùng.
+
+## Đọc chi tiết theo nhu cầu
+
+| Công việc | Đọc tiếp |
+| --- | --- |
+| Hiểu cấu trúc workspace | [README.md](README.md) |
+| Đối chiếu đề chính thức và phạm vi nhóm chọn | [Yêu cầu project](docs/PROJECT_REQUIREMENTS.md) |
+| Tìm checkpoint, metric, audit và nguồn kỹ thuật | [docs/MODELS.md](docs/MODELS.md) |
+| Hiểu lý do lựa chọn/phạm vi thay đổi | [Quyết định](docs/decisions/README.md) |
+| Tra sự kiện, lỗi hoặc bài học cũ | [Lịch sử](docs/history/README.md) |
+
+## Duy trì tài liệu
+
+- Mục tiêu và K1–K7 cập nhật ở plainning.md, trạng thái cập nhật ở PROGRESS.md.
+- Vai trò/cách dạy cập nhật ở TEACHING_GUIDE.md, dữ liệu model cập nhật ở docs/MODELS.md.
+- Quyết định quan trọng có lý do và nguồn bằng chứng trong docs/decisions/.
+- Chi tiết lịch sử lưu riêng và được dẫn tới khi cần.
+- Giữ các file hướng dẫn ở root dưới200 dòng, dùng câu ngắn và liên kết tới chi tiết.
+- Bản lưu nguyên gốc và báo cáo kỹ thuật có thể dài hơn.
+- Đường dẫn đọc thêm phải tồn tại và dẫn đúng nội dung được mô tả.

@@ -3,6 +3,10 @@
 Ngày: 16/11/2026. Người rà soát: assistant trong vai trò phụ trách kỹ thuật và hướng dẫn.
 Trạng thái: báo cáo chẩn đoán để cùng người dùng xem xét; các đề xuất chưa được phê duyệt thành kế hoạch mới.
 
+Bổ sung sau khi nhận PDF chính thức cùng ngày: [PROJECT_REQUIREMENTS.md](../PROJECT_REQUIREMENTS.md).
+Báo cáo gốc dưới đây dựa trên bằng chứng lúc rà soát; K1–K7 là tiêu chí nhóm.
+Nguồn PDF hiện xác nhận Application Track/Topic28, nhưng không bắt ablation, cải tiến hoặc ngưỡng epoch/update.
+
 ## 1. Kết luận chính
 
 **Vấn đề cốt lõi là thiếu một quy trình ra quyết định xuyên suốt từ mục tiêu → cấu hình có căn cứ → kiểm chứng → ngân sách → đánh giá → quyết định chuyển bước.**

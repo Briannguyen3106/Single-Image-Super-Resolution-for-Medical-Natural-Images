@@ -1,0 +1,18 @@
+# Quyết định của project
+
+Thư mục này lưu lý do và phạm vi những quyết định quan trọng.
+Mục tiêu hiện hành ở [plainning.md](../../plainning.md).
+Trạng thái và việc tiếp theo ở [PROGRESS.md](../../PROGRESS.md).
+
+| Ngày | Quyết định |
+| --- | --- |
+| 16/11/2026 | [Ưu tiên Application Track và engineering](2026-11-16-engineering.md) |
+| 16/11/2026 | [Đối chiếu đề chính thức, phân biệt yêu cầu và lựa chọn nhóm](2026-11-16-official-project-requirements.md) |
+
+## Khi cần ghi thêm
+
+Ghi một quyết định khi đổi phạm vi, tiêu chí nghiệm thu, model cuối hoặc pipeline nguồn.
+Nêu bối cảnh, lựa chọn đã chốt, lý do, ảnh hưởng và phần còn mở.
+Dẫn tới bằng chứng thay vì chép lại toàn bộ log.
+Một đề xuất đang nghiên cứu được ghi rõ trạng thái đề xuất.
+Quyết định mới thay thế mục cũ cần có đường dẫn tới quyết định bị thay thế.

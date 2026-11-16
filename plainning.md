@@ -1,488 +1,88 @@
-# Project #28 — High-Level Implementation & Learning Plan
-
-**Course:** IT3320E — Introduction to Deep Learning
-
-**Project Title:** Design and Evaluation of an End-to-End Deep Learning System for 4× Image Super-Resolution
-
-**Track:** Application Track
-
-**Status:** Initial project plan — có thể điều chỉnh sau khi benchmark phần cứng và thực nghiệm ban đầu.
-
----
-
-## 1. Project Overview
-
-### 1.1. Problem Statement
-
-Single-Image Super-Resolution (SISR) là bài toán tái tạo ảnh độ phân giải cao (High Resolution — HR) từ một ảnh đầu vào có độ phân giải thấp (Low Resolution — LR).
-
-Trong project này, nhóm xây dựng một hệ thống Deep Learning có khả năng upscale ảnh tự nhiên lên **4 lần kích thước mỗi chiều (×4)**.
-
-Ví dụ:
-
-- Input: ảnh RGB 256 × 256.
-- Output: ảnh RGB 1024 × 1024.
-
-Hai kiến trúc chính được triển khai là SRResNet và SRGAN.
-
-### 1.2. Project Objectives
-
-**Application Objective**
-
-Xây dựng một ứng dụng end-to-end cho phép người dùng:
-
-1. Upload ảnh có độ phân giải thấp.
-2. Lựa chọn phương pháp Super-Resolution.
-3. Thực hiện upscale ảnh ×4.
-4. Quan sát và so sánh kết quả từ các mô hình.
-5. Xem thời gian inference và tải xuống ảnh kết quả.
-
-**Technical Objective**
-
-Triển khai và đánh giá ba phương pháp:
-
-- Bicubic Interpolation — classical baseline.
-- SRResNet — deep reconstruction model.
-- SRGAN — GAN-based perceptual reconstruction.
-
-**Experimental Objective**
-
-Phân tích sự khác biệt giữa các phương pháp về:
-
-- Reconstruction fidelity.
-- Perceptual similarity.
-- Computational efficiency.
-
-Một câu hỏi kỹ thuật xuyên suốt project là:
-
-*How do different training objectives affect the reconstruction quality and perceptual characteristics of super-resolved images?*
-
-Đây là phần phân tích hỗ trợ việc lựa chọn giải pháp cho ứng dụng, không thay thế mục tiêu Application Track.
-
----
-
-## 2. Dataset & Experimental Setup
-
-### 2.1. Dataset chính: DIV2K
-
-**Source:** DIV2K Official Dataset
-
-Sử dụng cấu hình **DIV2K Bicubic ×4** do giảng viên đề xuất.
-
-Dataset gồm:
-
-- 800 ảnh training có cặp LR–HR.
-- 100 ảnh official validation có cặp LR–HR.
-- Official test set không được sử dụng cho việc đánh giá offline trong project này.
-
-Không cần gán nhãn thủ công vì ảnh HR đóng vai trò ground truth.
-
-### 2.2. Data Splitting Strategy
-
-| Dataset split       | Số ảnh | Mục đích                                         |
-| ------------------- | -----: | ------------------------------------------------ |
-| Internal Training   |    750 | Huấn luyện model                                 |
-| Internal Validation |     50 | Theo dõi training, chọn checkpoint, tuning       |
-| Final Evaluation    |    100 | Official DIV2K validation, dùng để đánh giá cuối |
-
-Việc chia 750/50 được thực hiện từ 800 ảnh training gốc, sử dụng random seed cố định.
-
-Không sử dụng 100 ảnh final evaluation để chọn hyperparameters.
-
-### 2.3. Data Processing
-
-Các công việc chính:
-
-- Download và kiểm tra cặp LR–HR.
-- Kiểm tra alignment và tỷ lệ upscale ×4.
-- Crop thành paired training patches.
-- Áp dụng augmentation đồng bộ giữa LR và HR.
-- Xây dựng PyTorch Dataset và DataLoader.
-
-**Out of scope ban đầu:** IXI Brain MRI, các degradation models phức tạp và real-world blind super-resolution.
-
----
-
-## 3. Learning & Implementation Roadmap
-
-Chúng ta sẽ triển khai theo 8 giai đoạn có thứ tự phụ thuộc.
-
-**Nguyên tắc cho mỗi giai đoạn:**
-
-Learn → Implement → Experiment → Explain → Complete.
-
-Một giai đoạn chỉ được xem là hoàn thành khi kết quả chạy được, có thể kiểm chứng và bạn giải thích được những lựa chọn kỹ thuật quan trọng.
-
-### Phase 0 — Environment Setup & Problem Understanding
-
-**Mục tiêu:** Hiểu bài toán và chuẩn bị môi trường trước khi bắt đầu phát triển.
-
-**Kiến thức cần học**
-
-- Khái niệm Image Super-Resolution.
-- Sự khác biệt giữa LR và HR.
-- Supervised Learning và ground truth.
-- Tensor, GPU, CUDA và cơ chế training cơ bản trong PyTorch.
-
-**Công việc triển khai**
-
-- Hoàn thiện PyTorch CUDA trong VS Code.
-- Kiểm tra GPU NVIDIA RTX 2050 (4 GB VRAM).
-- Khởi tạo Git repository và cấu trúc project.
-- Thử một phép tính tensor và một training loop nhỏ trên GPU.
-- Đọc phần giới thiệu của SRGAN paper để hiểu bài toán tổng thể.
-
-**Completion criteria**
-
-Có môi trường Python hoạt động ổn định, GPU được PyTorch nhận diện và một thử nghiệm tính toán trên GPU thành công.
-
-### Phase 1 — Data Pipeline & Classical Baseline
-
-**Mục tiêu:** Hiểu dữ liệu và có baseline đầu tiên trước khi huấn luyện neural network.
-
-**Kiến thức cần học**
-
-- Image representation: RGB channels, pixel values và image tensors.
-- Image interpolation, đặc biệt là Bicubic.
-- Dataset, DataLoader và augmentation.
-- Loss functions và evaluation metrics cơ bản.
-
-**Công việc triển khai**
-
-- Download DIV2K Bicubic ×4.
-- Tạo pipeline đọc paired LR–HR images.
-- Hiển thị các cặp ảnh để kiểm tra.
-- Implement Bicubic Interpolation.
-- Implement PSNR, SSIM và LPIPS bằng các thư viện đáng tin cậy.
-- Kiểm tra metric implementations trên các ảnh mẫu.
-
-**Completion criteria**
-
-Có thể lấy một ảnh LR, upscale bằng Bicubic và tính metrics bằng cách so sánh với ảnh HR.
-
-**Deliverable:** Working dataset pipeline + Bicubic baseline + evaluation module.
-
-### Phase 2 — Deep Learning Foundations & SRResNet Architecture
-
-**Mục tiêu:** Hiểu và xây dựng mô hình Super-Resolution đầu tiên.
-
-**Kiến thức cần học**
-
-- Forward propagation và backpropagation.
-- Convolutional Neural Networks.
-- Residual connections.
-- Upsampling và PixelShuffle.
-- Pixel-wise reconstruction loss.
-- Gradient descent và Adam optimizer.
-
-**Công việc triển khai**
-
-- Nghiên cứu kiến trúc SRResNet.
-- Implement generator architecture bằng PyTorch.
-- Kiểm tra input/output tensor shapes.
-- Xây dựng training loop với reconstruction loss.
-- Thử overfit một tập dữ liệu rất nhỏ để phát hiện lỗi implementation.
-- Quan sát gradient, loss và ảnh kết quả qua các bước training.
-
-**Completion criteria**
-
-SRResNet có thể học trên tập dữ liệu nhỏ, giảm reconstruction loss và sinh ra ảnh đúng kích thước ×4.
-
-**Deliverable:** Implemented SRResNet + functional training pipeline.
-
-### Phase 3 — Train & Evaluate SRResNet
-
-**Mục tiêu:** Huấn luyện mô hình DL đầu tiên trên dataset chính và tạo baseline học sâu đáng tin cậy.
-
-**Kiến thức cần học**
-
-- Training vs. Validation.
-- Overfitting và Generalization.
-- Learning rate scheduling.
-- Checkpointing.
-- Mixed precision và các kỹ thuật tiết kiệm GPU memory.
-
-**Công việc triển khai**
-
-- Huấn luyện SRResNet trên DIV2K training split.
-- Theo dõi training/validation losses.
-- Đo PSNR và SSIM trên internal validation.
-- Lưu checkpoint tốt nhất theo tiêu chí được định nghĩa trước.
-- So sánh ảnh SRResNet với Bicubic.
-- Phân tích những trường hợp SRResNet chưa tái tạo tốt.
-
-**Completion criteria**
-
-Có một SRResNet checkpoint ổn định, kết quả validation và bằng chứng mô hình đã học được chức năng Super-Resolution. So sánh với Bicubic để xác định có cải thiện thực sự hay không.
-
-**Deliverable:** Trained SRResNet + training curves + baseline comparison.
-
-### Phase 4 — SRGAN & Perceptual Learning
-
-**Mục tiêu:** Mở rộng từ reconstruction learning sang generative adversarial learning.
-
-Đây là giai đoạn học tập và triển khai khó nhất của project.
-
-**Kiến thức cần học**
-
-- Generative Adversarial Networks: Generator và Discriminator.
-- Adversarial training.
-- VGG-based perceptual loss.
-- Sự khác biệt giữa pixel loss và feature-space loss.
-- GAN training instability.
-
-**Công việc triển khai**
-
-- Tìm hiểu kiến trúc SRGAN trong paper gốc.
-- Sử dụng SRResNet checkpoint để khởi tạo Generator.
-- Implement Discriminator.
-- Tích hợp pretrained VGG feature extractor.
-- Implement perceptual/content loss và adversarial loss.
-- Xây dựng GAN training loop.
-- Theo dõi riêng Generator/Discriminator losses.
-- Kiểm tra ảnh đầu ra định kỳ trong quá trình training.
-
-**Completion criteria**
-
-SRGAN có thể huấn luyện ổn định ở quy mô phù hợp, tạo được ảnh Super-Resolution và lưu được checkpoints để đánh giá độc lập.
-
-**Deliverable:** Trained SRGAN + GAN training logs + image samples.
-
-### Phase 5 — Comparative Evaluation & Technical Analysis
-
-**Mục tiêu:** Đánh giá một cách công bằng và có hệ thống, từ đó hiểu ưu và nhược điểm của từng phương pháp.
-
-**Kiến thức cần học**
-
-- Quantitative vs. qualitative evaluation.
-- Reconstruction fidelity vs. perceptual similarity.
-- Experimental fairness.
-- Failure analysis.
-- Computational performance measurement.
-
-**Các phương pháp được đánh giá**
-
-| Method   | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Latency ↓ |
-| -------- | ------ | ------ | ------- | --------- |
-| Bicubic  | TBD    | TBD    | TBD     | TBD       |
-| SRResNet | TBD    | TBD    | TBD     | TBD       |
-| SRGAN    | TBD    | TBD    | TBD     | TBD       |
-
-**Công việc triển khai**
-
-- Đánh giá ba phương pháp trên cùng 100 ảnh final evaluation.
-- Cố định quy trình tính metrics, xử lý màu sắc và vùng biên.
-- Đo inference latency và mức sử dụng GPU memory.
-- So sánh ảnh đầu ra ở cùng tỷ lệ và cùng vùng crop.
-- Phân tích failure cases: texture, edges, smooth regions, fine details.
-- Tìm hiểu nguyên nhân khi các metrics đưa ra kết luận khác nhau.
-
-**Optional controlled experiment**
-
-Thử một ablation về adversarial loss hoặc perceptual loss, nếu tài nguyên tính toán cho phép.
-
-Ablation này không được ưu tiên hơn việc hoàn thành đủ ba phương pháp và benchmark chính.
-
-**Completion criteria**
-
-Có bảng định lượng, hình ảnh so sánh, phân tích sai số và các kết luận được hỗ trợ bởi kết quả thực nghiệm.
-
-**Deliverable:** Evaluation report + comparison figures + experimental findings.
-
-### Phase 6 — End-to-End Application Development
-
-**Mục tiêu:** Chuyển các mô hình đã huấn luyện thành một ứng dụng Super-Resolution có thể sử dụng.
-
-**Công nghệ dự kiến**
-
-- Python.
-- PyTorch.
-- Gradio hoặc Streamlit.
-- Pillow/OpenCV cho image processing.
-
-**Các tính năng cốt lõi**
-
-1. Upload low-resolution image.
-2. Chọn Bicubic, SRResNet hoặc SRGAN.
-3. Thực hiện inference.
-4. Hiển thị ảnh gốc và kết quả upscale.
-5. So sánh các kết quả và thời gian inference.
-6. Download ảnh đã xử lý.
-
-Đối với ảnh benchmark có ground truth, có thể hiển thị thêm PSNR/SSIM/LPIPS. Đối với ảnh tự tải lên không có ground truth, không hiển thị các metric tham chiếu này.
-
-Cần kiểm tra khả năng xử lý ảnh lớn bằng tiled inference nếu GPU không đủ VRAM.
-
-**Completion criteria**
-
-Ứng dụng hoạt động end-to-end, có thể chạy demo và xử lý lỗi đầu vào cơ bản.
-
-**Deliverable:** Working Super-Resolution application.
-
-### Phase 7 — Final Report, Presentation & Defense
-
-**Mục tiêu:** Trình bày được một sản phẩm ứng dụng hoàn chỉnh và chứng minh sự hiểu biết kỹ thuật phía sau nó.
-
-**Report structure dự kiến**
-
-1. Introduction & Problem Statement.
-2. Related Background & Technical Foundations.
-3. System Architecture & Dataset.
-4. SRResNet Implementation.
-5. SRGAN Implementation.
-6. Experimental Setup & Evaluation Metrics.
-7. Results, Comparison & Discussion.
-8. Application Demonstration.
-9. Limitations & Future Work.
-10. Conclusion.
-
-**Yêu cầu đối với phần trình bày**
-
-- Giải thích rõ bài toán ứng dụng và system workflow.
-- Làm rõ vai trò của các kiến trúc và loss functions.
-- Trình bày kết quả thực nghiệm, kể cả kết quả không như kỳ vọng.
-- Giải thích khi nào nên ưu tiên SRResNet hoặc SRGAN dựa trên bằng chứng.
-- Demo hệ thống và thừa nhận những giới hạn thực tế.
-
-**Final Deliverables**
-
-- Source code repository.
-- Trained model checkpoints.
-- Experimental results.
-- Technical report.
-- Presentation slides.
-- End-to-end application demo.
-
----
-
-## 4. Compute & Resource Strategy
-
-**Local GPU:** NVIDIA GeForce RTX 2050, 4 GB VRAM.
-
-Môi trường này được ưu tiên cho việc học, debug, chạy thử và huấn luyện quy mô nhỏ.
-
-Cấu hình thử nghiệm ban đầu:
-
-- HR patches: 96 × 96.
-- LR patches: 24 × 24.
-- Batch size: thử từ 1–4.
-- Mixed precision: sử dụng khi phù hợp và ổn định.
-- Checkpointing: hỗ trợ resume training.
-
-Các cấu hình này phải được benchmark thực tế trước khi quyết định.
-
-Nếu SRGAN huấn luyện quá chậm hoặc vượt VRAM, nhóm có thể sử dụng Google Colab/Kaggle GPU cho những training runs nặng, trong khi giữ nguyên codebase và quy trình đánh giá.
-
-Không đặt mục tiêu reproduce chính xác toàn bộ benchmark SOTA của paper gốc trong điều kiện GPU hạn chế.
-
----
-
-## 5. Project Priorities & Scope Control
-
-### Must Have
-
-- DIV2K Bicubic ×4 dataset pipeline.
-- Bicubic baseline.
-- SRResNet training và evaluation.
-- SRGAN training với VGG perceptual và adversarial losses.
-- PSNR, SSIM, LPIPS.
-- Inference performance evaluation.
-- End-to-end application.
-- Reproducible experiments và final report.
-
-### Nice to Have
-
-- Một controlled ablation study.
-- Phân tích riêng các ảnh có texture phức tạp.
-- So sánh chất lượng trên ảnh ngoài dataset.
-- Demo tương tác zoom/crop và side-by-side comparison.
-
-### Out of Scope
-
-- ESRGAN / Real-ESRGAN.
-- Diffusion-based Super-Resolution.
-- Blind degradation estimation.
-- Khôi phục ảnh y tế làm hướng chính.
-- Huấn luyện nhiều kiến trúc không cần thiết.
-
-Mọi extension chỉ được xem xét sau khi hoàn thành core requirements.
-
----
-
-## 6. Learning Principles
-
-Project này đồng thời là lộ trình học Deep Learning.
-
-Vì vậy, chúng ta áp dụng các nguyên tắc sau trong suốt quá trình:
-
-**1. Learn before implementing**
-
-Trước khi triển khai một thành phần chính, phải hiểu nó giải quyết vấn đề gì, input/output, loss và cơ chế hoạt động.
-
-**2. Start with a small working example**
-
-Không chạy full training ngay. Kiểm tra bằng dữ liệu nhỏ, model nhỏ và những thử nghiệm dễ debug.
-
-**3. Keep experiments reproducible**
-
-Ghi lại dataset split, model configurations, hyperparameters, random seeds, training logs và checkpoints.
-
-**4. Distinguish expectations from evidence**
-
-Không mặc định SRGAN sẽ đẹp hơn hoặc SRResNet sẽ luôn có PSNR cao hơn. Mọi kết luận phải dựa trên các thí nghiệm của nhóm.
-
-**5. Understand every major implementation decision**
-
-AI có thể hỗ trợ viết code và debug, nhưng nhóm phải giải thích được model architecture, training objectives, evaluation protocol và những quyết định kỹ thuật quan trọng.
-
----
-
-## 7. Overall Project Flow
-
-**Environment & Foundations**
-
-↓
-
-**DIV2K Data Pipeline + Bicubic Baseline**
-
-↓
-
-**Learn CNN / Residual Learning → Implement SRResNet**
-
-↓
-
-**Train, Debug & Validate SRResNet**
-
-↓
-
-**Learn GAN / Perceptual Loss → Implement SRGAN**
-
-↓
-
-**Train, Debug & Validate SRGAN**
-
-↓
-
-**Comparative Evaluation & Technical Analysis**
-
-↓
-
-**Integrate Models into End-to-End Application**
-
-↓
-
-**Report, Presentation & Demo**
-
----
-
-## 8. Definition of Project Success
-
-Project được xem là thành công khi đáp ứng đồng thời ba mục tiêu:
-
-**Application:** Một hệ thống có thể upscale ảnh ×4, cung cấp các lựa chọn phương pháp và hoạt động ổn định trong điều kiện đã kiểm thử.
-
-**Deep Learning:** Nhóm hiểu và triển khai được SRResNet, SRGAN, reconstruction losses, perceptual loss và adversarial training.
-
-**Evaluation:** Nhóm đánh giá được chất lượng tái tạo, chất lượng thị giác và hiệu quả inference, từ đó đưa ra kết luận kỹ thuật có cơ sở.
-
-**Quan trọng nhất:** Chúng ta không chỉ hoàn thành một ứng dụng Deep Learning mà còn hiểu được quá trình xây dựng, huấn luyện, đánh giá và cải thiện một hệ thống DL thực tế.
+# Mục tiêu và tiêu chí hoàn thành
+
+Cập nhật ngày16/11/2026. Project #28 thuộc IT3320E, Application Track.
+Đã đối chiếu PDF đề chính thức do người dùng cung cấp, trang1/7/15.
+Nguồn, định danh và phân loại yêu cầu ở [PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md).
+
+## Yêu cầu chính thức và lựa chọn của nhóm
+
+- Đề nêu xây SRResNet/SRGAN upscale×4, VGG perceptual/adversarial, PSNR/SSIM/LPIPS.
+- Application Track yêu cầu end-to-end và đánh giá thực tế, gồm latency/memory.
+- Báo cáo, slide và source code là các đầu ra phải nộp.
+- DIV2K/IXI được liệt kê; phần chung cho phép chọn dataset phù hợp. Nhóm chọn ảnh tự nhiên DIV2K.
+- RGB/Bicubic×4, split750/50, Bicubic baseline và luồng giao diện bên dưới là lựa chọn của nhóm.
+- K1–K7 là tiêu chí nghiệm thu nội bộ đã thống nhất, không phải rubric nguyên văn của giảng viên.
+- Ablation/cải tiến hoặc tái lập toàn paper là phần tự chọn của nhóm; không áp yêu cầu Research Track.
+
+Ưu tiên pipeline end-to-end có giá trị sử dụng. Thực nghiệm phục vụ chọn giải pháp và giải thích chất lượng.
+
+## Phạm vi sản phẩm
+
+Ứng dụng nhận ảnh RGB, cho chọn Bicubic/SRResNet/SRGAN và upscale×4 mỗi chiều.
+Luồng sử dụng gồm tải ảnh → kiểm tra → preprocessing theo model → inference
+→ hậu xử lý → xem so sánh/thời gian → tải ảnh kết quả.
+
+- Tận dụng thành phần và checkpoint đã có hoặc giải pháp công khai có nguồn rõ.
+- Ghi rõ phần tự triển khai, tự train và phần tái sử dụng.
+- Chọn model theo chất lượng, chi phí chạy và khả năng tích hợp.
+- Giải thích được các quyết định kỹ thuật và giới hạn của ứng dụng.
+
+## Kết quả cuối cùng
+
+Bảng này cụ thể hóa yêu cầu bằng quyết định của nhóm; không tự thay thế nội dung đề chính thức.
+
+| Mã | Kết quả mong muốn | Bằng chứng nghiệm thu |
+| --- | --- | --- |
+| K1 | Ứng dụng end-to-end sử dụng được | Tải ảnh, chọn phương pháp, chạy upscale, xem trước–sau/thời gian và tải kết quả qua giao diện |
+| K2 | Ba phương pháp cùng hoạt động | Nhận cùng ảnh nguồn, trả kích thước đúng×4, đúng quy ước màu, range và định dạng đã công bố |
+| K3 | Chọn SRGAN có cơ sở kỹ thuật | Nguồn/định danh code, cấu hình, checkpoint rõ, preprocessing/inference tương thích, có kết quả và lý do chọn |
+| K4 | Chất lượng ảnh có ích | SRGAN có thêm chi tiết hữu ích trên một số ảnh đại diện so với SRResNet, kiểm tra giữ màu/biên và sọc/texture giả, lưu nhận xét và quyết định chấp nhận |
+| K5 | Chạy ổn định trong phạm vi hỗ trợ | Công bố thiết bị, định dạng/kích thước đã kiểm tra, xử lý ảnh lớn/thiếu bộ nhớ, báo lỗi dễ hiểu, có thời gian và bộ nhớ đo thực tế |
+| K6 | Chạy lại và bàn giao được | Code, môi trường/phụ thuộc, cấu hình, checkpoint hoặc cách lấy đúng file, hướng dẫn và ví dụ được kiểm tra |
+| K7 | Báo cáo và demo giải thích được | Pipeline, nguồn tham chiếu, phần tự làm/tái sử dụng, lý do chọn, ảnh minh họa, hiệu năng, giới hạn và demo toàn luồng |
+
+## Cách xác nhận chất lượng
+
+- Chọn và ghi lại trước một bộ ảnh đại diện có vùng trơn, đường biên, chữ và texture.
+- So cùng input, vị trí crop và tỷ lệ hiển thị.
+- Dùng PSNR/SSIM/LPIPS hỗ trợ nhận xét khi có HR tham chiếu.
+- Thống nhất mức sọc, lệch màu và biến dạng chấp nhận được bằng ảnh thực tế.
+- Ghi trường hợp có lợi ích và trường hợp còn hạn chế.
+- Metric trung bình được đọc cùng ảnh và protocol tương ứng.
+- Model được chọn phải phù hợp pipeline và phạm vi phần cứng đã kiểm tra.
+
+## Quy ước dữ liệu
+
+DIV2K Bicubic×4 là bài toán chính.
+Split750/50 từ800 ảnh train phục vụ training và validation nội bộ.
+100 ảnh official validation dành cho đánh giá cuối nếu thực hiện phần mở rộng này.
+Chọn hyperparameter bằng dữ liệu dành cho tuning.
+Nguồn dữ liệu và protocol chi tiết xem [MODELS.md](docs/MODELS.md).
+Ảnh người dùng tải lên thường thiếu HR, nên giao diện chỉ hiển thị metric tham chiếu khi có HR hợp lệ.
+
+## Phần mở rộng theo ngân sách
+
+- Benchmark đầy đủ100 ảnh và phân tích sâu bộ nhớ theo nhiều kích thước/thiết bị.
+- Ablation bổ sung hoặc tái lập đầy đủ recipe training tham chiếu.
+- Ảnh ngoài dataset và tương tác so sánh nâng cao.
+
+ESRGAN/Real-ESRGAN, diffusion, blind degradation và ảnh y tế cần quyết định mở rộng phạm vi riêng.
+Đánh giá PSNR/SSIM/LPIPS, latency và memory trên phạm vi đại diện vẫn thuộc phần cần hoàn thành.
+Đề không quy định số epoch/update, cấu hình BN/noBN hoặc yêu cầu đạt SOTA.
+Lộ trình học tám phase ban đầu tra tại [lịch sử kế hoạch](docs/history/2026-11-16-before-reorganization/plainning.before.md).
+
+## Hướng đang xem xét
+
+Người dùng muốn quay lại chọn nền SRResNet có căn cứ, rồi cân nhắc kỹ thuật nâng chất lượng.
+[Khảo sát cấu hình](docs/research/2026-11-16-srresnet-div2k-x4-survey.md) là đề xuất, chưa chốt noBN hoặc lượt train mới.
+Trước notebook mới, thống nhất kiến trúc, data/protocol, nguồn recipe, ngân sách và điều kiện dừng.
+Giữ kết quả cũ để đối chiếu; không dùng việc đọc đề làm lý do tự train lại hoặc mở nhiều thí nghiệm.
+
+## Cách quản lý công việc
+
+- Mỗi đầu việc gắn K1–K7, có đầu ra và cách kiểm tra.
+- Trạng thái gồm đã đạt, chưa đạt hoặc đang bị chặn bởi điều kiện cụ thể.
+- Đánh dấu đạt từ bằng chứng đã quan sát/chạy hoặc người dùng xác nhận.
+- Đề xuất train thêm cần vấn đề cụ thể, lý do, nguồn/version, chi phí, ngân sách và điều kiện kết thúc.
+- Thay đổi tiêu chí/phạm vi cần lưu quyết định cùng lý do ở [docs/decisions](docs/decisions/README.md).
+- Việc đang làm và các quyết định còn mở cập nhật tại [PROGRESS.md](PROGRESS.md).

@@ -1,97 +1,94 @@
-# Tiến độ và bàn giao — Project #28: Super-Resolution ×4
+# Trạng thái hiện tại
 
-Cập nhật: 23/10/2026. Đọc cùng `plainning.md` và `TEACHING_GUIDE.md`.
+Cập nhật ngày16/11/2026. Đây là bản bàn giao để tiếp tục công việc.
+Mục tiêu và tiêu chí chuẩn ở [plainning.md](plainning.md).
+Vai trò và cách cộng tác ở [TEACHING_GUIDE.md](TEACHING_GUIDE.md).
 
-## Project và người học
-- Môn IT3320E — Introduction to Deep Learning; Application Track.
-- Xây hệ thống ×4 với Bicubic, SRResNet, SRGAN; đánh giá PSNR/SSIM/LPIPS và tốc độ; có ứng dụng demo.
-- Sinh viên năm 3, Python khá, quen hàm số/vector/ma trận/đạo hàm, mới học Deep Learning.
-- Project nhóm nhưng người dùng trực tiếp phụ trách môn/project này. Mục tiêu ban đầu 2 tuần, có thể nới để hiểu và làm chắc.
-- Primary: `F:\Downloads\khu lap trinh\DeepLearning\project`. Đừng dùng thư mục OneDrive cũ làm nơi lưu sản phẩm.
+## Nguồn yêu cầu đã xác minh
 
-## Môi trường đã được người dùng kiểm chứng
-- Python 3.11, PyTorch 2.9.1+cu128; CUDA True; NVIDIA RTX 2050, 4 GB VRAM.
-- Phép tính tensor GPU thành công.
-- Linear regression y=3x+2 học thành công: w≈2.999998, b≈1.9999998.
+Đã nhận và đọc PDF đề chính thức: Application Track trang1, Topic28 trang7, bài nộp trang15.
+Đối chiếu ở [PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md).
+K1–K7 là tiêu chí của nhóm; giao diện/Bicubic/split là lựa chọn triển khai, cải tiến sau baseline là tự chọn.
+Không đổi trạng thái model hay xác nhận kết quả mới từ việc cập nhật tài liệu.
 
-## Kiến thức đã trao đổi
-- Pixel/RGB, LR/HR/SR, ×4 mỗi chiều → 16 lần số pixel; mất thông tin và tính không duy nhất của phục hồi ảnh.
-- Supervised learning, loss/MSE, gradient descent, learning rate, backprop và vòng training.
-- Training/validation/final evaluation; generalization, underfitting/overfitting; batch/step/epoch.
-- Tensor BCHW, float32 và [0,1], CPU/GPU.
-- Linear, activation/ReLU, convolution là lớp học được trong mạng, không mặc định là tiền xử lý.
-- Filter/kernel: mỗi filter kết hợp tất cả kênh đầu vào; dùng chung trọng số giữa vị trí; nhiều filter → nhiều output channels.
-- Tính số tham số, ngẫu nhiên để phá đối xứng, padding/stride/receptive field.
-- PixelShuffle: sắp xếp kênh thành không gian, không có tham số; Conv trước đó dự đoán giá trị.
-- Residual connection y=x+F(x), nguyên lý và ví dụ. Chưa triển khai SRResNet đầy đủ.
-- Bicubic là nội suy không học; cột Bicubic tạo từ LR, HR chỉ làm chuẩn.
-- Dataset/DataLoader; crop LR–HR đồng bộ; overlap training được phép; chia theo ảnh trước crop.
-- Mỗi epoch hiện lấy một patch/ảnh training; crop mới khi __getitem__ được gọi, không crop sẵn toàn bộ.
-- Validation dùng center patch cố định; đã giải thích hạn chế so với toàn ảnh.
-- Batch size là hyperparameter; hiện 4. Người dùng chỉ hỏi lý thuyết, KHÔNG yêu cầu tuning batch.
+## Việc cần tiếp tục
 
-## File và thí nghiệm đã làm
-### Lesson 1
-- `lesson_01_single_image.py`: bài cũ dùng ảnh tổng hợp; các bài tiếp theo phải dùng ipynb.
-- Một cặp LR32/HR128, CNN nhỏ, 600 bước. MSE trước≈0.286428, sau≈0.001988; Bicubic≈0.012371.
-- Outputs: `outputs/lesson_01/`.
-- Không lưu checkpoint model ảnh tổng hợp; đừng giả định có thể tải lại model này.
+**Ưu tiên hiện tại: quay lại SRResNet, khảo sát cấu hình DIV2K Bicubic×4 trước khi train mới.**
+Người dùng muốn chọn bản nền có căn cứ và khảo sát cải tiến để thử sau baseline.
+[Khảo sát ngày16/11](docs/research/2026-11-16-srresnet-div2k-x4-survey.md) đã đối chiếu nguồn/config/log và kỹ thuật bổ sung.
+Ứng viên khuyến nghị là BasicSR Modified SRResNet; chưa được chọn thay cho bản cóBN.
+Chưa chốt kiến trúc, ngân sách hoặc recipe chạy; chưa soạn notebook/training SRResNet mới.
+Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
+[Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.
+Nhận định chính: thiếu liên kết từ căn cứ cấu hình, câu hỏi, ngân sách đến tiêu chí chọn/dừng.
+Đề xuất trong báo cáo chưa là kế hoạch đã chốt; chưa quyết định train lại/train thêm hoặc đổi nguồn.
+Trước khi soạn notebook/thí nghiệm mới, assistant phải trình bày hướng và chờ người dùng đồng ý.
 
-### Lesson 2
-- `lesson_02_div2k.ipynb`: CNN nhỏ học một center patch ảnh training 0001; sau đó thử 0002 không training thêm.
-- Model: Conv 3→32 + ReLU → Conv32→32 + ReLU → Conv32→48 → PixelShuffle4; 24,016 tham số.
-- Patch LR32/HR128, Adam lr=0.001, 600 bước.
-- Patch đã học: Bicubic MSE≈0.00268140; CNN≈0.00212618.
-- 0002 chưa học: Bicubic≈0.00936139; CNN≈0.04197209, lệch màu hồng và vệt lưới.
-- Người dùng hiểu mẫu train chủ yếu hồng nên model học từ dữ liệu quá hẹp; không khẳng định nguyên nhân từng artifact chỉ từ hình.
-- Checkpoint và ảnh: `outputs/lesson_02_div2k/`.
+**Phần SRGAN còn mở, giữ làm bằng chứng khi quay lại sau lựa chọn nền SRResNet.**
+B260/B833 còn sọc trong ảnh đã xem và chưa được người dùng chốt làm bản cuối.
+Đây là nhận định thị giác trên các trường hợp đã xem, mức lỗi chấp nhận được còn cần thống nhất.
 
-### Lesson 3 — hiện tại
-- `lesson_03_multi_image_training.ipynb`: notebook riêng, tiếp tục thêm các bước trong notebook này khi được yêu cầu.
-- Chia 800 ảnh chính thức thành 750 training/50 internal validation, seed42.
-- Manifest: `data/splits/div2k_750_50_seed42.json`.
-- Dataset: LR24/HR96, training random crop và lật đồng bộ; val center crop không augmentation.
-- DataLoader batch4, num_workers0, shuffle training; giữ batch cuối. 188 training batches/epoch.
-- Người dùng đã chạy kiểm tra, gửi hình patch khớp; validation shape (4,3,24,24)/(4,3,96,96), fixed crop OK ID0007.
-- Đã thêm mục7–10: model mới cùng kiến trúc lesson2, baseline validation, training, checkpoint, đồ thị và hình.
-- Người dùng ĐÃ chạy 5 epoch:
+- Kiểm tra một nguồn triển khai và checkpoint tương ứng có provenance rõ, đúng preprocessing.
+- Đã tải G/log MSRGAN400k từ kho BasicSR, lưu SHA256 và kiểm tra tĩnh. Chưa chạy pipeline mới.
+- Đã resolve b638e0e và đối chiếu tĩnh preprocessing/model/loss/đường inference lịch sử; không EMA.
+- K3 còn thiếu bằng chứng thực thi, chất lượng và quyết định chọn; chưa chốt model cuối.
+- [Lesson23](lesson_23_basicsr_msrgan_checkpoint_preview.ipynb) đã soạn trước khi thống nhất hướng; chưa được chọn làm bước tiếp.
+- Chọn bộ ảnh đại diện và tiêu chí chất lượng để đóng K3/K4 với phạm vi hữu hạn.
+- Đề xuất giải pháp cùng bằng chứng, chi phí và điều kiện hoàn thành.
+- Tiếp theo là tích hợp inference và giao diện cho pipeline end-to-end.
 
-| Epoch | Train MSE | Validation center-patch MSE | Bicubic | Seconds |
-|---|---|---|---|---|
-|1|0.025228|0.009268|0.004828|121.6|
-|2|0.005385|0.006779|0.004828|81.5|
-|3|0.004577|0.006040|0.004828|80.4|
-|4|0.004092|0.005711|0.004828|82.5|
-|5|0.004081|0.005735|0.004828|82.5|
+## Tiến độ theo tiêu chí
 
-- Best epoch4 (`best.pt`), last epoch5 (`last.pt`), trong `outputs/lesson_03_multi_image/`.
-- CNN cải thiện validation nhưng MSE vẫn cao hơn Bicubic≈18%; hình còn mờ và vệt lưới. Một epoch tăng nhẹ không đủ kết luận overfitting.
-- Training MSE đo trong quá trình cập nhật; validation sau epoch trên tập/crop khác. Không diễn giải khoảng cách hai đường như bằng chứng chắc chắn.
-- MSE CNN dùng dự đoán thô; Bicubic clamp [0,1]; hình CNN clamp khi hiển thị. Ghi rõ quy ước nếu so sánh.
-- Notebook có cell lưu checkpoint nhưng CHƯA có cell hoàn chỉnh resume training từ last.pt; đừng nói đã có.
+| Mã | Trạng thái | Bằng chứng và khoảng trống |
+| --- | --- | --- |
+| K1 | Chưa đạt | Có notebook xem ảnh, chưa thấy ứng dụng end-to-end |
+| K2 | Chưa đạt | Có baseline và hai model tự train, chưa tích hợp ba phương pháp qua giao diện |
+| K3 | Chưa đạt | Có checkpoint và đối chiếu nguồn, chưa chọn SRGAN cuối |
+| K4 | Chưa đạt | Có metrics nội bộ và ảnh, còn sọc/vân giả, mức chấp nhận chưa chốt |
+| K5 | Chưa đạt | Có tiled inference và timing, chưa kiểm tra luồng ứng dụng/phạm vi hỗ trợ |
+| K6 | Chưa đạt | Có notebook, checkpoint và provenance, chưa có gói hướng dẫn ứng dụng đã kiểm tra |
+| K7 | Chưa đạt | Có ảnh/audit rời, chưa thấy báo cáo tổng hợp, slide và demo cuối |
 
-## Dataset tải xuống
-- Nguồn: https://data.vision.ee.ethz.ch/cvl/DIV2K/
-- `data/DIV2K/`: 800 HR training và 800 LR Bicubic×4 đã giải nén, được sử dụng thành công.
-- Lần kiểm tra gần nhất: 100 LR official validation đã giải nén, HR official validation còn đang tải. CHƯA xác nhận hoàn tất 4 gói hay kiểm tra cuối toàn bộ cặp.
-- Tiến trình tải cũ session25249 có thể đã kết thúc; kiểm tra trạng thái/file thực tế, không khẳng định còn chạy.
-- 100 official validation dành final evaluation, không dùng tuning.
+Trạng thái này dựa trên workspace và kết quả đã báo. Các thành phần đã có vẫn được dùng để hoàn thành K1–K7.
 
-## Phase và việc còn lại
-- Phase0 đạt tiêu chí tối thiểu: môi trường/GPU và training nhỏ. Git đã tạo. Còn đọc và thảo luận Introduction SRGAN paper.
-- Đã làm trước nhiều nội dung phase1–3, nhưng KHÔNG đánh dấu hoàn thành các phase theo số notebook.
-- Phase1 còn chuẩn hóa evaluation/metrics PSNR SSIM LPIPS, kiểm tra implementations, hoàn tất kiểm tra dataset.
-- Phase2 chưa có SRResNet đầy đủ; phase3 chưa training SRResNet chính thức.
-- Chưa GAN, perceptual/VGG loss, so sánh chính thức, app, báo cáo/slides.
-- Bước phù hợp cho chat mới: tóm tắt ngắn trạng thái, xác nhận tiếp tục Introduction SRGAN để khép Phase0 hoặc nội dung Phase1 còn thiếu; tránh tự nhảy sang GAN/SRResNet hay training dài.
+## Thành phần đã có bằng chứng
 
-## Git
-- Đã init local repo nhánh main; commit đầu `8319ee6` Initialize super-resolution learning project.
-- `.gitignore` bỏ qua data lớn (giữ JSON manifests trong data/splits), outputs, checkpoints, môi trường/cache và credentials.
-- Chưa có GitHub remote/push được thiết lập trong cuộc trò chuyện.
-- Kiểm tra status trước chỉnh sửa; không ghi đè thay đổi/notebook output của người dùng.
+- Môi trường local GPU và Kaggle đã chạy thực nghiệm.
+- Đủ800 cặp train và100 cặp official, manifest750/50 và pipeline paired crop/augmentation.
+- Bicubic và bộ metric trên50 ảnh validation nội bộ.
+- SRResNet đã train800 epoch, best792, checkpoint và ảnh kiểm tra.
+- SRGAN B đã đến833 epoch,19.992 update/mạng, có state resume.
+- Đối chứng A/B cùng trace dữ liệu đến30 epoch.
+- Một crop đối chiếu checkpoint TensorLayer và kiểm tra forward parity trên input nhỏ.
+- Tài liệu đã phân vai, có bản lưu nguyên gốc và đường dẫn đọc tiếp.
 
-## Sự cố đã gặp
-- VS Code notebook webview lỗi ServiceWorker InvalidStateError; schema notebook đã kiểm tra hợp lệ.
-- Reload window không giải quyết; chưa xác nhận đã sửa cache. Sau đó người dùng chạy notebook thành công; không tự đóng VS Code hay xóa cache khi không cần.
-- Nguồn syllabus: `IT3320E-IT-E15-2026-06-21-23-22.docx`; plan `plainning.md`.
+Checkpoint, điểm số, báo cáo và giới hạn từng phép so tra tại [MODELS.md](docs/MODELS.md).
+
+## Những điều cần tránh diễn giải nhầm
+
+- B833 là best LPIPS của lesson21, lựa chọn model cuối còn mở.
+- Đề xuất chốt B260 ngay từ một crop TensorLayer đã được rút lại.
+- TensorLayer so trên LR Bicubic của project, khác quy trình tạo LR của mã nguồn hiện công bố.
+- Forward parity xác nhận phép tính inference trên mẫu kiểm tra.
+- Lesson22 mới là đề xuất đã soạn, chưa có kết quả xác nhận hoặc quyết định chọn làm bước kế tiếp.
+- Lesson23 mới kiểm tra cú pháp/cấu trúc, chưa nạp model hay có ảnh SR/metric mới.
+- Kết quả trên100 ảnh official, benchmark chung ba phương pháp và ứng dụng chưa được xác nhận.
+
+## Quyết định còn mở
+
+- Model/checkpoint SRGAN cuối, bộ ảnh/crop đại diện và mức lỗi thị giác chấp nhận được.
+- Nền SRResNet cóBN hay Modified noBN, recipe/lịch/budget và cải tiến đầu tiên sau baseline.
+- Thiết bị, định dạng/kích thước ảnh hỗ trợ và thời gian xử lý chấp nhận được.
+- Framework giao diện và cách chạy ứng dụng.
+
+## Đọc thêm theo nhu cầu
+
+- [Quyết định engineering ngày16/11](docs/decisions/2026-11-16-engineering.md).
+- [Làm rõ nguồn yêu cầu sau khi nhận đề](docs/decisions/2026-11-16-official-project-requirements.md).
+- [Checkpoint BasicSR400k và giới hạn xác minh](docs/references/basicsr_msrgan_400k_audit.md).
+- [Rà soát pipeline](outputs/code_audit/srgan_pipeline_review_20261111.md).
+- [Rà soát mục tiêu và tiến độ](outputs/code_audit/project_scope_review_20261116.md).
+- [Nhật ký cũ và bản lưu trước tổ chức lại](docs/history/README.md).
+
+Khi cập nhật, sửa trạng thái tương ứng và dẫn tới bằng chứng.
+Chi tiết dài lưu trong báo cáo hoặc lịch sử để giữ bản bàn giao ngắn.

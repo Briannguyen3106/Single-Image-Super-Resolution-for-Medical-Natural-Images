@@ -4,6 +4,10 @@ Ngày khảo sát: 16/11/2026. Trạng thái: nghiên cứu/đề xuất, chưa 
 Theo yêu cầu mới, quay lại lựa chọn nền SRResNet trước; giữ checkpoint và kết quả cũ làm đối chiếu.
 Chỉ đọc nguồn, config, log và mã. Không tải trọng số SRResNet mới, không chạy model, benchmark hoặc training; không soạn notebook mới.
 
+Bổ sung sau khi nhận đề chính thức cùng ngày: [yêu cầu và phạm vi nhóm chọn](../PROJECT_REQUIREMENTS.md).
+Quay lại SRResNet/cải tiến sau baseline là hướng người dùng mong muốn; đề không bắt tìm cấu hình tốt nhất hoặc làm cải tiến.
+Khuyến nghị Modified noBN và các ngân sách trong khảo sát vẫn là đề xuất, chưa được người dùng chốt.
+
 ## 1. Kết luận để ra quyết định
 
 **Trong các nguồn đã kiểm tra, BasicSR MSRResNet ×4,16block/64feature là ứng viên có hồ sơ nguồn–log–mã rõ nhất để xây bản nền mới.** Đây là khuyến nghị theo độ phù hợp và khả năng kiểm chứng, chưa phải chứng minh có chất lượng tốt nhất trong mọi cấu hình SRResNet. Điểm công bố cao nhất tìm thấy cũng chưa đủ để chọn nếu protocol/recipe chưa xác nhận.
