@@ -20,8 +20,10 @@ SHA256 được tính tại chỗ để định danh file đã tải, chưa có 
 
 ## Điều log thực sự cho biết
 
-Log nguồn ghi BasicSR `1.0.0+b638e0e`, PyTorch 1.5.0. Chưa resolve SHA đầy đủ hay đọc mã lịch sử.
-Yêu cầu tra commit qua mạng không thực hiện được vì hệ thống duyệt tự động hết hạn mức.
+Log nguồn ghi BasicSR `1.0.0+b638e0e`, PyTorch 1.5.0. Đã resolve SHA đầy đủ thành
+`b638e0e09efa150293423adab6f47a335fb8cd1a` và tải mã lịch sử; URL/hash từng file ở manifest.
+Đã đọc dataset, transforms, G/helper, network factory, SRModel/SRGANModel,
+BaseModel.load_network, loss/VGG và tensor2img. Đây là đối chiếu tĩnh, không thực thi nguồn.
 
 | Thành phần | Giá trị quan sát từ log nguồn |
 | --- | --- |
@@ -49,15 +51,33 @@ file có khóa `params`, tên tensor `conv_first`, `body.*.conv1/conv2`, `upconv
 [Lesson23](../../lesson_23_basicsr_msrgan_checkpoint_preview.ipynb) chứa:
 
 - G project từ lesson22 để nạp best792 bản inference epoch0000 và B260, giữ nguyên key/state.
-- MSRResNet dựa trên mã đã lưu tại commit `8d56e3a...`, bỏ registry/khởi tạo riêng;
-  helper residual tối thiểu viết lại, giữ ReLU, Conv3, không BN, cộng bilinear nền.
+- MSRResNet và ba helper trích đúng commit lịch sử `b638e0e...`, giữ khởi tạo;
+  chỉ bỏ namespace arch_util vì helper đặt cùng cell; không import MMCV/DCN.
 - Kiểm SHA, `weights_only=True`, `strict=True`, kiểm số tham số khi người dùng chạy.
 - Adapter đọc PIL RGB → BCHW float32 [0,1] → G eval → clamp/round RGB uint8.
 - Crop cùng input, halo48 đối chiếu halo56; không tiling, không benchmark thời gian ứng dụng.
 - PSNR RGB uint8 trên crop, không cắt thêm biên; không so trực tiếp với bảng metrics full-image.
 
-**Khoảng trống K3:** chưa đọc mã historical b638e0e để xác nhận toàn bộ preprocessing,
-loss và lời gọi forward thực tế; chưa kiểm parity adapter với đúng phiên bản đó.
+Đường đi đã đối chiếu:
+
+1. PairedImageDataset đọc cặp file, chia255; totensor đổi BGR→RGB và HWC→CHW.
+   Notebook đọc PIL RGB ngay từ đầu, giữ cùng quy ước tensor cho PNG RGB đang dùng.
+2. SRModel chọn MSRResNet qua network factory; load_network lấy khóa params và strict-load.
+3. SRModel.test đặt G eval, chạy no_grad trực tiếp trên lq; không EMA/self-ensemble.
+   Nguồn chuyển lại train sau test; notebook giữ eval cho những lần xem tiếp.
+4. G dùng residual không BN, res_scale1, PixelShuffle và cộng bilinear align_corners=False.
+5. PerceptualLoss theo log đặt norm_img=False nên không đổi [-1,1]→[0,1];
+   VGG mới áp mean/std ImageNet, lấy conv5_4 trước ReLU, L1 mean. GAN dùng BCEWithLogitsLoss.
+   G update trước D; D học real và output.detach từ forward cũ qua hai backward rồi một step.
+6. tensor2img clamp[0,1], đổi RGB→BGR để ghi bằng MMCV, nhân255/làm tròn.
+   Notebook giữ RGB để ghi PIL. Hàm lịch sử gọi img_np.astype(out_type) nhưng không gán lại,
+   nên không khẳng định kiểu trả về uint8 ở nguồn; adapter chủ động chuyển uint8.
+
+File test_SRGAN.yml lịch sử trỏ tới thí nghiệm103/mốc295k, khác file004/400k đang kiểm.
+Thông số checkpoint này lấy từ log đi kèm và đường load/test, không dùng đường dẫn mẫu đó.
+
+**Khoảng trống K3:** chưa strict-load, forward hay kiểm tra số học trong runtime hiện tại;
+chưa có ảnh chất lượng và đường inference ứng dụng đã chạy.
 Strict-load nếu thành công chỉ kiểm key/shape, không xác nhận forward parity.
 Recipe commit mới có EMA0,999 không đại diện mặc nhiên cho checkpoint công bố năm 2020 này.
 
@@ -81,11 +101,11 @@ màu, chữ/biên và quyết định chấp nhận/loại; lỗi bộ nhớ th�
 
 Đề xuất ngưỡng thảo luận: chi tiết hữu ích hơn SRResNet trên ít nhất hai vùng texture,
 không có sọc hoặc biến dạng gây mất tập trung trên bộ vùng đã chọn. Người dùng chưa chốt ngưỡng.
-Nếu đạt về thị giác, vẫn hoàn tất đối chiếu lịch sử/K3 rồi mới chốt tích hợp.
+Nếu đạt về thị giác, vẫn hoàn tất bằng chứng thực thi/K3 rồi mới chốt tích hợp.
 
 ## Phân biệt phần đã làm
 
-- Đã thực hiện: tải G/log, hash, đọc log, đọc opcode pickle, xem ảnh nguồn, soạn notebook.
+- Đã thực hiện: tải G/log/mã lịch sử, hash, đọc log/code, đọc opcode pickle, xem ảnh nguồn, soạn notebook.
 - Đã kiểm tra tĩnh: JSON notebook và cú pháp Python các code cell, không chạy cell.
 - Chưa thực hiện: nạp G, forward, kiểm halo/parity, PSNR mới, đánh giá chất lượng, timing.
 - Checkpoint/log/output thuộc outputs bị Git ignore; manifest, báo cáo, license và notebook được theo dõi Git.
