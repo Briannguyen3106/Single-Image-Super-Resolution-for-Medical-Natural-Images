@@ -64,3 +64,23 @@ rà tĩnh vị trí sampler, ranh giới update/validation và gói resume.
 
 Hoàn tất1M rồi cùng đọc đường học/ảnh trước khi quyết định refinement, cải tiến hoặc SRGAN mới.
 Không tự dùng0,02dB làm early stopping vì ngưỡng này chưa được chốt.
+
+## Sửa nhận diện thư mục dữ liệu ngày16/11
+
+Người dùng báo AssertionError tại prepare_data, countsHR/LR bằng0 dù đã gắn dữ liệu.
+Ảnh Input xác nhận HR nằm ở DIV2K_train_HR/DIV2K_train_HR và thư mục LR ngoài có tên
+DIV2K_train_LR_bicubic_X4. Code cũ chỉ tìm hai thư mục con chuẩn cùng cấp rồi fallback ZIP;
+counts0là số ảnh lấy từZIP, không chứng minh bộ ảnh đã giải nén bị thiếu.
+
+Đã sửa riêng cell code mục2: tìm thư mục thực sự chứa tênPNG đúng mẫu, hỗ trợ lồng nhiều lớp,
+LR chuẩn/X4 hoặc tên *_X4, loại bản trùng và không tự chọn nếu có nhiều bộ ảnh.
+Nếu cần chỉ rõ từng thư mục, đặt cả HR_DIR_OVERRIDE và LR_DIR_OVERRIDE trước code mục2.
+Cell mới dùng globals().get cho hai biến tùy chọn nên vẫn chạy được với setup cũ.
+
+Người dùng thay cell code mục2 từ notebook mới vào Kaggle, chạy lại mục2 rồi tiếp tục.
+Lỗi đang ở bước tìm dữ liệu; không cần chạy lại cell khởi tạo model chỉ để sửa đường dẫn.
+Giữ toàn bộ cell/output còn lại; cấu hình, sampler, model và training không đổi.
+
+8kiểm tra helper trên thư mục giả đạt; schema/cú pháp đạt. Không thực thi cell notebook,
+decode ảnh, model hoặc training trong lượt sửa. [Audit sửa đường dẫn](../../outputs/code_audit/lesson24_data_path_fix_audit.json).
+Chưa có xác nhận người dùng chạy thành công lại trên Kaggle.

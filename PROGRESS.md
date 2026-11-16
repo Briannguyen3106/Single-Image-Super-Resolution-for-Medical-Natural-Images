@@ -21,6 +21,8 @@ Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong b
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) được soạn để người dùng kiểm tra ngắn rồi chạy/nối nhiều phiên.
 Assistant chỉ kiểm tra tĩnh; chưa có preflight, tốc độ hoặc kết quả training baseline mới được xác nhận.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
+Người dùng đã chạy đến bước dữ liệu và báo lỗi dò đường dẫn: HR lồng2lớp, LR có tên ngoài *_X4.
+Đã sửa cell dữ liệu để tìm thư mục chứaPNG; 8kiểm tra hàm trên cây thư mục giả đạt, chưa xác nhận lại trên Kaggle.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.
 Nhận định chính: thiếu liên kết từ căn cứ cấu hình, câu hỏi, ngân sách đến tiêu chí chọn/dừng.
