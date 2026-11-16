@@ -1,0 +1,26 @@
+{
+  "checked_on": "2026-11-16",
+  "model_zoo": "https://github.com/XPixelGroup/BasicSR/blob/8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a/docs/ModelZoo.md",
+  "experiment": "004_MSRGAN_x4_f64b16_DIV2K_400k_B16G1_wandb",
+  "experiment_folder": "https://drive.google.com/drive/folders/1S9sizGNLAEy3XPHxAbsIInG_B0MybU9O",
+  "training_version_in_log": "1.0.0+b638e0e",
+  "historical_commit_full_sha_verified": false,
+  "implementation_reference_commit": "8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a",
+  "checkpoint_key_observed_with_pickletools": "params",
+  "ema_key_observed": false,
+  "model_execution_performed": false,
+  "files": {
+    "net_g_400000.pth": {
+      "path": "outputs/srgan_reference_basicsr/net_g_400000.pth",
+      "url": "https://drive.google.com/uc?export=download&id=1Wxm_vj1QphkK4jfI7Dh3hrVqxKFpICLB",
+      "sha256": "504b4f4352fec3e8ef2f9beef25b08ae9d674cee4d6b67a61b2ef234f6cb6469",
+      "bytes": 6083374
+    },
+    "train_004_MSRGAN_20200711_154512.log": {
+      "path": "outputs/srgan_reference_basicsr/train_004_MSRGAN_20200711_154512.log",
+      "url": "https://drive.google.com/uc?export=download&id=1RD3h1ztRpEyRmc8XDE1l035hZ1hvp6IA",
+      "sha256": "e0aa6afdc6e2dd1d899b6c11d0752704f5a69fbbedc8e660a343fcf190a826d2",
+      "bytes": 1139567
+    }
+  }
+}
