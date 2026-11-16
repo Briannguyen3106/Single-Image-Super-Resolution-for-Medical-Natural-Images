@@ -1,0 +1,183 @@
+{
+  "review_date": "2026-11-16",
+  "scope": "Read existing files and aggregate saved logs only; no notebook/model execution or benchmark",
+  "sources": {
+    "AGENTS.md": {
+      "sha256": "e647ba7869d86e0a6baefe2e6682ad0095b4759c08c3d25124b62e07e7457b6d",
+      "bytes": 2667
+    },
+    "PROGRESS.md": {
+      "sha256": "2e91a3d7e39f9e86d54d816325a9e3a04f91c8ce1bbcef09be7cf7a9569bc5a2",
+      "bytes": 5821
+    },
+    "plainning.md": {
+      "sha256": "5c45bc1ba104c87f925ac49b461d1d86736b167d32ab8a08d0b888f478953554",
+      "bytes": 4875
+    },
+    "TEACHING_GUIDE.md": {
+      "sha256": "2c95daea811f979871a9d8e9c7b4c101c72452f13f7a2af61b6cc22f46d6235b",
+      "bytes": 3450
+    },
+    "docs/MODELS.md": {
+      "sha256": "fa24e29b8d0b7a9fec03fa694db9702ea81026a399afe44ecb18f88fe9e81ca0",
+      "bytes": 4973
+    },
+    "docs/decisions/2026-11-16-engineering.md": {
+      "sha256": "d2b461c8ff02689719b3bf43b93965242ddb9fe412b607fafae5d06734531ad7",
+      "bytes": 2262
+    },
+    "lesson_03_multi_image_training.ipynb": {
+      "sha256": "a7a230c54735c85230a88e3207f74e3654f88066cfdd8bbbe51a462ce89f224e",
+      "bytes": 2067212
+    },
+    "lesson_04_srresnet_architecture.ipynb": {
+      "sha256": "a1cae7096518092957a70e72a765f51a0495f380fdda60f0b97c9d6ff36362c8",
+      "bytes": 614923
+    },
+    "lesson_05_srresnet_multi_image.ipynb": {
+      "sha256": "27492281c51a8fcc802140859a8dbc45fcf717d4c9071b8ee0bb8359f4ee5653",
+      "bytes": 3957894
+    },
+    "lesson_09_srresnet_kaggle_batch32.ipynb": {
+      "sha256": "1fb96d4fc757af05fcd69f0ba14ce83662a567c56cc74244f1c75bd0c958d966",
+      "bytes": 65141
+    },
+    "outputs/kaggle_transfer/batch32_recovery/config.json": {
+      "sha256": "7a1439785d3ffd56767e5d59438554601eead5287f7b8fbbd4f743e4802da35d",
+      "bytes": 606
+    },
+    "outputs/kaggle_transfer/batch32_recovery/history.json": {
+      "sha256": "c216da13bff3246314d138149f72d94ff41f6368c532aabd540183a0993d27ed",
+      "bytes": 699497
+    },
+    "docs/history/2026-11-16-before-reorganization/PROGRESS.before.md": {
+      "sha256": "6e1539e5eed03be4640bdf5d89a9836b15f16c8b64ae1a6b71936a3b6d080b49",
+      "bytes": 143194
+    },
+    "lesson_14_srgan_kaggle_batch32.ipynb": {
+      "sha256": "fe0fd682b5a6b3cbf7a793ca21bff68dba98b956cd28a7bf859d12bc8facf0b4",
+      "bytes": 55055
+    },
+    "outputs/code_audit/srgan_run63_findings.md": {
+      "sha256": "539b8861346a2525c2b0096a79346e341060c8886f80a91fa0ca925166c3b3fa",
+      "bytes": 5263
+    },
+    "outputs/code_audit/srgan_run63_diagnosis_confirmed.md": {
+      "sha256": "93370b4748c1fa3f8730066f5085cf6a177df358c52cc9cb45c2574eb359df67",
+      "bytes": 5430
+    },
+    "lesson_16_srgan_kaggle_batch32_bnfix.ipynb": {
+      "sha256": "e151b3d0dbeac09943f9f08fc958e9a7defa6974fdd74e7c1c60f73cbe754d3d",
+      "bytes": 58331
+    },
+    "outputs/code_audit/srgan_run178_diagnosis.md": {
+      "sha256": "9edf1940ab79c3203290d913e03e3ea65dea5beb80aa2ee76fd1090a9071e502",
+      "bytes": 8211
+    },
+    "outputs/code_audit/lesson17_local_results.md": {
+      "sha256": "ee616a327b5ae7319454b74aa404fc0d10ee0aeb80c3891f83a1dde7623593c9",
+      "bytes": 2896
+    },
+    "outputs/code_audit/srgan_published_loss_recipes_20261031.md": {
+      "sha256": "8430433112528927a8a96bf624b63365d7e5c0b286d558268eb3d0b08ea1e06a",
+      "bytes": 4843
+    },
+    "lesson_18_srgan_basicsr_loss_best_b32.ipynb": {
+      "sha256": "7ba50e4c5065c8bf45cd4b1b0be9551251ad9262f003f0709d9e02c20e359549",
+      "bytes": 67216
+    },
+    "outputs/code_audit/srgan_run101_diagnosis.md": {
+      "sha256": "24ee24c4bcf2c3435fc24a7f823c66b6f3926133bdbce96178c9f09e5e4ecd36",
+      "bytes": 7155
+    },
+    "outputs/code_audit/lesson18_reference/reference.json": {
+      "sha256": "0b65f1f72e01825ac601a2d36c26bc60f334a46f1018714c6179fa65e9cfc33f",
+      "bytes": 986
+    },
+    "outputs/code_audit/lesson19_experiment_design.md": {
+      "sha256": "a689be889da2305af50dc9dd9327f60777f9ac96061115fdeea25cdb919b9823",
+      "bytes": 4085
+    },
+    "outputs/code_audit/lesson19_pixel_calibration.json": {
+      "sha256": "503d4a5f3ef1606ad6b2ba372ebae5a39b174e03c198d31a8fd9f7aaf7d92454",
+      "bytes": 11586
+    },
+    "outputs/code_audit/lesson19_result_diagnosis.md": {
+      "sha256": "b8aa22b0d36359db3ec3020fbecd0f9e1fd35d70adc418ecb0d92ee5d11f2673",
+      "bytes": 5218
+    },
+    "outputs/code_audit/lesson20_result_diagnosis.md": {
+      "sha256": "283695f58c7afe4a8d3d7b531c25e6d8512089e4566fe31ab775fbaea487c6ee",
+      "bytes": 3271
+    },
+    "lesson_21_srgan_B_continue_20k_kaggle_b32.ipynb": {
+      "sha256": "96da851365aacd8d020da1817ba8b9740267a1fee8704b711fa4ee308e719b12",
+      "bytes": 79489
+    },
+    "outputs/code_audit/lesson21_e0833_result_audit.json": {
+      "sha256": "c175c6b80d1b4a019b2147ba9cb5803c54c38b45f1ac8d3db29e86a28bf4e4ce",
+      "bytes": 6620
+    },
+    "outputs/code_audit/srgan_pipeline_review_20261111.md": {
+      "sha256": "d9f3e7afd1266e829c0093bb4cb0bc16cf4114b95df7e630a23c449d9ce291f3",
+      "bytes": 7690
+    },
+    "outputs/code_audit/srgan_reference_comparison_20261030.md": {
+      "sha256": "b10ddf93511c662a5ffdbe325ff783b103d1806421284109543ed475de31b629",
+      "bytes": 4941
+    },
+    "outputs/code_audit/project_scope_review_20261116.md": {
+      "sha256": "e88401f9835102552eb00f48909c5d2ae1b124ac4f2ae207d51a0133985e0782",
+      "bytes": 6599
+    },
+    "lesson_22_srgan_artifact_probe_local.ipynb": {
+      "sha256": "9ae4dec378ed8f01627c4c2a60c876c61f088bc3482a9b705fdb200e37da9814",
+      "bytes": 28642
+    },
+    "lesson_23_basicsr_msrgan_checkpoint_preview.ipynb": {
+      "sha256": "2ad074ff886faa07df0c589404efb6413a5112cc14a4704f4fc47bcc5016785f",
+      "bytes": 24540
+    },
+    "docs/references/basicsr_msrgan_400k_audit.md": {
+      "sha256": "2531839d92f87dc5ffbba9a4d82dbc9c98b9d22d0f9bda0219879d71bfdc306b",
+      "bytes": 7676
+    }
+  },
+  "srresnet_history": {
+    "records": 800,
+    "epoch_sequence_valid": true,
+    "best_psnr_epoch": 792,
+    "optimizer_steps_last": 19200,
+    "train_seconds_sum": 61591.46845679904,
+    "validation_seconds_sum": 79461.27322357798,
+    "validation_share_of_train_plus_validation": 0.5633444077509376,
+    "best_so_far": [
+      {
+        "through_epoch": 100,
+        "updates": 2400,
+        "best_psnr": 26.284309082708287
+      },
+      {
+        "through_epoch": 200,
+        "updates": 4800,
+        "best_psnr": 26.722471543261555
+      },
+      {
+        "through_epoch": 400,
+        "updates": 9600,
+        "best_psnr": 27.234295112958954
+      },
+      {
+        "through_epoch": 600,
+        "updates": 14400,
+        "best_psnr": 27.45911789373007
+      },
+      {
+        "through_epoch": 800,
+        "updates": 19200,
+        "best_psnr": 27.59630101271619
+      }
+    ]
+  },
+  "new_experiment_authorized": false
+}
