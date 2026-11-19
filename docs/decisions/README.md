@@ -9,6 +9,7 @@ Trạng thái và việc tiếp theo ở [PROGRESS.md](../../PROGRESS.md).
 | 16/11/2026 | [Ưu tiên Application Track và engineering](2026-11-16-engineering.md) |
 | 16/11/2026 | [Đối chiếu đề chính thức, phân biệt yêu cầu và lựa chọn nhóm](2026-11-16-official-project-requirements.md) |
 | 16/11/2026 | [Xây lại hai mô hình, chốt baseline Modified SRResNet trước](2026-11-16-srresnet-baseline-rebuild.md) |
+| 20/11/2026 | [Tối ưu Notebook24, bỏ preflight và kiểm dữ liệu lặp](2026-11-20-lesson24-runtime-streamlining.md) |
 
 ## Khi cần ghi thêm
 

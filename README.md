@@ -33,7 +33,7 @@ Ba phương pháp dự kiến trong ứng dụng là Bicubic, SRResNet và SRGAN
 Workspace đang có notebook và checkpoint đã chạy thực tế.
 Trạng thái lựa chọn model và mức hoàn thiện ứng dụng được ghi ở PROGRESS.md.
 Đang xét lại cách xây cả SRResNet/SRGAN; hiện đã chốt baseline Modified SRResNet noBN1Mupdate trên Kaggle T4.
-[Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) dành cho baseline mới; người dùng tự kiểm tra ngắn rồi train/nối phiên.
+[Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) dành cho baseline mới; chạy/nối phiên trực tiếp, đã bỏ preflight theo yêu cầu20/11.
 Chưa có kết quả thực thi của lượt mới; notebook và checkpoint cũ giữ làm lịch sử.
 Chọn notebook theo công việc đã thống nhất và dùng môi trường Python của project.
 Đọc phần setup, đường dẫn và hành vi khởi tạo/resume trước khi chạy cell.

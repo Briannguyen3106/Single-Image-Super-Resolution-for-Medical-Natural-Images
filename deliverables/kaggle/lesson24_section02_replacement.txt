@@ -1,242 +1,99 @@
-from pathlib import Path
-import hashlib
-import json
-import os
-import re
-import shutil
-import stat
-import time
-import zipfile
-import zlib
-from PIL import Image
+from collections import OrderedDict
 
-
-def data_progress(stage, done, total, started, detail='', force=False):
-    now = time.monotonic()
-    marks = globals().setdefault('_DATA_PROGRESS_MARKS', {})
-    if force or (total and done == total) or now - marks.get(stage, -float('inf')) >= 2:
-        count = f' {done}/{total}' if total else ''
-        print(f'[Dữ liệu] {stage}{count} | {now-started:.1f}s | {detail}', flush=True)
-        marks[stage] = now
-
-
-def data_json_write(path, value):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + '.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
-    os.replace(temporary, path)
-
-
-def data_json_read(path):
-    try:
-        return json.loads(Path(path).read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return {}
-
-
-def scan_div2k_sources(root):
-    root = Path(root)
-    hr, lr, archives = set(), set(), []
-    started = time.monotonic()
-    data_progress('Dò thư mục Input', 0, 0, started, str(root), force=True)
-    def raise_walk_error(error):
-        raise error
-    for directory, _, filenames in os.walk(root, followlinks=False, onerror=raise_walk_error):
-        folder = Path(directory)
-        parts = set(folder.parts)
-        for name in filenames:
-            if name.lower().endswith('.zip'):
-                archives.append(folder/name)
-            if 'DIV2K_train_HR' in parts and re.fullmatch(r'\d{4}\.png', name) and 1 <= int(name[:4]) <= 800:
-                hr.add(folder)
-            if parts & {'DIV2K_train_LR_bicubic', 'DIV2K_train_LR_bicubic_X4'} and re.fullmatch(r'\d{4}x4\.png', name) and 1 <= int(name[:4]) <= 800:
-                lr.add(folder)
-        data_progress('Dò thư mục Input', 0, 0, started, str(folder))
-    data_progress('Dò thư mục Input', 0, 0, started,
-                  f'HR:{len(hr)} thư mục, LR:{len(lr)} thư mục, ZIP:{len(archives)}', force=True)
-    return sorted(hr), sorted(lr), sorted(archives)
-
-
-def find_div2k_image_dirs(root):
-    hr, lr, _ = scan_div2k_sources(root)
-    return hr, lr
-
-
-def prepare_zip_data(archives, cache_root, image_count=800):
-    cache_root = Path(cache_root)
-    cache_root.mkdir(parents=True, exist_ok=True)
-    expected = {f'{i:04d}{suffix}.png' for i in range(1, image_count+1) for suffix in ('', 'x4')}
-    entries, sources = {}, []
-    started = time.monotonic()
-    data_progress('Đọc danh sách ZIP', 0, len(archives), started, force=True)
-    for index, archive in enumerate(archives, 1):
-        archive = Path(archive)
-        members = []
-        with zipfile.ZipFile(archive) as z:
-            for member in z.infolist():
-                parts = member.filename.replace('\\', '/').split('/')
-                base = parts[-1]
-                if base not in expected:
-                    continue
-                hr = 'DIV2K_train_HR' in parts or archive.stem == 'DIV2K_train_HR'
-                lr = bool(set(parts) & {'DIV2K_train_LR_bicubic', 'DIV2K_train_LR_bicubic_X4'}) or archive.stem == 'DIV2K_train_LR_bicubic_X4'
-                if not ((hr and re.fullmatch(r'\d{4}\.png', base)) or (lr and re.fullmatch(r'\d{4}x4\.png', base))):
-                    continue
-                assert not stat.S_ISLNK(member.external_attr >> 16), member.filename
-                assert not member.flag_bits & 1, 'ZIP mã hóa không được hỗ trợ.'
-                assert base not in entries, f'Trùng ảnh giữa các ZIP: {base}; chỉ gắn một bản dữ liệu.'
-                relative = ('DIV2K_train_LR_bicubic/X4/' if 'x4' in base else 'DIV2K_train_HR/') + base
-                entries[base] = (archive, member.filename, member.file_size, member.CRC, relative)
-                members.append([member.filename, member.file_size, member.CRC])
-        if members:
-            s = archive.stat()
-            sources.append([str(archive.resolve()), s.st_size, s.st_mtime_ns, members])
-        data_progress('Đọc danh sách ZIP', index, len(archives), started, archive.name)
-    missing = sorted(expected - set(entries))
-    assert not missing, f'ZIP chưa đủ {image_count}cặp; thiếu {len(missing)}ảnh, ví dụ:{missing[:5]}.'
-    key = hashlib.sha256(json.dumps(sources, separators=(',', ':')).encode()).hexdigest()
-    state_dir = cache_root/('div2k_zip_'+key[:20])
-    state_dir.mkdir(parents=True, exist_ok=True)
-    journal_path = state_dir/'extraction_state.json'
-    journal = data_json_read(journal_path)
-    if journal.get('source_key') != key:
-        journal = {'source_key': key, 'files': {}, 'data_root': str(state_dir.resolve())}
-        # Recover folders created by the previous notebook cell, including partial extractions.
-        candidates = []
-        for candidate in cache_root.glob('data_*'):
-            if candidate.is_dir() and not candidate.is_symlink():
-                hits = sum((candidate/entry[4]).is_file() for entry in entries.values())
-                if hits:
-                    candidates.append((hits, str(candidate.resolve())))
-        if candidates:
-            hits, directory = max(candidates)
-            journal['data_root'] = directory
-            print(f'[Dữ liệu] Có {hits}ảnh từ lần chạy cũ; kiểm CRC trước khi dùng lại.', flush=True)
-    data_root = Path(journal['data_root']).resolve()
-    assert data_root.is_relative_to(cache_root.resolve()), 'Cache phải nằm trong thư mục tạm Lesson24.'
-    data_root.mkdir(parents=True, exist_ok=True)
-    file_states = journal.setdefault('files', {})
-    total_bytes = sum(entry[2] for entry in entries.values())
-    progress_started = time.monotonic()
-    reused = copied = 0
-    opened = {}
-    def file_progress(done, detail):
-        data_progress('Giải nén / dùng lại ảnh', done, len(entries), progress_started, detail)
-    file_progress(0, f'{total_bytes/1e9:.2f}GB; {data_root}')
-    try:
-        for done, base in enumerate(sorted(entries), 1):
-            archive, member_name, size, crc, relative = entries[base]
-            target = data_root/relative
-            assert target.resolve().is_relative_to(data_root), f'Ảnh cache nằm ngoài thư mục tạm:{target}'
-            assert not target.is_symlink(), f'Không ghi qua symlink:{target}'
-            saved = file_states.get(relative, {})
-            s = target.stat() if target.is_file() else None
-            valid = bool(s and saved.get('bytes') == size == s.st_size and saved.get('mtime_ns') == s.st_mtime_ns and saved.get('crc32') == crc)
-            if s and s.st_size == size and not valid:
-                actual_crc = 0
-                with target.open('rb') as source:
-                    for block in iter(lambda: source.read(1024*1024), b''):
-                        actual_crc = zlib.crc32(block, actual_crc)
-                        file_progress(done-1, f'Kiểm ảnh đã có: {relative}')
-                valid = actual_crc == crc
-            if valid:
-                reused += 1
-            else:
-                require_time(900)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                assert shutil.disk_usage(data_root).free > size + 64*1024*1024, 'Thiếu dung lượng giải nén.'
-                if archive not in opened:
-                    opened[archive] = zipfile.ZipFile(archive)
-                temporary = target.with_name(target.name + '.part')
-                assert not temporary.is_symlink(), temporary
-                read_bytes = 0
-                with opened[archive].open(member_name) as source, temporary.open('wb') as destination:
-                    for block in iter(lambda: source.read(1024*1024), b''):
-                        destination.write(block)
-                        read_bytes += len(block)
-                        file_progress(done-1, f'{relative}: {read_bytes/1e6:.1f}/{size/1e6:.1f}MB')
-                assert read_bytes == size
-                os.replace(temporary, target)
-                copied += 1
-            s = target.stat()
-            file_states[relative] = {'bytes': s.st_size, 'mtime_ns': s.st_mtime_ns, 'crc32': crc}
-            if done % 32 == 0:
-                data_json_write(journal_path, journal)
-            file_progress(done, f'dùng lại:{reused}, chép mới:{copied}')
-    finally:
-        for archive in opened.values():
-            archive.close()
-        # A controlled interrupt preserves completed files; .part is never trusted.
-        data_json_write(journal_path, journal)
-    data_progress('Giải nén / dùng lại ảnh', len(entries), len(entries), progress_started,
-                  f'dùng lại:{reused}, chép mới:{copied}', force=True)
-    return data_root/'DIV2K_train_HR', data_root/'DIV2K_train_LR_bicubic'/'X4'
-
+# Danh tính gói DIV2K đã kiểm tra trước khi bàn giao; không quét lại nội dung ảnh trên Kaggle.
+CATALOG_SHA = '09c150946576608221c5f6fc970edbb576bec298e15abb3d8641cb05430aa12e'
 
 def prepare_data():
-    hr_override = globals().get('HR_DIR_OVERRIDE')
-    lr_override = globals().get('LR_DIR_OVERRIDE')
+    hr_override, lr_override = globals().get('HR_DIR_OVERRIDE'), globals().get('LR_DIR_OVERRIDE')
     if hr_override is not None or lr_override is not None:
-        assert hr_override is not None and lr_override is not None, 'Cần đặt cả HR_DIR_OVERRIDE và LR_DIR_OVERRIDE.'
-        hr, lr = Path(hr_override), Path(lr_override)
-        assert hr.is_dir() and lr.is_dir(), f'Đường dẫn override không tồn tại:{hr}, {lr}'
-        print('[Dữ liệu] Dùng thư mục ảnh đã chọn:', hr, lr, sep='\n', flush=True)
-        return hr, lr
+        if hr_override is None or lr_override is None:
+            raise ValueError('Đặt cả HR_DIR_OVERRIDE và LR_DIR_OVERRIDE.')
+        return Path(hr_override), Path(lr_override)
     root = Path(DATA_ROOT_OVERRIDE) if DATA_ROOT_OVERRIDE is not None else Path('/kaggle/input')
-    assert root.is_dir(), f'Không có thư mục dữ liệu:{root}'
-    hr, lr, archives = scan_div2k_sources(root)
-    if len(hr) == len(lr) == 1:
-        print('[Dữ liệu] Dùng PNG có sẵn; không giải nén lại:', hr[0], lr[0], sep='\n', flush=True)
-        return hr[0], lr[0]
-    if len(hr) > 1 or len(lr) > 1:
-        raise RuntimeError(f'Có nhiều thư mục ảnh DIV2K. HR={hr}; LR={lr}. Chọn DATA_ROOT_OVERRIDE hoặc cả HR_DIR_OVERRIDE/LR_DIR_OVERRIDE.')
-    if hr or lr:
-        raise RuntimeError(f'Đã thấy ảnh có sẵn nhưng chưa tìm đủ hai thư mục. HR={hr}; LR={lr}. Kiểm tra/gắn phần còn thiếu.')
-    assert archives, 'Không thấy PNG train hoặc ZIP; kiểm tra Input đã gắn.'
-    return prepare_zip_data(archives, TEMP)
-
-
-def build_data_catalog(hr, lr, cache_root, image_count=800):
-    key = hashlib.sha256(json.dumps([str(Path(hr).resolve()), str(Path(lr).resolve())]).encode()).hexdigest()
-    path = Path(cache_root)/('headers_'+key[:20]+'.json')
-    stored = data_json_read(path).get('files', {})
-    current, catalog = {}, []
+    print('Tìm thư mục ảnh trong:', root, flush=True)
+    hr_dirs, lr_dirs, archives = set(), set(), []
+    for directory, _, names in os.walk(root):
+        folder = Path(directory)
+        parts = set(folder.parts)
+        if '0001.png' in names and 'DIV2K_train_HR' in parts:
+            hr_dirs.add(folder)
+        if '0001x4.png' in names and parts & {'DIV2K_train_LR_bicubic', 'DIV2K_train_LR_bicubic_X4'}:
+            lr_dirs.add(folder)
+        archives.extend(folder/name for name in names if name.lower().endswith('.zip'))
+    if len(hr_dirs) == len(lr_dirs) == 1:
+        return next(iter(hr_dirs)), next(iter(lr_dirs))
+    if hr_dirs or lr_dirs:
+        raise ValueError(f'Chọn đúng một bộ HR/LR bằng DATA_ROOT_OVERRIDE. HR={hr_dirs}; LR={lr_dirs}')
+    # Chỉ chép PNG cần thiết. File .part không được coi là ảnh đã hoàn tất.
+    images = []
+    for archive in sorted(archives):
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                parts = info.filename.replace('\\', '/').split('/')
+                name = parts[-1]
+                if len(name) == 8 and name[:4].isdigit() and name.endswith('.png') and ('DIV2K_train_HR' in parts or archive.stem == 'DIV2K_train_HR'):
+                    images.append((archive, info.filename, 'DIV2K_train_HR/'+name, info.file_size))
+                elif len(name) == 10 and name[:4].isdigit() and name.endswith('x4.png') and (set(parts) & {'DIV2K_train_LR_bicubic', 'DIV2K_train_LR_bicubic_X4'} or archive.stem == 'DIV2K_train_LR_bicubic_X4'):
+                    images.append((archive, info.filename, 'DIV2K_train_LR_bicubic/X4/'+name, info.file_size))
+    if not images:
+        raise FileNotFoundError('Gắn gói DIV2K Input đã cung cấp vào Notebook24.')
+    if len({item[2] for item in images}) != len(images):
+        raise ValueError('Chỉ gắn một gói ảnh DIV2K; đang có nhiều bản ảnh cùng tên trong Input.')
+    # Dùng lại thư mục của các bản Notebook24 trước, không đọc CRC từng ảnh.
+    candidates = [p for pattern in ('data_*', 'div2k_zip_*', 'images_*') for p in TEMP.glob(pattern)
+                  if (p/'DIV2K_train_HR').is_dir() and (p/'DIV2K_train_LR_bicubic/X4').is_dir()]
+    key = hashlib.sha256(json.dumps([[str(p),p.stat().st_size,p.stat().st_mtime_ns] for p in sorted(archives)]).encode()).hexdigest()[:16]
+    dest = max(candidates, key=lambda p: sum(1 for _ in p.rglob('*.png'))) if candidates else TEMP/('images_'+key)
+    dest.mkdir(parents=True, exist_ok=True)
+    opened, reused = {}, 0
     started = time.monotonic()
-    reused = 0
-    data_progress('Kiểm cặp HR/LR', 0, image_count, started, force=True)
-    for number in range(1, image_count+1):
-        image_id = f'{number:04d}'
-        dimensions, sizes = [], []
-        for image_path in (Path(hr)/f'{image_id}.png', Path(lr)/f'{image_id}x4.png'):
-            s = image_path.stat()
-            record = stored.get(str(image_path), {})
-            if record.get('bytes') == s.st_size and record.get('mtime_ns') == s.st_mtime_ns:
-                size, mode = record['size'], record['mode']
+    try:
+        for number, (archive, member, relative, size) in enumerate(images, 1):
+            target = dest/relative
+            if target.is_file() and target.stat().st_size == size:
                 reused += 1
             else:
-                with Image.open(image_path) as im:
-                    size, mode = list(im.size), im.mode
-                record = {'bytes': s.st_size, 'mtime_ns': s.st_mtime_ns, 'size': size, 'mode': mode}
-            assert mode == 'RGB', (image_id, mode)
-            dimensions.append(size); sizes.append(s.st_size)
-            current[str(image_path)] = record
-        assert dimensions[0] == [v*4 for v in dimensions[1]], image_id
-        assert min(dimensions[1]) >= 32, image_id
-        catalog.append([image_id, *dimensions, *sizes])
-        if number % 100 == 0:
-            data_json_write(path, {'files': current})
-        data_progress('Kiểm cặp HR/LR', number, image_count, started, f'header dùng lại:{reused}/{number*2}')
-    data_json_write(path, {'files': current})
-    data_progress('Kiểm cặp HR/LR', image_count, image_count, started, f'header dùng lại:{reused}/{image_count*2}', force=True)
-    return catalog
+                require_time(180)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if archive not in opened:
+                    opened[archive] = zipfile.ZipFile(archive)
+                partial = target.with_name(target.name+'.part')
+                with opened[archive].open(member) as source, partial.open('wb') as out:
+                    shutil.copyfileobj(source, out, length=1024*1024)
+                os.replace(partial, target)
+            if number % 100 == 0 or number == len(images):
+                print(f'Chuẩn bị ảnh {number}/{len(images)} | dùng lại {reused} | {time.monotonic()-started:.1f}s', flush=True)
+    finally:
+        for z in opened.values():
+            z.close()
+    return dest/'DIV2K_train_HR', dest/'DIV2K_train_LR_bicubic/X4'
 
-DATA_PREP_STARTED = time.monotonic()
-HR_DIR, LR_DIR = prepare_data()
-catalog = build_data_catalog(HR_DIR, LR_DIR, TEMP)
-CATALOG_SHA = hashlib.sha256(json.dumps(catalog, separators=(',',':')).encode()).hexdigest()
+class ImageCache:
+    """Giải mã ảnh khi cần, giữ uint8 trong RAM có giới hạn; không đọc trước toàn dataset."""
+    def __init__(self, megabytes):
+        self.limit = int(megabytes*1024**2)
+        self.bytes = 0
+        self.items = OrderedDict()
+
+    def get(self, path):
+        key = str(path)
+        if key in self.items:
+            self.items.move_to_end(key)
+            return self.items[key]
+        with Image.open(path) as image:
+            array = np.array(image, dtype=np.uint8)
+        if array.nbytes <= self.limit:
+            while self.items and self.bytes + array.nbytes > self.limit:
+                _, old = self.items.popitem(last=False)
+                self.bytes -= old.nbytes
+            self.items[key] = array
+            self.bytes += array.nbytes
+        return array
 
 class PairedSamples(Dataset):
+    def __init__(self):
+        self.images = ImageCache(TRAIN_CACHE_MB)
+
     def __len__(self):
         return TOTAL * CONFIG['batch_size']
 
@@ -244,11 +101,11 @@ class PairedSamples(Dataset):
         digest = hashlib.sha256(f"lesson24:{CONFIG['seed']}:{sample_index}".encode()).digest()
         rng = random.Random(int.from_bytes(digest[:16], 'little'))
         image_id = SPLIT['train_ids'][rng.randrange(len(SPLIT['train_ids']))]
-        with Image.open(LR_DIR/f'{image_id}x4.png') as im:
-            x, y = rng.randrange(im.width-31), rng.randrange(im.height-31)
-            lr = np.array(im.crop((x,y,x+32,y+32)), dtype=np.float32)/255
-        with Image.open(HR_DIR/f'{image_id}.png') as im:
-            hr = np.array(im.crop((4*x,4*y,4*(x+32),4*(y+32))), dtype=np.float32)/255
+        low = self.images.get(LR_DIR/f'{image_id}x4.png')
+        x, y = rng.randrange(low.shape[1]-31), rng.randrange(low.shape[0]-31)
+        lr = np.array(low[y:y+32,x:x+32], dtype=np.float32)/255
+        high = self.images.get(HR_DIR/f'{image_id}.png')
+        hr = np.array(high[4*y:4*(y+32),4*x:4*(x+32)], dtype=np.float32)/255
         flips = [rng.random() < .5 for _ in range(3)]
         if flips[0]: lr,hr = lr[:,::-1],hr[:,::-1]
         if flips[1]: lr,hr = lr[::-1],hr[::-1]
@@ -266,14 +123,8 @@ class UpdateBatches(Sampler):
     def __len__(self):
         return self.target-self.completed
 
+HR_DIR, LR_DIR = prepare_data()
 TRAIN_DATA = PairedSamples()
-print('Đã kiểm tra800cặp:', HR_DIR, LR_DIR, '| catalog:', CATALOG_SHA)
-print('[Dữ liệu] Đọc mẫu PNG minh họa; chưa training.', flush=True)
-example = TRAIN_DATA[0]
-print('Mẫu0:', example['image_id'], example['lr'].shape, example['hr'].shape)
-fig, ax = plt.subplots(1,2,figsize=(7,3))
-for a,key in zip(ax,['lr','hr']):
-    a.imshow(example[key].permute(1,2,0));a.set_title(key);a.axis('off')
-plt.show();plt.close(fig)
-
-print(f'[Dữ liệu] Mục2 hoàn tất sau {time.monotonic()-DATA_PREP_STARTED:.1f}s.', flush=True)
+DATA_SOURCE = {'hr':str(HR_DIR), 'lr':str(LR_DIR), 'catalog_sha256':CATALOG_SHA,
+               'identity_basis':'trusted supplied DIV2K package; no runtime content/header audit'}
+print('Dữ liệu sẵn sàng:', HR_DIR, LR_DIR, '| 750 train / 50 validation', sep='\n', flush=True)

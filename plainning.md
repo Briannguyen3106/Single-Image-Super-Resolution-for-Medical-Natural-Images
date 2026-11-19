@@ -1,6 +1,6 @@
 # Mục tiêu và tiêu chí hoàn thành
 
-Cập nhật ngày16/11/2026. Project #28 thuộc IT3320E, Application Track.
+Cập nhật ngày20/11/2026. Project #28 thuộc IT3320E, Application Track.
 Đã đối chiếu PDF đề chính thức do người dùng cung cấp, trang1/7/15.
 Nguồn, định danh và phân loại yêu cầu ở [PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md).
 
@@ -76,7 +76,9 @@ Lộ trình học tám phase ban đầu tra tại [lịch sử kế hoạch](doc
 Xét lại quy trình xây dựng cả SRResNet/SRGAN; hiện làm baseline Modified SRResNet noBN từ đầu.
 Người dùng đã đồng ý recipe1Mupdate trên Kaggle T4, checkpoint đầy đủ để nối phiên.
 [Quyết định cấu hình](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md) là chuẩn triển khai lượt mới.
-Sau kiểm tra ngắn và baseline mới, mới quyết định cải tiến hoặc recipe SRGAN tiếp theo.
+Ngày20/11 người dùng yêu cầu bỏ preflight lặp lại và rà dữ liệu đã xác minh trong Notebook24;
+[quyết định vận hành](docs/decisions/2026-11-20-lesson24-runtime-streamlining.md) giữ nguyên recipe và protocol.
+Sau baseline mới, mới quyết định cải tiến hoặc recipe SRGAN tiếp theo.
 Giữ kết quả cũ như lịch sử; chưa coi baseline mới đạt từ bằng chứng cũ hoặc từ việc soạn notebook.
 
 ## Cách quản lý công việc

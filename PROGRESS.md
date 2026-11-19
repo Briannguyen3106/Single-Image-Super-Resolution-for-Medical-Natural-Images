@@ -18,8 +18,8 @@ Người dùng đã chốt Modified SRResNet noBN,16block/64feature, train từ 
 Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate.
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
 [Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
-[Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) được soạn để người dùng kiểm tra ngắn rồi chạy/nối nhiều phiên.
-Assistant chỉ kiểm tra tĩnh; chưa có preflight, tốc độ hoặc kết quả training baseline mới được xác nhận.
+[Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) để người dùng chạy/nối nhiều phiên; đã bỏ preflight theo yêu cầu20/11.
+Assistant kiểm tĩnh/helper riêng; chưa chạy cell/model, chưa có tốc độ hoặc kết quả training baseline mới được xác nhận.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
@@ -33,13 +33,15 @@ theo yêu cầu; thêm chốt RESUME_FROM=None, giữ recipe, chỉ kiểm schem
 800cặp DIV2K HR/LR×4 local, không checkpoint cũ, giữ split750/50.
 [Manifest/hash](deliverables/kaggle/lesson24_input_manifest.json): header RGB/kích thước×4 và CRC toàn ZIP đạt;
 không decode toàn ảnh, không chạy cell/model/training. Chưa có kết quả training mới từ việc đóng gói.
-Người dùng đã chạy đến bước dữ liệu và báo lỗi dò đường dẫn: HR lồng2lớp, LR có tên ngoài *_X4.
-Đã sửa cell dữ liệu để tìm thư mục chứaPNG; 8kiểm tra hàm trên cây thư mục giả đạt, chưa xác nhận lại trên Kaggle.
-Ngày20/11 người dùng báo mục2 chạy lâu và đồng ý sửa cache/tiến độ. Đã cập nhật cả hai notebook:
-dò Input một lượt, dùng lại/tiếp tục giải nén, phục hồi thư mục tạm cũ có kiểm CRC, nhớ header theo metadata.
-[Cell mục2 để chép vào phiên đang mở](deliverables/kaggle/lesson24_section02_replacement.txt).
-19kiểm tra helper với PNG/ZIP nhỏ đạt; schema/cú pháp và AST sampler đạt, giữ cell/output khác.
-[Audit sửa cache](outputs/code_audit/lesson24_data_cache_fix_audit.json); chưa chạy cell/model hoặc xác nhận tốc độ Kaggle.
+Sau bản sửa cache ban đầu, người dùng yêu cầu tối ưu toàn Notebook24 và bỏ các bài kiểm tra trước training.
+Đã bỏ preflight model phụ/save-load/tile/backend, quét800header/CRC/catalog và kiểm gradient toàn mạng từng update.
+Data dùng gói đã xác minh; catalog là ID khai báo của gói, không còn đo lại nội dung trong phiên Kaggle.
+Cache uint8 khi cần, chấm CPU chồng GPU, giảm chuyển tile và dựng Bicubic thừa, xuất ZIP không đọc kiểm lại.
+Giữ CONFIG/model/scheduler, sampling/crop/pixel, protocol metric và checkpoint nối phiên; validation0 chỉ lần fresh.
+[Quyết định tối ưu](docs/decisions/2026-11-20-lesson24-runtime-streamlining.md).
+[Audit hiện tại](outputs/code_audit/lesson24_streamlined_audit.json); các audit cache trước là lịch sử.
+14kiểm tra helper độc lập đạt, gồm pixel/crop so bản PIL cũ và metric CPU; chưa đo GPU hoặc chạy training.
+Đồng bộ cả hai notebook; khi chuyển bản này dùng toàn notebook vì số mục đã đổi. Không cần tải lại ZIP Input.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.
 Nhận định chính: thiếu liên kết từ căn cứ cấu hình, câu hỏi, ngân sách đến tiêu chí chọn/dừng.
@@ -101,7 +103,7 @@ Checkpoint, điểm số, báo cáo và giới hạn từng phép so tra tại [
 ## Quyết định còn mở
 
 - Model/checkpoint SRGAN cuối, bộ ảnh/crop đại diện và mức lỗi thị giác chấp nhận được.
-- Kết quả preflight/baseline1M mới; cải tiến đầu tiên hoặc refinement sau baseline nếu có căn cứ.
+- Kết quả baseline1M mới; cải tiến đầu tiên hoặc refinement sau baseline nếu có căn cứ.
 - Thiết bị, định dạng/kích thước ảnh hỗ trợ và thời gian xử lý chấp nhận được.
 - Framework giao diện và cách chạy ứng dụng.
 
