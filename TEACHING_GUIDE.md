@@ -53,6 +53,10 @@ và phục hồi ảnh, đồng thời hướng dẫn kỹ thuật cho người 
 
 ## Bàn giao
 
+Sau mỗi phiên, người dùng tải output và cung cấp file/đường dẫn; assistant chịu trách nhiệm tiếp nhận,
+kiểm tra, sắp xếp và cập nhật hồ sơ theo [quy ước output](docs/OUTPUTS.md).
+Không cần xin lại phép cho việc tiếp nhận này; ranh giới thực thi notebook/training vẫn giữ nguyên.
+
 Đọc [PROGRESS.md](PROGRESS.md) để tiếp tục công việc hiện tại.
 Trạng thái model và nhận định chất lượng được cập nhật ở đó cùng [MODELS.md](docs/MODELS.md).
 Dùng bằng chứng lưu trong project để chuyển chat.

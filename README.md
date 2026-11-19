@@ -15,6 +15,7 @@ Ba phương pháp dự kiến trong ứng dụng là Bicubic, SRResNet và SRGAN
 | Quy tắc cho agent và đường dẫn đọc tiếp | [AGENTS.md](AGENTS.md) |
 | Vai trò assistant và cách hướng dẫn | [TEACHING_GUIDE.md](TEACHING_GUIDE.md) |
 | Checkpoint, kết quả và nguồn kỹ thuật | [Danh mục mô hình](docs/MODELS.md) |
+| Quy trình nhận output và danh mục lượt chạy mới | [Quản lý output](docs/OUTPUTS.md) |
 | Lý do các quyết định đã thay đổi | [Quyết định](docs/decisions/README.md) |
 | Nhật ký cũ và lộ trình học ban đầu | [Lịch sử](docs/history/README.md) |
 

@@ -21,6 +21,7 @@ Ba file này chứa trạng thái hiện tại, tiêu chí nghiệm thu và vai 
 - Đề xuất train thêm phải gắn với tiêu chí còn thiếu, ngân sách và điều kiện kết thúc.
 - Mọi triển khai tham chiếu cần đối chiếu cả preprocessing, model, loss và đường chạy thực tế.
 - Giữ nguồn và định danh của code/cấu hình/checkpoint tái sử dụng.
+- Khi người dùng cung cấp output đã tải, tiếp nhận theo [docs/OUTPUTS.md](docs/OUTPUTS.md); giữ gói gốc và phân biệt lượt train với phiên chạy.
 - Dùng Git local để theo dõi thay đổi theo quy ước đã thống nhất.
 - Push/publish và xóa dữ liệu cần yêu cầu rõ của người dùng.
 
@@ -31,6 +32,7 @@ Ba file này chứa trạng thái hiện tại, tiêu chí nghiệm thu và vai 
 | Hiểu cấu trúc workspace | [README.md](README.md) |
 | Đối chiếu đề chính thức và phạm vi nhóm chọn | [Yêu cầu project](docs/PROJECT_REQUIREMENTS.md) |
 | Tìm checkpoint, metric, audit và nguồn kỹ thuật | [docs/MODELS.md](docs/MODELS.md) |
+| Tiếp nhận, tổ chức và tra output tải về | [docs/OUTPUTS.md](docs/OUTPUTS.md) |
 | Hiểu lý do lựa chọn/phạm vi thay đổi | [Quyết định](docs/decisions/README.md) |
 | Tra sự kiện, lỗi hoặc bài học cũ | [Lịch sử](docs/history/README.md) |
 

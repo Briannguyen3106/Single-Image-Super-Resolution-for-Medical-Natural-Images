@@ -1,6 +1,6 @@
 # Trạng thái hiện tại
 
-Cập nhật ngày16/11/2026. Đây là bản bàn giao để tiếp tục công việc.
+Cập nhật ngày20/11/2026. Đây là bản bàn giao để tiếp tục công việc.
 Mục tiêu và tiêu chí chuẩn ở [plainning.md](plainning.md).
 Vai trò và cách cộng tác ở [TEACHING_GUIDE.md](TEACHING_GUIDE.md).
 
@@ -21,6 +21,9 @@ Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong b
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) được soạn để người dùng kiểm tra ngắn rồi chạy/nối nhiều phiên.
 Assistant chỉ kiểm tra tĩnh; chưa có preflight, tốc độ hoặc kết quả training baseline mới được xác nhận.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
+Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
+[Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
+Chưa nhận gói output mới trong lượt trao đổi ngày20/11; chưa cập nhật metric hoặc mốc training.
 Người dùng đã chạy đến bước dữ liệu và báo lỗi dò đường dẫn: HR lồng2lớp, LR có tên ngoài *_X4.
 Đã sửa cell dữ liệu để tìm thư mục chứaPNG; 8kiểm tra hàm trên cây thư mục giả đạt, chưa xác nhận lại trên Kaggle.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
