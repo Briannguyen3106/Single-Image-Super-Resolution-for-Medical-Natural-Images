@@ -23,7 +23,16 @@ Assistant chỉ kiểm tra tĩnh; chưa có preflight, tốc độ hoặc kết 
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
-Chưa nhận gói output mới trong lượt trao đổi ngày20/11; chưa cập nhật metric hoặc mốc training.
+Ngày20/11 nhận results.zip nhưng người dùng xác nhận lấy nhầm Input của SRResNet cũ.
+Đã bỏ bản sao/giải nén vừa nhập khỏi project theo yêu cầu; không tính thành kết quả mới.
+Chưa có Output đúng của phiên baseline mới; không kết luận phiên mới bị resume nhầm hoặc cần chạy lại.
+Đã chuẩn bị [bản nhập Kaggle phiên01 từ đầu](deliverables/kaggle/lesson24_session01_fresh.ipynb)
+theo yêu cầu; thêm chốt RESUME_FROM=None, giữ recipe, chỉ kiểm schema/cú pháp, chưa thực thi.
+[Cách nhập và phân biệt Input/Output](deliverables/kaggle/README.md); kiểm đúng Output trước khi quyết định chạy lại.
+Đã tạo [ZIP Input Notebook24](deliverables/kaggle/lesson24_div2k_bicubic_x4_fresh_input.zip),3,78GB:
+800cặp DIV2K HR/LR×4 local, không checkpoint cũ, giữ split750/50.
+[Manifest/hash](deliverables/kaggle/lesson24_input_manifest.json): header RGB/kích thước×4 và CRC toàn ZIP đạt;
+không decode toàn ảnh, không chạy cell/model/training. Chưa có kết quả training mới từ việc đóng gói.
 Người dùng đã chạy đến bước dữ liệu và báo lỗi dò đường dẫn: HR lồng2lớp, LR có tên ngoài *_X4.
 Đã sửa cell dữ liệu để tìm thư mục chứaPNG; 8kiểm tra hàm trên cây thư mục giả đạt, chưa xác nhận lại trên Kaggle.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.

@@ -79,7 +79,9 @@ Git không sao lưu các file bị ignore; giữ gói tải gốc cùng bản sa
 
 ## Danh mục tiếp nhận theo quy ước mới
 
-Chưa nhận gói mới tại thời điểm thiết lập quy ước ngày20/11/2026.
-Chưa tạo mã lượt, checkpoint hoặc metric mới. Khi có gói đầu tiên, thay dòng này bằng
+Chưa có gói được giữ trong danh mục mới. Ngày20/11/2026, results.zip được xác định là
+Input của lượt SRResNet cũ do người dùng lấy nhầm; đã bỏ bản sao/giải nén vừa nhập khỏi
+project theo yêu cầu, giữ nguyên nguồn Downloads. Không tính là kết quả phiên baseline mới.
+Chưa tạo mã lượt, checkpoint hoặc metric mới. Khi có gói hợp lệ đầu tiên, thay phần này bằng
 bảng model / logical_run_id / hồ sơ / mốc đã lưu / tình trạng xác minh.
 Artifact lịch sử tiếp tục tra ở [MODELS.md](MODELS.md).
