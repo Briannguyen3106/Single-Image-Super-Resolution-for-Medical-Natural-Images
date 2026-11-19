@@ -35,6 +35,11 @@ theo yêu cầu; thêm chốt RESUME_FROM=None, giữ recipe, chỉ kiểm schem
 không decode toàn ảnh, không chạy cell/model/training. Chưa có kết quả training mới từ việc đóng gói.
 Người dùng đã chạy đến bước dữ liệu và báo lỗi dò đường dẫn: HR lồng2lớp, LR có tên ngoài *_X4.
 Đã sửa cell dữ liệu để tìm thư mục chứaPNG; 8kiểm tra hàm trên cây thư mục giả đạt, chưa xác nhận lại trên Kaggle.
+Ngày20/11 người dùng báo mục2 chạy lâu và đồng ý sửa cache/tiến độ. Đã cập nhật cả hai notebook:
+dò Input một lượt, dùng lại/tiếp tục giải nén, phục hồi thư mục tạm cũ có kiểm CRC, nhớ header theo metadata.
+[Cell mục2 để chép vào phiên đang mở](deliverables/kaggle/lesson24_section02_replacement.txt).
+19kiểm tra helper với PNG/ZIP nhỏ đạt; schema/cú pháp và AST sampler đạt, giữ cell/output khác.
+[Audit sửa cache](outputs/code_audit/lesson24_data_cache_fix_audit.json); chưa chạy cell/model hoặc xác nhận tốc độ Kaggle.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.
 Nhận định chính: thiếu liên kết từ căn cứ cấu hình, câu hỏi, ngân sách đến tiêu chí chọn/dừng.

@@ -21,6 +21,14 @@ Dung lượng ZIP:3.781.149.442byte, khoảng3,78GB (3,52GiB).
 Gói giữ nguyên file PNG từ data/DIV2K. Đã kiểm tên/số cặp, header PNG/RGB, kích thước×4,
 manifest750/50, SHA256 từng ảnh và CRC toàn ZIP; không decode toàn bộ ảnh hoặc chạy model.
 
+## Khi mục2 chạy lâu hoặc cần chạy lại
+
+Đã sửa ngày20/11 để báo tiến độ và dùng lại/tiếp tục phần giải nén đã xong.
+Trong phiên Kaggle đang mở, Interrupt riêng cell mục2 nếu cần; không restart phiên.
+Chép toàn bộ [code thay thế mục2](lesson24_section02_replacement.txt) vào cell code mục2 rồi chạy lại.
+Không cần tải lại ZIP Input hoặc chạy lại cell khởi tạo model. Lần chuẩn bị đầu vẫn cần đọc dữ liệu;
+cache tạm có thể mất khi sang phiên mới. Xem [phạm vi kiểm tra bản sửa](../../outputs/code_audit/lesson24_data_cache_fix_audit.json).
+
 ## Bản notebook phiên01 bổ sung
 
 Ngày chuẩn bị:20/11/2026. Người dùng yêu cầu bản chạy baseline từ đầu.
@@ -54,9 +62,10 @@ Không cần chạy lại phiên mới chỉ vì gói gửi nhầm. Kiểm tra �
 ## Kiểm tra bàn giao
 
 - 21cell,10cell code; schema và cú pháp đạt; outputs trống, execution_count=None.
-- Đã đối chiếu mọi cell với bản nguồn: chỉ đổi hướng dẫn cell0 và thêm chốt ở cell9.
+- Bản phiên01 thêm hướng dẫn cell0 và chốt ở cell9 so với nguồn; mục2 được sửa đồng bộ cả hai bản ngày20/11.
 - Model, data/split, loss, optimizer, scheduler và code training/export không đổi.
 - Cờ training dài mặc địnhFalse. Chưa thực thi cell, model, training hoặc benchmark.
-- [Audit tĩnh và SHA256](../../outputs/code_audit/lesson24_session01_fresh_static_audit.json).
+- [Audit bàn giao ban đầu](../../outputs/code_audit/lesson24_session01_fresh_static_audit.json);
+  [audit và SHA256 hiện tại sau sửa mục2](../../outputs/code_audit/lesson24_data_cache_fix_audit.json).
 
 Hướng dẫn đầy đủ tại [bàn giao Lesson24](../../docs/experiments/lesson24-msrresnet-baseline.md).

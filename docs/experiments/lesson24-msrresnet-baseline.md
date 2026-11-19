@@ -84,3 +84,29 @@ Giữ toàn bộ cell/output còn lại; cấu hình, sampler, model và trainin
 8kiểm tra helper trên thư mục giả đạt; schema/cú pháp đạt. Không thực thi cell notebook,
 decode ảnh, model hoặc training trong lượt sửa. [Audit sửa đường dẫn](../../outputs/code_audit/lesson24_data_path_fix_audit.json).
 Chưa có xác nhận người dùng chạy thành công lại trên Kaggle.
+
+## Sửa cache và tiến độ mục2 ngày20/11
+
+Người dùng báo mục2 chạy lâu và đồng ý sửa. Code cũ dò cây Input nhiều lần, tạo thư mục
+giải nén mới mỗi lần chạy cell và không hiện tiến độ trong lúc đọc/ghi dữ liệu.
+Chưa có log thời gian từng bước của Kaggle để kết luận bước nào chậm nhất trong phiên người dùng.
+
+- Dò Input một lượt; báo bước, đường dẫn, số ảnh và thời gian với flush, hạn chế in quá dày.
+- ZIP dùng cache theo định danh nguồn và danh sách member/size/CRC; không hash lại toàn ZIP mỗi lần.
+- Ghi ảnh qua file .part rồi mới đổi tên sau khi đọc đủ và CRC ZIP đạt. Journal giữ các ảnh đã xong.
+- Chạy lại tiếp tục phần thiếu; thư mục data_* của cell cũ có thể dùng lại sau kiểm CRC từng ảnh.
+- Header nhớ theo path/size/mtime; metadata thay đổi sẽ mở kiểm lại RGB/kích thước×4.
+  Cách tính catalog, sampler/Dataset, split và recipe không đổi. Đây không phải kiểm hash nội dung toàn ảnh.
+- Cache nằm trong /kaggle/temp/lesson24; có thể mất khi sang phiên mới. Lần đầu vẫn cần đọc/ghi dữ liệu.
+
+**Áp dụng trong phiên đang mở:** Interrupt riêng cell mục2 nếu đang chạy; không restart phiên.
+Thay toàn bộ code cell mục2 bằng [cell thay thế](../../deliverables/kaggle/lesson24_section02_replacement.txt)
+hoặc cell tương ứng trong notebook mới rồi chạy lại mục2. Không cần tải lại ZIP Input hoặc chạy lại mục4
+để áp dụng sửa dữ liệu. Chờ dòng “Mục2 hoàn tất” rồi tiếp tục các mục chưa chạy.
+
+Đã đồng bộ Lesson24 chuẩn và bản phiên01, giữ outputs và cell khác.
+19kiểm tra helper riêng trên PNG/ZIP nhỏ đạt: cache đầy đủ, ngắt/tiếp tục, cache cũ, ảnh hỏng,
+CRC ZIP lỗi, ảnh trùng/thiếu, header thay đổi và layout lồng lớp. Kiểm schema/cú pháp và AST sampler đạt.
+Không chạy cell notebook, model, forward/backward, training hoặc benchmark Kaggle.
+[Audit hiện tại](../../outputs/code_audit/lesson24_data_cache_fix_audit.json);
+[mã kiểm tra](../../tests/test_lesson24_data_setup.py). Chờ người dùng chạy lại để xác nhận thời gian thực tế.
