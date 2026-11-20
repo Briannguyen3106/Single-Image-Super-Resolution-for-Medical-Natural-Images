@@ -17,7 +17,9 @@ Notebook có19cell,9cell code. Đã bỏ hoàn toàn các bài preflight trướ
 Số mục thay đổi: mục5 là inference/metric,6validation,7training,8xuất ZIP.
 
 1. Import toàn notebook mới, chọn T4 và gắn một bộ DIV2K Input.
-2. Mục1: fresh để RESUME_FROM=None; nối phiên dùng last.pt/ZIP của chính lượt Lesson24.
+2. Mục1: bản chuẩn mặc định RESUME_FROM='auto', gắn đúng một Output mới nhất.
+   Thiếu/nhiều bản thì báo rõ trước chuẩn bị ảnh; chỉ định file cụ thể nếu cần.
+   EXPECTED_RUN_ID khóa logical run đã có phiên01. Bản fresh riêng vẫn RESUME_FROM=None.
 3. Mục2: xác định HR/LR, giải nén nếu còn ZIP; tạo Dataset và sampler. Không mở/kiểm toàn800cặp.
 4. Mục3–4: tạo model hoặc nạp đủ model/Adam/scheduler/RNG/cursor. Kiểm mốc update được nạp.
 5. Mục5: chỉ định nghĩa inference/metric. LPIPS nạp khi thực sự cần chấm điểm, không so backend/tile.
@@ -55,7 +57,9 @@ Không dùng Input model cũ thay gói ảnh mới; nếu thay bộ ảnh thì l
 - Last mỗi1.000update; pending trước validation5.000update; đủ50ID mới commit history/best.
 - Fresh có validation0. Bicubic metric tính một lần mỗi logical run; sau đó chỉ dựng Bicubic cho preview.
 - PSNR/SSIM CPU chồng với inference/LPIPS GPU, tối đa hai ảnh chờ chấm; không chấm thiếu50ảnh.
-- Ghép tile trên GPU rồi chuyển SR vềCPU một lần; OOM fallback core64/CPU. Halo vẫn48LR.
+- Đưa LR lênGPU một lần mỗi ảnh rồi lấy tile, halo vẫn48LR.
+- Giữ SR/clamp trênGPU cho LPIPS; lấy một bảnCPU để chấm PSNR/SSIM/preview.
+  Clamp tại chỗ trong inference_mode; OOM giữ fallback core64/CPU và LPIPS CPU.
 - Primary RGBfloat clamp toàn ảnh; PSNR, Gaussian SSIM mean full map, LPIPS AlexNet0.1 toàn ảnh.
 - Secondary PSNR RGBuint8 crop4; best vẫn chọn theo primary mean PSNR.
 - Preview0007/0518/0575 giữ như trước. Không có LPIPS từng tile hoặc thay ảnh bằng crop để chấm.
@@ -76,11 +80,13 @@ Sau khi tải, assistant tiếp nhận và kiểm gói theo [quy ước output](
 
 ## Xác minh bản sửa
 
-[Audit reader hiện tại](../../outputs/code_audit/lesson24_reader_audit.json) ghi hash và kiểm tĩnh.
+[Audit reader](../../outputs/code_audit/lesson24_reader_audit.json) ghi hash và kiểm tĩnh trước rà soát nối phiên.
 [Audit bỏ preflight](../../outputs/code_audit/lesson24_streamlined_audit.json) là bản trước reader mới.
 [Mã regression offline](../../tests/test_lesson24_data_setup.py) dùng PNG nhỏ, NumPy/PIL và metric CPU.
-28kiểm tra chức năng đạt, gồm pixel/crop chuẩn PIL, CPU collate/cursor nối, cache cũ/ngắt/cạnh tranh/thiếu đĩa,
-view mmap sau loạiLRU và counter từng phiên. Không chạy thêm mô hình hay benchmark để tạo kết quả này.
+44kiểm tra chức năng đạt, gồm pixel/crop chuẩn PIL, CPU collate/cursor nối, cache cũ/ngắt/cạnh tranh/thiếu đĩa,
+view mmap sau loạiLRU, counter từng phiên, chọn checkpoint, DataLoader RNG riêng,
+ghép tile bằng phép lặp pixel, chuẩn hóa metric, clamp inference tensor và OOM giả lập.
+Không chạy thêm mô hình hay benchmark để tạo kết quả này.
 Các kiểm tra code này thực hiện riêng lúc bảo trì; không nằm trong đường chạy Kaggle.
 Không chạy bất kỳ cell, ML model, forward/backward, training hoặc benchmark T4 trong lượt tối ưu.
 Trong lượt kiểm code không chạyGPU. Kết quả người dùng chạy sau đó được ghi ở mục tiếp theo.
@@ -91,10 +97,14 @@ CONFIG và cell model/scheduler so bản trước giữ nguyên.
 [Hồ sơ phiên01](../runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md) xác nhận last47.445,
 best45.000, pending=False, cursor759.120 và state resume đầy đủ. Đây là kết quả người dùng chạy,
 không phải assistant thực thi model trong lượt kiểm code. Bộ đếm cho thấy89,02% phiên chờ batch.
-Nếu nối bằng code hiện tại, dùng Notebook24 chuẩn và last.pt của chính gói này;
+Nếu nối bằng code hiện tại, dùng Notebook24 chuẩn và Output của chính gói này;
 không dùng bản phiên01 chặn RESUME_FROM. Mốc kế47.446, validation kế50.000.
 Sau audit, người dùng đã yêu cầu sửa reader. [Bản sửa lossless](../decisions/2026-11-20-lesson24-lossless-reader.md)
 đã được triển khai vào cả hai notebook; chưa có số đo tốc độT4 sau sửa. Bộ ảnh và checkpoint47.445 giữ nguyên.
+[Rà soát tiếp cho các phiên Kaggle](../decisions/2026-11-20-lesson24-kaggle-sessions.md)
+đặt resume làm mặc định của bản chuẩn và bỏ truyền ảnh thừa khi validation.
+DataLoader giữ2worker/prefetch2, RNG riêng. Backend/precision/recipe giữ nguyên; chưa đo tốc độ sau sửa.
+[Audit hiện hành](../../outputs/code_audit/lesson24_session_runtime_audit.json).
 
 ## Lịch sử sửa dữ liệu
 

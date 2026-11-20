@@ -11,6 +11,7 @@ Trạng thái và việc tiếp theo ở [PROGRESS.md](../../PROGRESS.md).
 | 16/11/2026 | [Xây lại hai mô hình, chốt baseline Modified SRResNet trước](2026-11-16-srresnet-baseline-rebuild.md) |
 | 20/11/2026 | [Tối ưu Notebook24, bỏ preflight và kiểm dữ liệu lặp](2026-11-20-lesson24-runtime-streamlining.md) |
 | 20/11/2026 | [Reader lossless dùng lại ảnh đã giải mã và counter từng phiên](2026-11-20-lesson24-lossless-reader.md) |
+| 20/11/2026 | [Nối phiên Kaggle đúng lượt và bỏ truyền ảnh thừa khi validation](2026-11-20-lesson24-kaggle-sessions.md) |
 
 ## Khi cần ghi thêm
 

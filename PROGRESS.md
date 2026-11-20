@@ -28,7 +28,13 @@ Sau audit, người dùng yêu cầu sửa ngay reader. Đã thay đọcPNG lặ
 Giữ pixel/crop/recipe và last47.445; cache tạm ngoài Output, không cần upload lại bộ ảnh hoặc đổi checkpoint.
 Thêm log chờ batch trung bình, số giải mã/cache và bộ đếm riêng từng phiên; chưa đo tốc độT4 sau sửa.
 [Quyết định reader](docs/decisions/2026-11-20-lesson24-lossless-reader.md),
-[audit code hiện tại](outputs/code_audit/lesson24_reader_audit.json). Nối47.445, validation kế50.000.
+[audit reader](outputs/code_audit/lesson24_reader_audit.json). Nối47.445, validation kế50.000.
+Rà soát tiếp cho phiên02: bản chuẩn mặc định nối bằng auto, khóa đúng logical run, không âm thầm fresh.
+Bỏ truyền LR lặp theo tile và vòng SR GPU→CPU→GPU khi chấm LPIPS; giữ metric và CPU fallback.
+DataLoader dùng RNGCPU riêng, giữ2worker/prefetch2; cấu hình train/backend không đổi.
+[Quyết định vận hành nhiều phiên](docs/decisions/2026-11-20-lesson24-kaggle-sessions.md),
+[audit mới](outputs/code_audit/lesson24_session_runtime_audit.json). Chưa có số đo sau sửa trênT4.
+44kiểm tra chức năng và103đối chiếu tĩnh đạt; không chạy cell/model/training/benchmark.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.

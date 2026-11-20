@@ -15,7 +15,8 @@ Bản Input không đổi sau tối ưu, không cần tải lại ZIP.
 ## Trình tự
 
 1. Dùng toàn bộ notebook mới. Số mục đã đổi; thay riêng mục2 không đủ cho bản tối ưu toàn notebook.
-2. Mục1: fresh RESUME_FROM=None; nối phiên dùng last.pt/ZIP đúng lượt Lesson24.
+2. Mục1: bản chuẩn mặc định RESUME_FROM='auto'; gắn đúng một Output mới nhất của lượt Lesson24.
+   Nếu nhiều bản thì đặt đường dẫn cụ thể. Bản phiên01 riêng vẫn RESUME_FROM=None.
 3. Chạy mục2–5 để chuẩn bị đường dẫn, model/resume và định nghĩa metric; không có train thử hoặc so backend.
 4. Mục6 chỉ chấm khi pending: fresh validation0, resume hoàn tất thì bỏ qua.
 5. Mục7: RUN_LONG_TRAINING=True để train/tiếp tục. Recipe và protocol giữ nguyên.
@@ -26,12 +27,17 @@ không để RESUME_FROM=None. Cache giải nén/RAM chỉ phục vụ phiên; c
 
 ## Bộ đọc mới cho phiên02
 
-Dùng Notebook24 chuẩn, gắn Output phiên01 và đặt RESUME_FROM tới last.pt ở47.445update.
+Dùng Notebook24 chuẩn, gắn bộ ảnh và Output phiên01 vào Input. Giữ RESUME_FROM='auto',
+hoặc chỉ định đường dẫn last.pt/ZIP. Thiếu hoặc nhiều ứng viên thì báo rõ, không tự train từ đầu.
+EXPECTED_RUN_ID khóa vào lượt2a65e9aa59954cc4adfb4c6f0f0973e7; checkpoint khác lượt sẽ bị từ chối.
+Không đổi biến này khi chỉ nối tiếp các phiên của baseline hiện tại.
 Update tiếp47.446, validation kế50.000. Không dùng bản phiên01 chỉ fresh để nối.
 Gói ảnh Input không đổi. Không cần upload lại hoặc chạy bài kiểm tra dữ liệu trước training.
 Ảnh cần dùng mới được giải mã và lưu `.npy` trongTEMP; các lượt sau lấy crop từ memory map.
 Cache không nằm trong gói Output. Lần đầu gặp ảnh vẫn mất chi phí đọc/ghi; cache tạm có thể mất giữa các phiên.
 Thiếu dung lượng sẽ dùng RAM fallback có giới hạn. Log mỗi100update cho thấy số giải mã và thời gian chờ thực tế.
+Validation đưa LR lênGPU một lần/ảnh; dùng SR trênGPU cho LPIPS và bảnCPU cho PSNR/SSIM/preview.
+Giữ FP32, batch16,2worker/prefetch2 và lịch chấm/lưu. Chưa đo tốc độ sau sửa trênT4.
 
 [Code mục2 riêng](lesson24_section02_replacement.txt) chỉ để tra/copy cùng bản setup mới.
 Không thay riêng cell này vào notebook cũ vì bản reader mới còn thay tham sốsetup, counter ở mục4 và training ở mục7.
@@ -42,5 +48,6 @@ Dùng toàn bộ notebook hiện tại để nối phiên.
 [Hướng dẫn đầy đủ](../../docs/experiments/lesson24-msrresnet-baseline.md).
 [Quyết định tối ưu](../../docs/decisions/2026-11-20-lesson24-runtime-streamlining.md).
 [Reader lossless](../../docs/decisions/2026-11-20-lesson24-lossless-reader.md).
-[Audit hiện tại](../../outputs/code_audit/lesson24_reader_audit.json): kiểm tĩnh/helper offline,
+[Rà soát nối phiên/T4](../../docs/decisions/2026-11-20-lesson24-kaggle-sessions.md).
+[Audit hiện tại](../../outputs/code_audit/lesson24_session_runtime_audit.json): kiểm tĩnh/helper offline,
 không chạy cell/model/training; chưa đo tốc độ T4.
