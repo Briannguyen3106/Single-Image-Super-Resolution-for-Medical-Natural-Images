@@ -19,13 +19,18 @@ Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, t�
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
 [Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) để người dùng chạy/nối nhiều phiên; đã bỏ preflight theo yêu cầu20/11.
-Assistant kiểm tĩnh/helper riêng; chưa chạy cell/model, chưa có tốc độ hoặc kết quả training baseline mới được xác nhận.
+Đã nhận gói phiên01 mới và kiểm CPU metadata/tensor/CSV; assistant không chạy cell/model hoặc training.
+Last47.445update, best45.000, PSNR28,132393/SSIM0,811489/LPIPS0,270936 trên50ảnh nội bộ.
+[Hồ sơ phiên01 và cách nối](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+32đối chiếu khớp config/nguồn model/state/metric; last có đủ Adam/scheduler/RNG/cursor, pending=False.
+Nút thắt cấp batch:33.489,76s chờ trong37.621,67s tổng,89,02%; chưa tách đọc file/giải mã/IPC.
+Đề xuất xử lý reader trước phiên02, chưa sửa notebook trong lượt audit; nếu nối ngay dùng last47.445, validation kế50.000.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
 Ngày20/11 nhận results.zip nhưng người dùng xác nhận lấy nhầm Input của SRResNet cũ.
 Đã bỏ bản sao/giải nén vừa nhập khỏi project theo yêu cầu; không tính thành kết quả mới.
-Chưa có Output đúng của phiên baseline mới; không kết luận phiên mới bị resume nhầm hoặc cần chạy lại.
+Sau đó đã nhận Output đúng `lesson24_2a65e9aa_u0047445_21b9f158.zip`; không cần train lại.
 Đã chuẩn bị [bản nhập Kaggle phiên01 từ đầu](deliverables/kaggle/lesson24_session01_fresh.ipynb)
 theo yêu cầu; thêm chốt RESUME_FROM=None, giữ recipe, chỉ kiểm schema/cú pháp, chưa thực thi.
 [Cách nhập và phân biệt Input/Output](deliverables/kaggle/README.md); kiểm đúng Output trước khi quyết định chạy lại.
@@ -40,7 +45,7 @@ Cache uint8 khi cần, chấm CPU chồng GPU, giảm chuyển tile và dựng B
 Giữ CONFIG/model/scheduler, sampling/crop/pixel, protocol metric và checkpoint nối phiên; validation0 chỉ lần fresh.
 [Quyết định tối ưu](docs/decisions/2026-11-20-lesson24-runtime-streamlining.md).
 [Audit hiện tại](outputs/code_audit/lesson24_streamlined_audit.json); các audit cache trước là lịch sử.
-14kiểm tra helper độc lập đạt, gồm pixel/crop so bản PIL cũ và metric CPU; chưa đo GPU hoặc chạy training.
+14kiểm tra helper độc lập đạt, gồm pixel/crop so bản PIL cũ và metricCPU; assistant chưa thực thi model/training.
 Đồng bộ cả hai notebook; khi chuyển bản này dùng toàn notebook vì số mục đã đổi. Không cần tải lại ZIP Input.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.

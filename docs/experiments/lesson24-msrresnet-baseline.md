@@ -72,7 +72,17 @@ Sau khi tải, assistant tiếp nhận và kiểm gói theo [quy ước output](
 [Mã regression offline](../../tests/test_lesson24_data_setup.py) dùng PNG nhỏ, NumPy/PIL và metric CPU.
 Các kiểm tra code này thực hiện riêng lúc bảo trì; không nằm trong đường chạy Kaggle.
 Không chạy bất kỳ cell, ML model, forward/backward, training hoặc benchmark T4 trong lượt tối ưu.
-Chưa có tốc độ hoặc chất lượng GPU mới để xác nhận. CONFIG và cell model/scheduler so bản trước giữ nguyên.
+Trong lượt kiểm code không chạyGPU. Kết quả người dùng chạy sau đó được ghi ở mục tiếp theo.
+CONFIG và cell model/scheduler so bản trước giữ nguyên.
+
+## Gói phiên01 đã nhận
+
+[Hồ sơ phiên01](../runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md) xác nhận last47.445,
+best45.000, pending=False, cursor759.120 và state resume đầy đủ. Đây là kết quả người dùng chạy,
+không phải assistant thực thi model trong lượt kiểm code. Bộ đếm cho thấy89,02% phiên chờ batch.
+Nếu nối bằng code hiện tại, dùng Notebook24 chuẩn và last.pt của chính gói này;
+không dùng bản phiên01 chặn RESUME_FROM. Mốc kế47.446, validation kế50.000.
+Đề xuất ưu tiên reader trước phiên dài tiếp theo; chưa tự sửa code hoặc mở thí nghiệm mới từ audit.
 
 ## Lịch sử sửa dữ liệu
 

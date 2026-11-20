@@ -1,6 +1,6 @@
 # Mô hình, dữ liệu và bằng chứng
 
-Cập nhật ngày 16/11/2026. Đường dẫn dạng code trong tài liệu này tính từ project root.
+Cập nhật ngày20/11/2026. Đường dẫn dạng code trong tài liệu này tính từ project root.
 Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 
 ## Dữ liệu và protocol
@@ -12,12 +12,17 @@ Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 - 100 ảnh official dành cho đánh giá cuối khi lựa chọn thực hiện phần mở rộng này.
 - Với model công khai, xác minh dữ liệu train của nguồn trước khi gọi một phép đo là holdout.
 
-## Baseline mới đã chốt, chưa có kết quả chạy
+## Baseline mới đang chạy, đã nhận phiên01
 
 - [Lesson24](../lesson_24_msrresnet_baseline_kaggle.ipynb): MSRResNet noBN B16F64×4, from scratch, T4 FP32.
 - L1 mean, batch16 HR128/LR32, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate; EMA tắt.
 - Nguồn mã/log BasicSR b638e0e; split750/50 và sampler ảnh gốc là adaptation cần công bố.
-- [Recipe và resume](decisions/2026-11-16-srresnet-baseline-rebuild.md); chưa có preflight/metric/timing mới.
+- [Recipe và resume](decisions/2026-11-16-srresnet-baseline-rebuild.md); đã bỏ preflight theo quyết định20/11.
+- Lượt `2a65e9aa59954cc4adfb4c6f0f0973e7`, last47.445update, best45.000, pending=False.
+- Best mean50ảnh nội bộ:PSNR28,132393dB, SSIM0,811489, LPIPS0,270936; không là điểm tại last47.445.
+- Có đầy đủ Adam/scheduler/RNG, sample cursor759.120; LR tiếp0,00018275551264119587.
+- Bộ đếm ghi89,02% phiên chờ batch; chưa xác định riêng đọc file hay giải mã. Chưa nên đổi recipe vì việc này.
+- [Checkpoint/hash, metric, preview và hướng nối phiên02](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
 - Kết quả bên dưới thuộc lượt cũ, không dùng để đánh dấu hoàn thành lượt xây dựng mới.
 
 ## Checkpoint cũ của project, giữ làm lịch sử
