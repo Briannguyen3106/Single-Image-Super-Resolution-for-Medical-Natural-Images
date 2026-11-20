@@ -24,7 +24,11 @@ Last47.445update, best45.000, PSNR28,132393/SSIM0,811489/LPIPS0,270936 trên50�
 [Hồ sơ phiên01 và cách nối](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
 32đối chiếu khớp config/nguồn model/state/metric; last có đủ Adam/scheduler/RNG/cursor, pending=False.
 Nút thắt cấp batch:33.489,76s chờ trong37.621,67s tổng,89,02%; chưa tách đọc file/giải mã/IPC.
-Đề xuất xử lý reader trước phiên02, chưa sửa notebook trong lượt audit; nếu nối ngay dùng last47.445, validation kế50.000.
+Sau audit, người dùng yêu cầu sửa ngay reader. Đã thay đọcPNG lặp bằng cacheuint8 .npy/memory map theo nhu cầu.
+Giữ pixel/crop/recipe và last47.445; cache tạm ngoài Output, không cần upload lại bộ ảnh hoặc đổi checkpoint.
+Thêm log chờ batch trung bình, số giải mã/cache và bộ đếm riêng từng phiên; chưa đo tốc độT4 sau sửa.
+[Quyết định reader](docs/decisions/2026-11-20-lesson24-lossless-reader.md),
+[audit code hiện tại](outputs/code_audit/lesson24_reader_audit.json). Nối47.445, validation kế50.000.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
@@ -44,8 +48,8 @@ Data dùng gói đã xác minh; catalog là ID khai báo của gói, không còn
 Cache uint8 khi cần, chấm CPU chồng GPU, giảm chuyển tile và dựng Bicubic thừa, xuất ZIP không đọc kiểm lại.
 Giữ CONFIG/model/scheduler, sampling/crop/pixel, protocol metric và checkpoint nối phiên; validation0 chỉ lần fresh.
 [Quyết định tối ưu](docs/decisions/2026-11-20-lesson24-runtime-streamlining.md).
-[Audit hiện tại](outputs/code_audit/lesson24_streamlined_audit.json); các audit cache trước là lịch sử.
-14kiểm tra helper độc lập đạt, gồm pixel/crop so bản PIL cũ và metricCPU; assistant chưa thực thi model/training.
+[Audit bỏ preflight](outputs/code_audit/lesson24_streamlined_audit.json) là bản trước reader mới.
+28kiểm tra chức năng độc lập đạt, gồm pixel/crop, batch/cursor, cache/cạnh tranh/ngắt và counter phiên; không chạy model/training.
 Đồng bộ cả hai notebook; khi chuyển bản này dùng toàn notebook vì số mục đã đổi. Không cần tải lại ZIP Input.
 Người dùng trước đó đã yêu cầu báo cáo rà soát toàn quy trình SRResNet/SRGAN và vấn đề cốt lõi.
 [Báo cáo ngày16/11](docs/reviews/2026-11-16-process-and-configuration-review.md) đã soạn từ code/log/audit hiện có.

@@ -21,6 +21,9 @@ from PIL import Image
 from skimage.metrics import structural_similarity
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.lesson24_reader import READER_FIELDS, TrainingImageStore
+
 NOTEBOOK = ROOT/'lesson_24_msrresnet_baseline_kaggle.ipynb'
 N = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
 
@@ -78,9 +81,12 @@ class DataTests(unittest.TestCase):
             'time':time,'random':random,'Image':Image,'np':np,'OrderedDict':__import__('collections').OrderedDict,
             'Dataset':object,'Sampler':object,'torch':types.SimpleNamespace(from_numpy=lambda x:x),
             'require_time':lambda reserve:None,'DATA_ROOT_OVERRIDE':self.source,'TEMP':self.cache,
-            'TRAIN_CACHE_MB':1,'TOTAL':1000000,'CONFIG':{'seed':0,'batch_size':16},
+            'TRAIN_FALLBACK_MB':1,'TRAIN_MEMMAP_OPEN':4,'CACHE_RESERVE_MB':0,
+            'TRAIN_STORE_PATH':self.cache/'decoded','TrainingImageStore':TrainingImageStore,
+            'READER_FIELDS':READER_FIELDS,'TOTAL':1000000,'CONFIG':{'seed':0,'batch_size':16},
             'SPLIT':{'train_ids':['0001','0002','0003']}}
-        load_definitions(''.join(N['cells'][5]['source']),self.ns)
+        load_definitions(''.join(N['cells'][5]['source']),self.ns,
+                         names={'prepare_data','ImageCache','PairedSamples','UpdateBatches'})
         self.output=io.StringIO();self.redirect=contextlib.redirect_stdout(self.output);self.redirect.__enter__()
 
     def tearDown(self):
@@ -178,6 +184,34 @@ class DataTests(unittest.TestCase):
 
     def test_update_batches_resume_exact_sample_indices(self):
         self.assertEqual(list(self.ns['UpdateBatches'](3,5)),[list(range(48,64)),list(range(64,80))])
+
+    def test_profile_is_metadata_and_cached_samples_still_match(self):
+        self.fixtures()
+        dataset=self.ns['PairedSamples']()
+        cold=dataset[47445*16]
+        warm=dataset[47445*16]
+        np.testing.assert_array_equal(cold['lr'],warm['lr'])
+        np.testing.assert_array_equal(cold['hr'],warm['hr'])
+        first=dict(zip(READER_FIELDS,cold['input_profile']))
+        second=dict(zip(READER_FIELDS,warm['input_profile']))
+        self.assertEqual(first['png_decodes'],2.)
+        self.assertEqual(second['png_decodes'],0.)
+        self.assertEqual(second['disk_cache_reads'],2.)
+        self.assertEqual(cold['sample_index'],759120)
+        self.assertEqual(cold['input_profile'].shape,(len(READER_FIELDS),))
+
+    def test_collation_preserves_profile_and_resumed_sample_cursor(self):
+        from torch.utils.data import default_collate
+        self.fixtures()
+        dataset=self.ns['PairedSamples']()
+        start=47445*16
+        batch=default_collate([dataset[start+i] for i in range(16)])
+        self.assertEqual(batch['sample_index'].tolist(),list(range(759120,759136)))
+        self.assertEqual(tuple(batch['lr'].shape),(16,3,32,32))
+        self.assertEqual(tuple(batch['hr'].shape),(16,3,128,128))
+        self.assertEqual(tuple(batch['input_profile'].shape),(16,len(READER_FIELDS)))
+        profile=dict(zip(READER_FIELDS,batch['input_profile'].sum(dim=0).tolist()))
+        self.assertEqual(profile['png_decodes']+profile['disk_cache_reads']+profile['memory_hits'],32.)
 
     def test_bicubic_from_cached_uint8_matches_original_png_resize(self):
         _,lr=self.fixtures();cache=self.ns['ImageCache'](1);p=lr/'0001x4.png'

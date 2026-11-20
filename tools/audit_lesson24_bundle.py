@@ -13,6 +13,7 @@ import shutil
 import stat
 import zipfile
 import zlib
+from lesson24_counters import checkpoint_timing
 
 
 def file_digest(path):
@@ -246,14 +247,7 @@ def audit_saved_state(payload, project):
           and bicubic['config_protocol'] == config['primary_protocol'] and bicubic['catalog_sha256'] == saved['catalog_sha256'])
     check('Bicubic means match saved rows', all(math.isclose(math.fsum(float(r[key]) for r in bicubic['rows']) / 50, bicubic['mean'][key], abs_tol=1e-11, rel_tol=0.) for key in keys))
     check('three previews exist for each completed validation', all((payload / 'previews' / Path(record['metrics_dir']).name / (image_id + '.png')).is_file() for record in history for image_id in ('0007', '0518', '0575')))
-    wall = saved['session_wall_seconds']
-    waiting = state.get('data_wait_seconds')
-    timing = {'session_wall_at_last_seconds': wall, 'training_block_seconds': state['train_seconds'],
-              'data_wait_seconds': waiting, 'data_wait_fraction_of_wall': waiting / wall if waiting is not None else None,
-              'validation_seconds_sum': math.fsum(r['validation_seconds'] for r in history),
-              'source': 'single-session notebook counters; not a profiler or A/B benchmark',
-              'training_block_scope': 'transfers, forward/backward/Adam plus host overhead, excludes waiting for next DataLoader batch',
-              'data_wait_scope': 'blocking time obtaining the next DataLoader batch; does not distinguish disk/decode/IPC'}
+    timing = checkpoint_timing(saved)
     return {'logical_run_id': state['logical_run_id'], 'step': state['step'],
             'pending_validation': state['pending_validation'], 'fresh_resume_chain': state['resume_chain'],
             'next_sample_index': saved['next_sample_index'], 'remaining_updates': config['total_updates'] - state['step'],

@@ -24,12 +24,23 @@ Bản Input không đổi sau tối ưu, không cần tải lại ZIP.
 Không chạy lại mục4 trong một lượt đang học. Nếu đã có training mới cần giữ thì nối checkpoint,
 không để RESUME_FROM=None. Cache giải nén/RAM chỉ phục vụ phiên; có thể mất khi sang phiên mới.
 
-[Code mục2 riêng](lesson24_section02_replacement.txt) là tiện ích sao chép; đường chạy không preflight
-và các tối ưu validation/training/export cần bản notebook đầy đủ ở trên.
+## Bộ đọc mới cho phiên02
+
+Dùng Notebook24 chuẩn, gắn Output phiên01 và đặt RESUME_FROM tới last.pt ở47.445update.
+Update tiếp47.446, validation kế50.000. Không dùng bản phiên01 chỉ fresh để nối.
+Gói ảnh Input không đổi. Không cần upload lại hoặc chạy bài kiểm tra dữ liệu trước training.
+Ảnh cần dùng mới được giải mã và lưu `.npy` trongTEMP; các lượt sau lấy crop từ memory map.
+Cache không nằm trong gói Output. Lần đầu gặp ảnh vẫn mất chi phí đọc/ghi; cache tạm có thể mất giữa các phiên.
+Thiếu dung lượng sẽ dùng RAM fallback có giới hạn. Log mỗi100update cho thấy số giải mã và thời gian chờ thực tế.
+
+[Code mục2 riêng](lesson24_section02_replacement.txt) chỉ để tra/copy cùng bản setup mới.
+Không thay riêng cell này vào notebook cũ vì bản reader mới còn thay tham sốsetup, counter ở mục4 và training ở mục7.
+Dùng toàn bộ notebook hiện tại để nối phiên.
 
 ## Hồ sơ
 
 [Hướng dẫn đầy đủ](../../docs/experiments/lesson24-msrresnet-baseline.md).
 [Quyết định tối ưu](../../docs/decisions/2026-11-20-lesson24-runtime-streamlining.md).
-[Audit hiện tại](../../outputs/code_audit/lesson24_streamlined_audit.json): kiểm tĩnh/helper offline,
+[Reader lossless](../../docs/decisions/2026-11-20-lesson24-lossless-reader.md).
+[Audit hiện tại](../../outputs/code_audit/lesson24_reader_audit.json): kiểm tĩnh/helper offline,
 không chạy cell/model/training; chưa đo tốc độ T4.

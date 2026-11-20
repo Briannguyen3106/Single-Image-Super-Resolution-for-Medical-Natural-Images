@@ -38,14 +38,20 @@ CATALOG_SHA là danh tính khai báo của gói đã xác minh. data_source.json
 Dữ liệu PNG được dùng trực tiếp. ZIP chỉ chép ảnh cần thiết, dùng lại file đã hoàn tất theo kích thước,
 ghi .part rồi đổi tên; có thể tiếp tục sau ngắt. Cache tạm có thể mất khi sang phiên Kaggle mới.
 
-Dataset chỉ đọc ảnh khi training cần mẫu. Cache uint8 có giới hạn512MiB mỗi worker, validation1024MiB.
-Không nạp trước toàn bộ dataset. Chọn ID/crop/flip/transpose theo seed+sample_index giữ như bản trước.
+Dataset chỉ đọc ảnh khi training cần mẫu. Lần gặp đầu giải mãPNG thànhuint8 và ghi `.npy` lossless vàoTEMP.
+Các lượt sau lấy crop qua memory map, không giải mã lạiPNG. LRU giữ64mapping mỗi worker;
+validation giữ cacheRAM1024MiB. Chừa1GiB đĩa; thiếu dung lượng hoặc ghi lỗi thì RAM fallback tối đa512MiB mỗi worker.
+Không chuyển trước cả dataset ở mục2. Cache theo nhu cầu nằm ngoàiRUN nên không đi vào ZIP checkpoint.
+Chọn ID/crop/flip/transpose theo seed+sample_index giữ như bản trước.
 Không dùng Input model cũ thay gói ảnh mới; nếu thay bộ ảnh thì lập lại danh tính nguồn trước khi nối.
 
 ## Training và validation
 
 - Giữ B16F64 noBN×4, FP32/L1 mean, batch16 LR32/HR128, Adam2e-4 betas0,9/0,99, cosine4×250k.
-- Lấy loss vềCPU một lần/update; bỏ kiểm gradient toàn mạng từng update. Log mỗi100update có thời gian chờ dữ liệu.
+- Lấy loss vềCPU một lần/update; bỏ kiểm gradient toàn mạng từng update. Log ngay update đầu, rồi mỗi100update.
+- Log chờ batch trung bình, tỷ lệ tránh giải mãPNG, số giải mã/bỏ ghi/lỗi cache. mmap vẫn có thể đọc trang từ đĩa.
+- Sample mang số liệuCPU về đọcPNG/giải mã/mởcache/ghicache/crop; các worker-seconds có thể chồng nhau.
+  Chúng không là phân rã wall time và không được cộng với thời gianGPU để kết luận tốc độ.
 - Last mỗi1.000update; pending trước validation5.000update; đủ50ID mới commit history/best.
 - Fresh có validation0. Bicubic metric tính một lần mỗi logical run; sau đó chỉ dựng Bicubic cho preview.
 - PSNR/SSIM CPU chồng với inference/LPIPS GPU, tối đa hai ảnh chờ chấm; không chấm thiếu50ảnh.
@@ -58,6 +64,8 @@ Không dùng Input model cũ thay gói ảnh mới; nếu thay bộ ảnh thì l
 
 Mỗi phiên có thư mục vật lý mới, logical_run_id giữ nguyên. Last chứa model/Adam/scheduler,
 RNG/history/best/sample_index/pending. Tên/giá trị CONFIG và ID catalog gói giữ tương thích bản trước.
+Checkpoint thêm `session_counters` là chênh lệch từ đầu phiên; không lấy tổng thời gian tích lũy của phiên01
+chia cho wall time riêng phiên02. Source reader và hash được lưu kèm để tra cách đọc ảnh đã triển khai.
 Ngắt/lỗi giữa update: restart và nạp last đã lưu; không ghi RAM dở đè checkpoint.
 Mốc dừng chủ động10,5giờ tính từ setup; đây là mốc vận hành phiên, tổng recipe vẫn1Mupdate.
 
@@ -68,8 +76,11 @@ Sau khi tải, assistant tiếp nhận và kiểm gói theo [quy ước output](
 
 ## Xác minh bản sửa
 
-[Audit hiện tại](../../outputs/code_audit/lesson24_streamlined_audit.json) ghi hash và kiểm tĩnh.
+[Audit reader hiện tại](../../outputs/code_audit/lesson24_reader_audit.json) ghi hash và kiểm tĩnh.
+[Audit bỏ preflight](../../outputs/code_audit/lesson24_streamlined_audit.json) là bản trước reader mới.
 [Mã regression offline](../../tests/test_lesson24_data_setup.py) dùng PNG nhỏ, NumPy/PIL và metric CPU.
+28kiểm tra chức năng đạt, gồm pixel/crop chuẩn PIL, CPU collate/cursor nối, cache cũ/ngắt/cạnh tranh/thiếu đĩa,
+view mmap sau loạiLRU và counter từng phiên. Không chạy thêm mô hình hay benchmark để tạo kết quả này.
 Các kiểm tra code này thực hiện riêng lúc bảo trì; không nằm trong đường chạy Kaggle.
 Không chạy bất kỳ cell, ML model, forward/backward, training hoặc benchmark T4 trong lượt tối ưu.
 Trong lượt kiểm code không chạyGPU. Kết quả người dùng chạy sau đó được ghi ở mục tiếp theo.
@@ -82,7 +93,8 @@ best45.000, pending=False, cursor759.120 và state resume đầy đủ. Đây l�
 không phải assistant thực thi model trong lượt kiểm code. Bộ đếm cho thấy89,02% phiên chờ batch.
 Nếu nối bằng code hiện tại, dùng Notebook24 chuẩn và last.pt của chính gói này;
 không dùng bản phiên01 chặn RESUME_FROM. Mốc kế47.446, validation kế50.000.
-Đề xuất ưu tiên reader trước phiên dài tiếp theo; chưa tự sửa code hoặc mở thí nghiệm mới từ audit.
+Sau audit, người dùng đã yêu cầu sửa reader. [Bản sửa lossless](../decisions/2026-11-20-lesson24-lossless-reader.md)
+đã được triển khai vào cả hai notebook; chưa có số đo tốc độT4 sau sửa. Bộ ảnh và checkpoint47.445 giữ nguyên.
 
 ## Lịch sử sửa dữ liệu
 
