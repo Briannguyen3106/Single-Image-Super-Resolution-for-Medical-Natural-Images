@@ -19,23 +19,24 @@ Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, t�
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
 [Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) để người dùng chạy/nối nhiều phiên; đã bỏ preflight theo yêu cầu20/11.
-Đã nhận phiên01–02; last hiện515.000update, pending_validation=True; hoàn tất51,5%recipe.
-Best tại490.000:PSNR28,355361/SSIM0,818888/LPIPS0,258010 trên50ảnh nội bộ.
-[Hồ sơ lượt train và hai báo cáo phiên](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
-Phiên02 nối đúng SHA last47.445 của phiên01, học thêm467.555update, source/split/recipe không đổi.
-32đối chiếu chuẩn+20đối chiếu nối/nguồn/counter đạt; có đủ74Adam state/scheduler/RNG, cursor8.240.000.
-History103mốc0..510k gồm93validation mới. Chấm pending515.000 trước rồi học515.001; còn485.000update.
-Tốc độ wall quan sát1,26→12,64update/s; chờ batch89,02%→0,473%. Đây là hai phiên, chưa là benchmarkA/B lặp.
-Reader lossless có1.501giải mã/14.961.760lượt đọc ảnh, không có cache_errors/cache_write_skips.
-Nguồn reader/execution của gói khớp notebook đã bàn giao. Đã xem3preview best490k; texture vẫn mịn hơnHR.
-[Audit phiên02](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261120T100926Z_u0515000/audit.json),
-[đối chiếu nối](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261120T100926Z_u0515000/continuity_audit.json).
-Bản chuẩn mặc định auto/đúng logical run; giữ FP32/batch16/2worker/prefetch2 và backend như trước.
-Giữ notebook hiện tại, gắn Output phiên02 mới nhất để nối phiên03; không dùng bản session01_fresh.
+Đã nhận phiên01–03; last hiện935.000update, pending_validation=True; hoàn tất93,5%recipe.
+Best tại750.000:PSNR28,362180/SSIM0,819188/LPIPS0,256974 trên50ảnh nội bộ.
+[Hồ sơ lượt train và ba báo cáo phiên](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+Phiên03 nối đúng SHA last515.000 của phiên02, chấm xong pending515k rồi học thêm420.000update.
+32đối chiếu chuẩn+20đối chiếu nối/nguồn/counter đạt; đủ74Adam state/scheduler/RNG, cursor14.960.000.
+History187mốc0..930k gồm84validation mới. Chấm pending935.000 trước rồi học935.001; còn65.000update.
+Giữ notebook hiện tại; gắn Output phiên03 để chạy phiên04, dừng tại1M và hoàn tất validation cuối rồi xuất gói.
+Ước phần còn lại1,5–2giờ theo phiên03; ngân sách tối đa phiên10,5giờ không đổi.
+BestPSNR750k tăng0,006819dB so490k; mức tăng nhỏ, chưa đủ1M để tổng kết baseline.
+Tốc độ wall phiên01/02/03 là1,26/12,64/11,27update/s; chờ batch89,02%/0,473%/0,643%.
+Đây là các phiên thực tế, không là benchmarkA/B lặp. Phiên03 không có lỗi/bỏ ghi cache.
+Nguồn reader/execution của gói khớp notebook bàn giao. Đã xem3preview best750k; texture vẫn mịn hơnHR.
+[Audit phiên03](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T042550Z_u0935000/audit.json),
+[đối chiếu nối](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T042550Z_u0935000/continuity_audit.json).
+Giữ FP32/batch16/2worker/prefetch2 và backend như trước; không dùng bản session01_fresh để nối.
 [Quyết định reader](docs/decisions/2026-11-20-lesson24-lossless-reader.md),
 [vận hành nhiều phiên](docs/decisions/2026-11-20-lesson24-kaggle-sessions.md).
-Assistant chỉ kiểm output trênCPU, không chạy cell/model/training/benchmark hoặc sửa notebook trong lượt nhận này.
-Đã sửa công cụ audit để chấp nhận validation boundary pending và kiểm5case; checkpoint không thay đổi.
+Assistant chỉ kiểm outputCPU, không chạy cell/model/training/benchmark hoặc sửa notebook khi nhận phiên03.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.

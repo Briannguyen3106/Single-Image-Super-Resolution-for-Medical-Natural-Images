@@ -12,19 +12,20 @@ Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 - 100 ảnh official dành cho đánh giá cuối khi lựa chọn thực hiện phần mở rộng này.
 - Với model công khai, xác minh dữ liệu train của nguồn trước khi gọi một phép đo là holdout.
 
-## Baseline mới đang chạy, đã nhận phiên01–02
+## Baseline mới đang chạy, đã nhận phiên01–03
 
 - [Lesson24](../lesson_24_msrresnet_baseline_kaggle.ipynb): MSRResNet noBN B16F64×4, from scratch, T4 FP32.
 - L1 mean, batch16 HR128/LR32, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate; EMA tắt.
 - Nguồn mã/log BasicSR b638e0e; split750/50 và sampler ảnh gốc là adaptation cần công bố.
 - [Recipe và resume](decisions/2026-11-16-srresnet-baseline-rebuild.md); đã bỏ preflight theo quyết định20/11.
-- Lượt `2a65e9aa59954cc4adfb4c6f0f0973e7`, last515.000update, best490.000, pending=True.
-- Best mean50ảnh nội bộ:PSNR28,355361dB, SSIM0,818888, LPIPS0,258010; không gán điểm này cho last515k.
-- Có đủ Adam/scheduler/RNG, cursor8.240.000; LR tiếp0,00019822961071033245.
-- Phiên02 nối đúng hash47.445 của phiên01.32đối chiếu chuẩn+20đối chiếu nối/nguồn/counter đạt.
-- Chờ batch giảm89,02%→0,473%; wall throughput1,26→12,64update/s, so hai phiên thực tế, chưa benchmarkA/B lặp.
-- Hoàn tất51,5%recipe; cần chấm pending515.000 rồi train515.001, giữ tổng1M.
-- [Checkpoint/hash, metric, preview và hướng nối phiên03](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+- Lượt `2a65e9aa59954cc4adfb4c6f0f0973e7`, last935.000update, best750.000, pending=True.
+- Best mean50ảnh nội bộ:PSNR28,362180dB, SSIM0,819188, LPIPS0,256974; không gán điểm này cho last935k.
+- Có đủ Adam/scheduler/RNG, cursor14.960.000; LR tiếp0,000031629516762427566.
+- Phiên03 nối đúng hash515k của phiên02 và chấm pending515k.32đối chiếu chuẩn+20đối chiếu bổ sung đạt.
+- BestPSNR tăng0,006819dB so490k. Đã có187validation0..930k, gồm84lượt mới trong phiên03.
+- Phiên03 ghi11,27update/s và0,643%wall chờ batch; không có lỗi/bỏ ghi cache. Không là benchmarkA/B lặp.
+- Hoàn tất93,5%recipe; cần chấm pending935.000 rồi train935.001 tới1M, còn65.000update.
+- [Checkpoint/hash, metric, preview và hướng hoàn tất phiên04](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
 - Kết quả bên dưới thuộc lượt cũ, không dùng để đánh dấu hoàn thành lượt xây dựng mới.
 
 ## Checkpoint cũ của project, giữ làm lịch sử
