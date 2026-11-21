@@ -1,6 +1,6 @@
 # Trạng thái hiện tại
 
-Cập nhật ngày20/11/2026. Đây là bản bàn giao để tiếp tục công việc.
+Cập nhật ngày21/11/2026. Đây là bản bàn giao để tiếp tục công việc.
 Mục tiêu và tiêu chí chuẩn ở [plainning.md](plainning.md).
 Vai trò và cách cộng tác ở [TEACHING_GUIDE.md](TEACHING_GUIDE.md).
 
@@ -19,22 +19,23 @@ Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, t�
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
 [Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) để người dùng chạy/nối nhiều phiên; đã bỏ preflight theo yêu cầu20/11.
-Đã nhận gói phiên01 mới và kiểm CPU metadata/tensor/CSV; assistant không chạy cell/model hoặc training.
-Last47.445update, best45.000, PSNR28,132393/SSIM0,811489/LPIPS0,270936 trên50ảnh nội bộ.
-[Hồ sơ phiên01 và cách nối](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
-32đối chiếu khớp config/nguồn model/state/metric; last có đủ Adam/scheduler/RNG/cursor, pending=False.
-Nút thắt cấp batch:33.489,76s chờ trong37.621,67s tổng,89,02%; chưa tách đọc file/giải mã/IPC.
-Sau audit, người dùng yêu cầu sửa ngay reader. Đã thay đọcPNG lặp bằng cacheuint8 .npy/memory map theo nhu cầu.
-Giữ pixel/crop/recipe và last47.445; cache tạm ngoài Output, không cần upload lại bộ ảnh hoặc đổi checkpoint.
-Thêm log chờ batch trung bình, số giải mã/cache và bộ đếm riêng từng phiên; chưa đo tốc độT4 sau sửa.
+Đã nhận phiên01–02; last hiện515.000update, pending_validation=True; hoàn tất51,5%recipe.
+Best tại490.000:PSNR28,355361/SSIM0,818888/LPIPS0,258010 trên50ảnh nội bộ.
+[Hồ sơ lượt train và hai báo cáo phiên](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+Phiên02 nối đúng SHA last47.445 của phiên01, học thêm467.555update, source/split/recipe không đổi.
+32đối chiếu chuẩn+20đối chiếu nối/nguồn/counter đạt; có đủ74Adam state/scheduler/RNG, cursor8.240.000.
+History103mốc0..510k gồm93validation mới. Chấm pending515.000 trước rồi học515.001; còn485.000update.
+Tốc độ wall quan sát1,26→12,64update/s; chờ batch89,02%→0,473%. Đây là hai phiên, chưa là benchmarkA/B lặp.
+Reader lossless có1.501giải mã/14.961.760lượt đọc ảnh, không có cache_errors/cache_write_skips.
+Nguồn reader/execution của gói khớp notebook đã bàn giao. Đã xem3preview best490k; texture vẫn mịn hơnHR.
+[Audit phiên02](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261120T100926Z_u0515000/audit.json),
+[đối chiếu nối](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261120T100926Z_u0515000/continuity_audit.json).
+Bản chuẩn mặc định auto/đúng logical run; giữ FP32/batch16/2worker/prefetch2 và backend như trước.
+Giữ notebook hiện tại, gắn Output phiên02 mới nhất để nối phiên03; không dùng bản session01_fresh.
 [Quyết định reader](docs/decisions/2026-11-20-lesson24-lossless-reader.md),
-[audit reader](outputs/code_audit/lesson24_reader_audit.json). Nối47.445, validation kế50.000.
-Rà soát tiếp cho phiên02: bản chuẩn mặc định nối bằng auto, khóa đúng logical run, không âm thầm fresh.
-Bỏ truyền LR lặp theo tile và vòng SR GPU→CPU→GPU khi chấm LPIPS; giữ metric và CPU fallback.
-DataLoader dùng RNGCPU riêng, giữ2worker/prefetch2; cấu hình train/backend không đổi.
-[Quyết định vận hành nhiều phiên](docs/decisions/2026-11-20-lesson24-kaggle-sessions.md),
-[audit mới](outputs/code_audit/lesson24_session_runtime_audit.json). Chưa có số đo sau sửa trênT4.
-44kiểm tra chức năng và103đối chiếu tĩnh đạt; không chạy cell/model/training/benchmark.
+[vận hành nhiều phiên](docs/decisions/2026-11-20-lesson24-kaggle-sessions.md).
+Assistant chỉ kiểm output trênCPU, không chạy cell/model/training/benchmark hoặc sửa notebook trong lượt nhận này.
+Đã sửa công cụ audit để chấp nhận validation boundary pending và kiểm5case; checkpoint không thay đổi.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.

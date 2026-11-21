@@ -1,6 +1,6 @@
 # Bàn giao baseline Modified SRResNet trên Kaggle
 
-Cập nhật20/11/2026 sau yêu cầu tối ưu toàn Notebook24 và bỏ preflight.
+Cập nhật21/11/2026 sau khi nhận Output phiên02; notebook tối ưu vẫn giữ nguyên.
 [Recipe](../decisions/2026-11-16-srresnet-baseline-rebuild.md),
 [quyết định vận hành](../decisions/2026-11-20-lesson24-runtime-streamlining.md).
 
@@ -105,6 +105,20 @@ Sau audit, người dùng đã yêu cầu sửa reader. [Bản sửa lossless](.
 đặt resume làm mặc định của bản chuẩn và bỏ truyền ảnh thừa khi validation.
 DataLoader giữ2worker/prefetch2, RNG riêng. Backend/precision/recipe giữ nguyên; chưa đo tốc độ sau sửa.
 [Audit hiện hành](../../outputs/code_audit/lesson24_session_runtime_audit.json).
+
+## Gói phiên02 đã nhận
+
+[Hồ sơ hiện tại](../runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md) xác nhận đã nối từ47.445 lên515.000,
+pending_validation=True, best490.000. Metric best28,355361/0,818888/0,258010, giữ primary meanPSNR.
+Đã kiểm32mục chuẩn+20mục nối/nguồn/counter; source reader/execution khớp notebook bàn giao.
+Tốc độ wall hai phiên1,26→12,64update/s, chờ batch89,02%→0,473%; không là benchmarkA/B lặp.
+Không có lỗi/bỏ ghi cache. Snapshot515k chờ chấm; không gán metric510k/490k cho last này.
+
+Phiên03 dùng cùng notebook và bộ ảnh, gắn Output phiên02 mới nhất.
+Auto chọn khi Input chỉ có một nguồn; nhiều bản thì chỉ định last.pt/ZIP phiên02.
+Mục4 phải hiện515.000/pending=True; mục6 chấm515k trước, mục7 học tiếp515.001.
+Giữ recipe tới1M, còn485.000update; ngân sách phiên10,5giờ và dừng/xuất gói theo notebook.
+Assistant chưa chạy cell/model/training hoặc benchmark khi kiểm Output này.
 
 ## Lịch sử sửa dữ liệu
 

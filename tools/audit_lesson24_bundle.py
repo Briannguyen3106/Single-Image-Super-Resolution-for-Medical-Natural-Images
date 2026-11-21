@@ -31,6 +31,16 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+def validation_progress(state, period):
+    """Return committed validation steps and the next target, including a pending boundary."""
+    step, pending = state['step'], state['pending_validation']
+    if step < 0 or period <= 0 or (pending and step % period):
+        raise ValueError('Invalid validation boundary in checkpoint state')
+    completed_through = step - 1 if pending else step
+    return (list(range(0, completed_through + 1, period)),
+            step if pending else (step // period + 1) * period)
+
+
 def notebook_constants(path):
     notebook = json.loads(path.read_text(encoding='utf-8'))
     values = {}
@@ -232,7 +242,8 @@ def audit_saved_state(payload, project):
         validation_checks.append({'step': record['step'], 'rows': len(rows), 'IDs_match': correct_ids,
                                   'finite': finite, 'means_match': equal, 'recomputed_mean': means})
     check('every validation has 50 correct IDs and matching means', all(x['rows'] == 50 and x['IDs_match'] and x['finite'] and x['means_match'] for x in validation_checks))
-    check('validation schedule complete through last evaluated step', [r['step'] for r in history] == list(range(0, state['step'] + 1, config['val_every'])))
+    expected_validations, next_validation = validation_progress(state, config['val_every'])
+    check('validation schedule complete through last evaluated step', [r['step'] for r in history] == expected_validations)
     check('loss counter matches unvalidated tail', state['training_loss_count'] == state['step'] - history[-1]['step'])
     chosen = max(history, key=lambda r: r['PSNR_dB'])
     embedded_best = state['best']
@@ -251,7 +262,7 @@ def audit_saved_state(payload, project):
     return {'logical_run_id': state['logical_run_id'], 'step': state['step'],
             'pending_validation': state['pending_validation'], 'fresh_resume_chain': state['resume_chain'],
             'next_sample_index': saved['next_sample_index'], 'remaining_updates': config['total_updates'] - state['step'],
-            'next_validation_step': (state['step'] // config['val_every'] + 1) * config['val_every'],
+            'next_validation_step': next_validation,
             'best_step': chosen['step'], 'best_metrics': {key: chosen[key] for key in keys},
             'best_checkpoint_sha256': file_digest(payload / 'best.pt'), 'last_checkpoint_sha256': file_digest(payload / 'last.pt'),
             'optimizer_steps': adam_steps, 'optimizer_lr': groups[0]['lr'], 'predicted_lr': predicted_lr,
