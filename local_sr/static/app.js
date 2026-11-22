@@ -76,9 +76,9 @@ function render(items) {
     card.className = "image-card";
     const header = document.createElement("header");
     const title = document.createElement("strong");
-    title.textContent = item.method === "input" ? "Ảnh gốc" : item.method === "srresnet" ? "SRResNet" : "Bicubic";
+    title.textContent = item.method === "input" ? "Ảnh đầu vào" : item.method === "srresnet" ? "SRResNet" : "Bicubic";
     const tag = document.createElement("span");
-    tag.textContent = item.method === "input" ? "LR · cùng vùng nhìn ×4" : "KẾT QUẢ ×4";
+    tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4" : "KẾT QUẢ ×4";
     header.append(title, tag);
     const viewport = document.createElement("div");
     viewport.className = "viewport";
@@ -89,7 +89,6 @@ function render(items) {
     const image = document.createElement("img");
     image.src = item.url;
     image.alt = `${title.textContent} ${item.width} × ${item.height} pixel`;
-    if (item.method === "input") image.className = "source";
     image.onload = applyZoom;
     stage.append(image);
     viewport.append(stage);
@@ -97,7 +96,7 @@ function render(items) {
     const info = document.createElement("div");
     info.className = "image-info";
     const details = document.createElement("span");
-    details.textContent = `${item.width} × ${item.height} px` + (item.elapsed_seconds !== undefined ? ` · ${item.elapsed_seconds.toFixed(2)} s · ${item.device.toUpperCase()}` : " · gốc");
+    details.textContent = `${item.width} × ${item.height} px` + (item.elapsed_seconds !== undefined ? ` · ${item.elapsed_seconds.toFixed(2)} s · ${item.device.toUpperCase()}` : " · đầu vào");
     info.append(details);
     if (item.download_url) {
       const download = document.createElement("a");
@@ -111,7 +110,6 @@ function render(items) {
   comparison.hidden = false;
   $("empty").hidden = true;
   for (const id of ["fit", "zoom100", "zoom200"]) $(id).disabled = false;
-  $("view-hint").textContent = "Cuộn một ảnh để xem cùng vùng ở các ảnh còn lại";
   requestAnimationFrame(applyZoom);
 }
 function applyZoom() {
@@ -126,7 +124,11 @@ function applyZoom() {
     const image = viewport.querySelector("img");
     image.style.width = `${Math.max(1, targetWidth * ratio)}px`;
     image.style.height = `${Math.max(1, targetHeight * ratio)}px`;
+    image.style.imageRendering = zoom === "fit" ? "auto" : "pixelated";
   }
+  $("view-hint").textContent = zoom === "fit"
+    ? "Xem toàn ảnh có thể làm chi tiết nhỏ khó thấy. Chọn 100% hoặc 200% để xem gần."
+    : "Cuộn một ảnh để xem cùng vùng ở các ảnh còn lại";
   $("fit").classList.toggle("active", zoom === "fit");
   $("zoom100").classList.toggle("active", zoom === "1");
   $("zoom200").classList.toggle("active", zoom === "2");

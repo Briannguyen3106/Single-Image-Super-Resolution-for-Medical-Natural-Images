@@ -22,8 +22,10 @@ Web không gửi ảnh lên dịch vụ bên ngoài.
 | Bicubic |Ảnh resizeBicubic, không cần nạp model |
 | Cả hai |Hai ảnh từ cùng nguồn, lưu riêng từng kết quả |
 
-Ảnh gốc được hiển thị cùng không gian×4 để đối chiếu vị trí với kết quả.
+Ảnh đầu vào được hiển thị cùng không gian×4 để đối chiếu vị trí với kết quả.
 Dùng chế độ vừa khung để xem tổng thể, phóng100% hoặc200% để kiểm tra biên và texture.
+100%/200% tính theo kích thước đầu ra. Ở100%, ảnh đầu vào phóng4lần để so cùng vùng.
+Các ảnh dùng cùng cách hiển thị ở mỗi mức phóng. Nhãn đầu vào không mặc định ảnh làLR.
 Các khung xem giữ cùng mức phóng và vùng đang xem. Thời gian xử lý được hiển thị cho từng phương pháp.
 Thời gian này gồm nạp model nếu là lần đầu, không gồm lưuPNG và không là benchmark.
 Không có PSNR/SSIM/LPIPS trên ảnh tự chọn vì thiếuHR tham chiếu.
@@ -79,3 +81,8 @@ Case checkpoint thật chỉ chạy khi đặt biến môi trường `LOCAL_SR_R
 [ảnh giao diện](../outputs/local_web_validation/web_comparison.jpg).
 Các bằng chứng local nằm dưới `outputs/` và không được đưa vàoGit.
 [Quyết định triển khai](decisions/2026-11-22-local-sr-web.md).
+
+Đã kiểm ảnh mèo do người dùng báo ít lông trắng sau upscale.
+Cách xem cũ làm ảnh đầu vào nổi chấm trắng khi thu nhỏ do khác chính sách hiển thị.
+Đã sửa và kiểm cùng PNG trước/sau, kiểm lại luồng web chính bằng ảnh mẫu.
+[Báo cáo, phép đo và giới hạn kết luận](reviews/2026-11-22-local-web-cat-display.md).

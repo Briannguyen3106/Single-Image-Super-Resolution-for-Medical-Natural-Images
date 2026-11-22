@@ -21,6 +21,10 @@ Mở [start_local_web.cmd](start_local_web.cmd), dùng `http://127.0.0.1:8765`.
 Có tải ảnh, PNG×4, phóng/cuộn đồng bộ, tải kết quả và lỗi đầu vào. Chưa có SRGAN.
 Đã thử full/tile trên101×109LR và đường tile thật263×251LR. Chưa chạy ảnh sát4MP hoặc benchmark.
 Tiếp theo người dùng thử ảnh thực tế, ghi nhận chất lượng và vấn đề sử dụng trước khi mở hướng mới.
+Đã kiểm phản ánh ảnh mèoHR có cảm giác ít lông trắng sau upscale.
+Phát hiện cách hiển thị nguồn khác kết quả, đã đồng nhất Vừa khung/100%/200% và bỏ nhãnLR mặc định.
+Đối chiếu PNG không thấy tối toàn ảnh rõ, chi tiết cục bộ vẫn thay đổi.
+[Báo cáo ảnh mèo và xác minh trình duyệt](docs/reviews/2026-11-22-local-web-cat-display.md).
 Người dùng đã chốt Modified SRResNet noBN,16block/64feature, train từ đầu trên Kaggle T4 FP32.
 Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate.
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
