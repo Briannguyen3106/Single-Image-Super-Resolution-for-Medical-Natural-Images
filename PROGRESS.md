@@ -13,7 +13,14 @@ Không đổi trạng thái model hay xác nhận kết quả mới từ việc 
 
 ## Việc cần tiếp tục
 
-**Đã hoàn tất train/validation baseline SRResNet1M; đang tổng kết và chưa mở cải tiến hoặc recipe SRGAN mới.**
+**Đã hoàn tất baseline SRResNet1M và có web local để người dùng thử ảnh. Chưa mở cải tiến hoặc recipe SRGAN mới.**
+Ngày22/11 người dùng đồng ý triển khai web local với SRResNet, Bicubic và cả hai.
+Mở [start_local_web.cmd](start_local_web.cmd), dùng `http://127.0.0.1:8765`.
+[Hướng dẫn và bằng chứng](docs/LOCAL_WEB.md), [quyết định](docs/decisions/2026-11-22-local-sr-web.md).
+Đã thực thi8kiểm tra chức năng, HTTP thật và giao diện với checkpoint best995k trên RTX2050.
+Có tải ảnh, PNG×4, phóng/cuộn đồng bộ, tải kết quả và lỗi đầu vào. Chưa có SRGAN.
+Đã thử full/tile trên101×109LR và đường tile thật263×251LR. Chưa chạy ảnh sát4MP hoặc benchmark.
+Tiếp theo người dùng thử ảnh thực tế, ghi nhận chất lượng và vấn đề sử dụng trước khi mở hướng mới.
 Người dùng đã chốt Modified SRResNet noBN,16block/64feature, train từ đầu trên Kaggle T4 FP32.
 Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate.
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
@@ -76,18 +83,18 @@ B260/B833 còn sọc trong ảnh đã xem và chưa được người dùng ch�
 - [Lesson23](lesson_23_basicsr_msrgan_checkpoint_preview.ipynb) đã soạn trước khi thống nhất hướng; chưa được chọn làm bước tiếp.
 - Chọn bộ ảnh đại diện và tiêu chí chất lượng để đóng K3/K4 với phạm vi hữu hạn.
 - Đề xuất giải pháp cùng bằng chứng, chi phí và điều kiện hoàn thành.
-- Tiếp theo là tích hợp inference và giao diện cho pipeline end-to-end.
+- Web local hiện đã có SRResNet/Bicubic; tích hợp SRGAN chờ quyết định model và phạm vi tiếp theo.
 
 ## Tiến độ theo tiêu chí
 
 | Mã | Trạng thái | Bằng chứng và khoảng trống |
 | --- | --- | --- |
-| K1 | Chưa đạt | Có notebook xem ảnh, chưa thấy ứng dụng end-to-end |
-| K2 | Chưa đạt | Có baseline và hai model tự train, chưa tích hợp ba phương pháp qua giao diện |
+| K1 | Đã đạt cho bản thử local | Đã kiểm tải ảnh, chọn chế độ, suy luận, xem/thời gian và tải PNG qua web |
+| K2 | Chưa đạt | SRResNet/Bicubic đã chạy qua web, chưa tích hợp SRGAN |
 | K3 | Chưa đạt | Có checkpoint và đối chiếu nguồn, chưa chọn SRGAN cuối |
 | K4 | Chưa đạt | Có metrics nội bộ và ảnh, còn sọc/vân giả, mức chấp nhận chưa chốt |
-| K5 | Chưa đạt | Có tiled inference và timing, chưa kiểm tra luồng ứng dụng/phạm vi hỗ trợ |
-| K6 | Chưa đạt | Có notebook, checkpoint và provenance, chưa có gói hướng dẫn ứng dụng đã kiểm tra |
+| K5 | Chưa đạt | Luồng web/ảnh nhỏ/tile/lỗi đã kiểm, chưa xác minh sát4MP hoặc đo latency/memory đại diện |
+| K6 | Chưa đạt | Có launcher/hướng dẫn/dependency đã kiểm trên máy hiện tại, chưa bàn giao đủ ba phương pháp |
 | K7 | Chưa đạt | Có ảnh/audit rời, chưa thấy báo cáo tổng hợp, slide và demo cuối |
 
 Trạng thái này dựa trên workspace và kết quả đã báo. Các thành phần đã có vẫn được dùng để hoàn thành K1–K7.
@@ -115,14 +122,15 @@ Checkpoint, điểm số, báo cáo và giới hạn từng phép so tra tại [
 - Forward parity xác nhận phép tính inference trên mẫu kiểm tra.
 - Lesson22 mới là đề xuất đã soạn, chưa có kết quả xác nhận hoặc quyết định chọn làm bước kế tiếp.
 - Lesson23 mới kiểm tra cú pháp/cấu trúc, chưa nạp model hay có ảnh SR/metric mới.
-- Kết quả trên100 ảnh official, benchmark chung ba phương pháp và ứng dụng chưa được xác nhận.
+- Kết quả trên100 ảnh official và benchmark chung ba phương pháp chưa được xác nhận.
+- Web local mới xác nhận luồng SRResNet/Bicubic trên ảnh nhỏ, chưa là ứng dụng đủ ba phương pháp.
 
 ## Quyết định còn mở
 
 - Model/checkpoint SRGAN cuối, bộ ảnh/crop đại diện và mức lỗi thị giác chấp nhận được.
 - Cải tiến SRResNet đầu tiên hoặc recipe SRGAN tiếp theo sau baseline1M đã hoàn tất; chưa chốt hướng mới.
-- Thiết bị, định dạng/kích thước ảnh hỗ trợ và thời gian xử lý chấp nhận được.
-- Framework giao diện và cách chạy ứng dụng.
+- Ngưỡng thời gian chấp nhận và phạm vi ảnh lớn đã đo. Bản thử nhận PNG/JPG≤4MP/25MiB.
+- SRGAN trong web và cách đóng gói bàn giao sang máy khác. Framework bản thử là FastAPI/HTML/CSS/JS.
 
 ## Đọc thêm theo nhu cầu
 

@@ -16,6 +16,7 @@ Ba phương pháp dự kiến trong ứng dụng là Bicubic, SRResNet và SRGAN
 | Vai trò assistant và cách hướng dẫn | [TEACHING_GUIDE.md](TEACHING_GUIDE.md) |
 | Checkpoint, kết quả và nguồn kỹ thuật | [Danh mục mô hình](docs/MODELS.md) |
 | Quy trình nhận output và danh mục lượt chạy mới | [Quản lý output](docs/OUTPUTS.md) |
+| Mở web local, chọn ảnh và tải kết quả | [Hướng dẫn web local](docs/LOCAL_WEB.md) |
 | Lý do các quyết định đã thay đổi | [Quyết định](docs/decisions/README.md) |
 | Nhật ký cũ và lộ trình học ban đầu | [Lịch sử](docs/history/README.md) |
 
@@ -26,6 +27,7 @@ Ba phương pháp dự kiến trong ứng dụng là Bicubic, SRResNet và SRGAN
 - `data/splits/` chứa manifest chia tập.
 - `outputs/` chứa checkpoint, log, ảnh và báo cáo kiểm tra.
 - `docs/` chứa danh mục kỹ thuật, quyết định và lịch sử.
+- `local_sr/` chứa web local và suy luận SRResNet/Bicubic.
 - `tmp/` chứa công cụ hỗ trợ nội bộ theo từng công việc.
 
 ## Cách sử dụng hiện tại
@@ -38,7 +40,9 @@ ghi last1M/pending=False, best995k đạtPSNR28,364258/SSIM0,819229/LPIPS0,25695
 Giữ best995k làm mốc so sánh; chưa chốt cải tiến hoặc recipe SRGAN tiếp theo. Kết quả cũ giữ làm lịch sử.
 Chọn notebook theo công việc đã thống nhất và dùng môi trường Python của project.
 Đọc phần setup, đường dẫn và hành vi khởi tạo/resume trước khi chạy cell.
-Hướng dẫn khởi chạy ứng dụng sẽ được bổ sung khi đã có bản ứng dụng được kiểm tra.
+Mở [start_local_web.cmd](start_local_web.cmd) để chạy web tại `http://127.0.0.1:8765`.
+Web có ba chế độ SRResNet, Bicubic và cả hai, dùng best995k. Chưa tích hợp SRGAN.
+[Hướng dẫn và giới hạn đã kiểm tra](docs/LOCAL_WEB.md).
 
 ## Nguyên tắc tài liệu
 

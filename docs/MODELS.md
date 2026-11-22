@@ -29,6 +29,16 @@ Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 - [Checkpoint/hash, metric, preview và tổng kết](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
 - Kết quả bên dưới thuộc lượt cũ, không dùng để đánh dấu hoàn thành lượt xây dựng mới.
 
+## Suy luận trong web local
+
+Web dùng best995k của phiên04, giữ nguyên architecture/preprocessing FP32 từ Lesson24.
+Kiến trúc sao chép có nguồn BasicSR b638e0e và Apache License trong `local_sr/`.
+Đã chạy8kiểm tra chức năng, gồm checkpoint thật trên RTX2050 và full/tile trên101×109LR.
+Sai khác full/tile tối đa1,13248825e-6 float, tối đa1mứcuint8 trên mẫu đó.
+Đã kiểm HTTP và giao diện ba chế độ, PNG×4, tải ảnh, EXIF/alpha và lỗi đầu vào.
+Đã chạy đường tile thật263×251LR. Chưa xác minh ảnh sát4MP, CPU thật hoặc benchmark latency/memory.
+[Cách chạy, checkpoint và bằng chứng](LOCAL_WEB.md).
+
 ## Checkpoint cũ của project, giữ làm lịch sử
 
 | Mốc | PSNR dB ↑ | SSIM ↑ | LPIPS ↓ |

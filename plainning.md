@@ -80,6 +80,9 @@ Ngày20/11 người dùng yêu cầu bỏ preflight lặp lại và rà dữ li�
 [quyết định vận hành](docs/decisions/2026-11-20-lesson24-runtime-streamlining.md) giữ nguyên recipe và protocol.
 Ngày22/11 đã kiểm đủ bốn phiên: last1M/pending=False, best995k theoPSNR đã chốt.
 [Tổng kết baseline](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md). Chưa chốt cải tiến hoặc recipe SRGAN tiếp theo.
+Ngày22/11 người dùng đồng ý làm web local để thử model trước khi phát triển tiếp.
+Bản thử có SRResNet, Bicubic và cả hai. Dùng best995k, cho xem cùng vùng và tải PNG×4.
+[Hướng dẫn và xác minh](docs/LOCAL_WEB.md). SRGAN và nghiệm thu hiệu năng toàn ứng dụng còn mở.
 Giữ kết quả cũ như lịch sử. Hoàn tất baseline1M dựa trên Output mới đã đối chiếu, không dựa vào kết quả cũ.
 
 ## Cách quản lý công việc
