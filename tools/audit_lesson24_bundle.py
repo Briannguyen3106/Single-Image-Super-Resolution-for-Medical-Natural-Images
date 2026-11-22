@@ -31,14 +31,17 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def validation_progress(state, period):
-    """Return committed validation steps and the next target, including a pending boundary."""
+def validation_progress(state, period, total_updates):
+    """Return committed steps and the next validation target, or None after completion."""
     step, pending = state['step'], state['pending_validation']
-    if step < 0 or period <= 0 or (pending and step % period):
+    if step < 0 or step > total_updates or period <= 0 or (pending and step % period):
         raise ValueError('Invalid validation boundary in checkpoint state')
     completed_through = step - 1 if pending else step
+    next_step = step if pending else (step // period + 1) * period
+    if step == total_updates and not pending:
+        next_step = None
     return (list(range(0, completed_through + 1, period)),
-            step if pending else (step // period + 1) * period)
+            next_step)
 
 
 def notebook_constants(path):
@@ -242,7 +245,7 @@ def audit_saved_state(payload, project):
         validation_checks.append({'step': record['step'], 'rows': len(rows), 'IDs_match': correct_ids,
                                   'finite': finite, 'means_match': equal, 'recomputed_mean': means})
     check('every validation has 50 correct IDs and matching means', all(x['rows'] == 50 and x['IDs_match'] and x['finite'] and x['means_match'] for x in validation_checks))
-    expected_validations, next_validation = validation_progress(state, config['val_every'])
+    expected_validations, next_validation = validation_progress(state, config['val_every'], config['total_updates'])
     check('validation schedule complete through last evaluated step', [r['step'] for r in history] == expected_validations)
     check('loss counter matches unvalidated tail', state['training_loss_count'] == state['step'] - history[-1]['step'])
     chosen = max(history, key=lambda r: r['PSNR_dB'])
@@ -261,6 +264,7 @@ def audit_saved_state(payload, project):
     timing = checkpoint_timing(saved)
     return {'logical_run_id': state['logical_run_id'], 'step': state['step'],
             'pending_validation': state['pending_validation'], 'fresh_resume_chain': state['resume_chain'],
+            'recipe_complete': state['step'] == config['total_updates'] and not state['pending_validation'],
             'next_sample_index': saved['next_sample_index'], 'remaining_updates': config['total_updates'] - state['step'],
             'next_validation_step': next_validation,
             'best_step': chosen['step'], 'best_metrics': {key: chosen[key] for key in keys},

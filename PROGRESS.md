@@ -1,6 +1,6 @@
 # Trạng thái hiện tại
 
-Cập nhật ngày21/11/2026. Đây là bản bàn giao để tiếp tục công việc.
+Cập nhật ngày22/11/2026. Đây là bản bàn giao để tiếp tục công việc.
 Mục tiêu và tiêu chí chuẩn ở [plainning.md](plainning.md).
 Vai trò và cách cộng tác ở [TEACHING_GUIDE.md](TEACHING_GUIDE.md).
 
@@ -13,30 +13,30 @@ Không đổi trạng thái model hay xác nhận kết quả mới từ việc 
 
 ## Việc cần tiếp tục
 
-**Đang xét lại quy trình xây dựng cả SRResNet và SRGAN; hiện triển khai baseline SRResNet mới.**
+**Đã hoàn tất train/validation baseline SRResNet1M; đang tổng kết và chưa mở cải tiến hoặc recipe SRGAN mới.**
 Người dùng đã chốt Modified SRResNet noBN,16block/64feature, train từ đầu trên Kaggle T4 FP32.
 Recipe: batch16, LR32/HR128, L1 mean, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate.
 Giữ750/50; validation mỗi5kupdate, best PSNR; không EMA/FFT/VGG/GAN trong baseline.
 [Quyết định và khác biệt với nguồn](docs/decisions/2026-11-16-srresnet-baseline-rebuild.md).
 [Lesson24](lesson_24_msrresnet_baseline_kaggle.ipynb) để người dùng chạy/nối nhiều phiên; đã bỏ preflight theo yêu cầu20/11.
-Đã nhận phiên01–03; last hiện935.000update, pending_validation=True; hoàn tất93,5%recipe.
-Best tại750.000:PSNR28,362180/SSIM0,819188/LPIPS0,256974 trên50ảnh nội bộ.
-[Hồ sơ lượt train và ba báo cáo phiên](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
-Phiên03 nối đúng SHA last515.000 của phiên02, chấm xong pending515k rồi học thêm420.000update.
-32đối chiếu chuẩn+20đối chiếu nối/nguồn/counter đạt; đủ74Adam state/scheduler/RNG, cursor14.960.000.
-History187mốc0..930k gồm84validation mới. Chấm pending935.000 trước rồi học935.001; còn65.000update.
-Giữ notebook hiện tại; gắn Output phiên03 để chạy phiên04, dừng tại1M và hoàn tất validation cuối rồi xuất gói.
-Ước phần còn lại1,5–2giờ theo phiên03; ngân sách tối đa phiên10,5giờ không đổi.
-BestPSNR750k tăng0,006819dB so490k; mức tăng nhỏ, chưa đủ1M để tổng kết baseline.
-Tốc độ wall phiên01/02/03 là1,26/12,64/11,27update/s; chờ batch89,02%/0,473%/0,643%.
-Đây là các phiên thực tế, không là benchmarkA/B lặp. Phiên03 không có lỗi/bỏ ghi cache.
-Nguồn reader/execution của gói khớp notebook bàn giao. Đã xem3preview best750k; texture vẫn mịn hơnHR.
-[Audit phiên03](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T042550Z_u0935000/audit.json),
-[đối chiếu nối](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T042550Z_u0935000/continuity_audit.json).
-Giữ FP32/batch16/2worker/prefetch2 và backend như trước; không dùng bản session01_fresh để nối.
+Đã nhận đủ phiên01–04; last1.000.000update, pending_validation=False; validation cuối đã commit.
+Best theo primary meanPSNR là995.000:PSNR28,364258/SSIM0,819229/LPIPS0,256957 trên50ảnh nội bộ.
+Last1M đã chấm28,363080/0,819245/0,256672; giữ best995k làm mốc theo tiêu chíPSNR đã chốt.
+[Hồ sơ lượt train và tổng kết bốn phiên](docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+Phiên04 nối đúng SHA last935k, xử lý pending935k, học65.000update và commit14validation mới.
+32đối chiếu chuẩn+21mục bổ sung đạt; đủ74Adam state/scheduler/RNG, cursor16.000.000, LR1e-7.
+History201mốc0..1M,603preview;749artifact cũ giữ nguyên. Không còn update/validation cần nối.
+Dừng training lượt baseline này; giữ best995k, last1M và các gói gốc. Chưa soạn notebook/thí nghiệm tiếp.
+So best750k, PSNR995k chỉ tăng0,002078dB. Một seed/50ảnh nội bộ chưa chứng minh cấu hình tối ưu toàn cục.
+Phiên04 mất khoảng1giờ32phút, tổng wall bốn phiên khoảng32giờ37phút; không là GPUactive thuần.
+Nguồn reader/execution của gói khớp notebook bàn giao. Đã xem3preview995k; texture vẫn mịn hơnHR.
+[Audit cuối](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/audit.json),
+[đối chiếu/tổng kết](outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/continuity_audit.json).
+Giữ CONFIG/FP32/batch16/2worker/prefetch2 và backend; không thay notebook hoặc checkpoint khi kiểm output.
+Công cụ audit đã sửa để next_validation=None khi hoàn tất1M;7caseCPU và gói thật đạt.
 [Quyết định reader](docs/decisions/2026-11-20-lesson24-lossless-reader.md),
 [vận hành nhiều phiên](docs/decisions/2026-11-20-lesson24-kaggle-sessions.md).
-Assistant chỉ kiểm outputCPU, không chạy cell/model/training/benchmark hoặc sửa notebook khi nhận phiên03.
+Assistant chỉ kiểm outputCPU/ảnh, không chạy cell/model/training/benchmark trong lượt nhận phiên04.
 [Cách chạy và nối phiên Lesson24](docs/experiments/lesson24-msrresnet-baseline.md).
 Đã thống nhất: người dùng tải output sau mỗi phiên, assistant đưa vào project và quản lý hồ sơ.
 [Quy ước và danh mục output mới](docs/OUTPUTS.md): theo model/lượt train/phiên, giữ ZIP gốc và SHA256.
@@ -120,7 +120,7 @@ Checkpoint, điểm số, báo cáo và giới hạn từng phép so tra tại [
 ## Quyết định còn mở
 
 - Model/checkpoint SRGAN cuối, bộ ảnh/crop đại diện và mức lỗi thị giác chấp nhận được.
-- Kết quả baseline1M mới; cải tiến đầu tiên hoặc refinement sau baseline nếu có căn cứ.
+- Cải tiến SRResNet đầu tiên hoặc recipe SRGAN tiếp theo sau baseline1M đã hoàn tất; chưa chốt hướng mới.
 - Thiết bị, định dạng/kích thước ảnh hỗ trợ và thời gian xử lý chấp nhận được.
 - Framework giao diện và cách chạy ứng dụng.
 

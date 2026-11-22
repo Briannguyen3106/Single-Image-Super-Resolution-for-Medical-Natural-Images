@@ -25,22 +25,13 @@ Bản Input không đổi sau tối ưu, không cần tải lại ZIP.
 Không chạy lại mục4 trong một lượt đang học. Nếu đã có training mới cần giữ thì nối checkpoint,
 không để RESUME_FROM=None. Cache giải nén/RAM chỉ phục vụ phiên; có thể mất khi sang phiên mới.
 
-## Hoàn tất phiên04 hiện tại
+## Baseline đã hoàn tất qua phiên04
 
-Dùng Notebook24 chuẩn, gắn bộ ảnh và Output phiên03 mới nhất vào Input. Giữ RESUME_FROM='auto',
-hoặc chỉ định đường dẫn last.pt/ZIP. Thiếu hoặc nhiều ứng viên thì báo rõ, không tự train từ đầu.
-EXPECTED_RUN_ID khóa vào lượt2a65e9aa59954cc4adfb4c6f0f0973e7; checkpoint khác lượt sẽ bị từ chối.
-Không đổi biến này khi chỉ nối tiếp các phiên của baseline hiện tại.
-Mục4 phải hiện935.000/pending=True. Mục6 chấm pending935.000 trước, rồi mục7 học935.001.
-Còn65.000update. Giữ RUN_LONG_TRAINING=True để tự dừng đủ1M và validation cuối, rồi xuất ZIP ở mục8.
-Không dùng bản phiên01 chỉ fresh để nối.
-Gói ảnh Input không đổi. Không cần upload lại hoặc chạy bài kiểm tra dữ liệu trước training.
-Ảnh cần dùng mới được giải mã và lưu `.npy` trongTEMP; các lượt sau lấy crop từ memory map.
-Cache không nằm trong gói Output. Lần đầu gặp ảnh vẫn mất chi phí đọc/ghi; cache tạm có thể mất giữa các phiên.
-Thiếu dung lượng sẽ dùng RAM fallback có giới hạn. Log mỗi100update cho thấy số giải mã và thời gian chờ thực tế.
-Validation đưa LR lênGPU một lần/ảnh; dùng SR trênGPU cho LPIPS và bảnCPU cho PSNR/SSIM/preview.
-Giữ FP32, batch16,2worker/prefetch2 và lịch chấm/lưu. Phiên03 ghi11,27update/s và0,643%wall chờ batch.
-Đây là số liệu một phiên, không là benchmarkA/B. [Kết quả/nguồn](../../docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7_session03.md).
+Ngày22/11 đã nhận Output cuối1M/pending=False; toàn bộ validation cuối đã commit.
+Best995k đạtPSNR28,364258/SSIM0,819229/LPIPS0,256957 trên50ảnh nội bộ.
+Giữ best995k làm mốc baseline và last1M để truy vết. Không cần gắn Output để nối phiên05 hoặc sửa tổngupdate.
+Notebook và bộ ảnh Input giữ nguyên. [Tổng kết/nguồn/checkpoint](../../docs/runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7_session04.md).
+Các bước chạy/nối ở trên là hướng dẫn quy trình đã dùng; chưa chốt lượt thử mới hoặc recipe SRGAN.
 
 [Code mục2 riêng](lesson24_section02_replacement.txt) chỉ để tra/copy cùng bản setup mới.
 Không thay riêng cell này vào notebook cũ vì bản reader mới còn thay tham sốsetup, counter ở mục4 và training ở mục7.

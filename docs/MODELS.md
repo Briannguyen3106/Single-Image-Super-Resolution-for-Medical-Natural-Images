@@ -1,6 +1,6 @@
 # Mô hình, dữ liệu và bằng chứng
 
-Cập nhật ngày21/11/2026. Đường dẫn dạng code trong tài liệu này tính từ project root.
+Cập nhật ngày22/11/2026. Đường dẫn dạng code trong tài liệu này tính từ project root.
 Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 
 ## Dữ liệu và protocol
@@ -12,20 +12,21 @@ Trạng thái công việc nằm ở [PROGRESS.md](../PROGRESS.md).
 - 100 ảnh official dành cho đánh giá cuối khi lựa chọn thực hiện phần mở rộng này.
 - Với model công khai, xác minh dữ liệu train của nguồn trước khi gọi một phép đo là holdout.
 
-## Baseline mới đang chạy, đã nhận phiên01–03
+## Baseline mới đã hoàn tất1M, đủ phiên01–04
 
 - [Lesson24](../lesson_24_msrresnet_baseline_kaggle.ipynb): MSRResNet noBN B16F64×4, from scratch, T4 FP32.
 - L1 mean, batch16 HR128/LR32, Adam2e-4 betas0,9/0,99, cosine4×250k, tổng1Mupdate; EMA tắt.
 - Nguồn mã/log BasicSR b638e0e; split750/50 và sampler ảnh gốc là adaptation cần công bố.
 - [Recipe và resume](decisions/2026-11-16-srresnet-baseline-rebuild.md); đã bỏ preflight theo quyết định20/11.
-- Lượt `2a65e9aa59954cc4adfb4c6f0f0973e7`, last935.000update, best750.000, pending=True.
-- Best mean50ảnh nội bộ:PSNR28,362180dB, SSIM0,819188, LPIPS0,256974; không gán điểm này cho last935k.
-- Có đủ Adam/scheduler/RNG, cursor14.960.000; LR tiếp0,000031629516762427566.
-- Phiên03 nối đúng hash515k của phiên02 và chấm pending515k.32đối chiếu chuẩn+20đối chiếu bổ sung đạt.
-- BestPSNR tăng0,006819dB so490k. Đã có187validation0..930k, gồm84lượt mới trong phiên03.
-- Phiên03 ghi11,27update/s và0,643%wall chờ batch; không có lỗi/bỏ ghi cache. Không là benchmarkA/B lặp.
-- Hoàn tất93,5%recipe; cần chấm pending935.000 rồi train935.001 tới1M, còn65.000update.
-- [Checkpoint/hash, metric, preview và hướng hoàn tất phiên04](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
+- Lượt `2a65e9aa59954cc4adfb4c6f0f0973e7`, last1M/pending=False, validation cuối đã commit; best995.000.
+- Best mean50ảnh nội bộ:PSNR28,364258dB/SSIM0,819229/LPIPS0,256957; đây là mốc theo tiêu chíPSNR đã chốt.
+- Last1M đã chấm28,363080/0,819245/0,256672; không đồng nhất metric last với best.
+- Có đủ Adam/scheduler/RNG, cursor16.000.000, LR1e-7; đã xong recipe, không cần nối training.
+- Phiên04 nối đúng hash935k, xử lý pending935k.32đối chiếu chuẩn+21mục bổ sung đạt.
+- History201mốc0..1M,603preview. Best995k hơn Bicubic2,054646dB và hơn best750k0,002078dB.
+- Tổng wall bốn phiên khoảng32giờ37phút; phiên04 khoảng1giờ32phút. Không là benchmarkA/B lặp hoặc GPUactive thuần.
+- Dừng baseline này, giữ best995k làm đối chứng. Chưa chốt cải tiến/refinement hoặc recipe SRGAN mới.
+- [Checkpoint/hash, metric, preview và tổng kết](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md).
 - Kết quả bên dưới thuộc lượt cũ, không dùng để đánh dấu hoàn thành lượt xây dựng mới.
 
 ## Checkpoint cũ của project, giữ làm lịch sử

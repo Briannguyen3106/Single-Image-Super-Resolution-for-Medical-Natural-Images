@@ -1,8 +1,15 @@
 # Bàn giao baseline Modified SRResNet trên Kaggle
 
-Cập nhật21/11/2026 sau khi nhận Output phiên03; notebook tối ưu vẫn giữ nguyên.
+Cập nhật22/11/2026 sau khi nhận Output phiên04; baseline1M đã hoàn tất. Notebook tối ưu vẫn giữ nguyên.
 [Recipe](../decisions/2026-11-16-srresnet-baseline-rebuild.md),
 [quyết định vận hành](../decisions/2026-11-20-lesson24-runtime-streamlining.md).
+
+## Trạng thái sau bốn phiên
+
+Đã đủ1Mupdate và validation cuối, pending=False. Giữ best995k theo maxPSNR làm mốc baseline;
+last1M lưu đầy đủ trạng thái kết thúc. Không cần phiên05 hoặc tăng tổngupdate.
+[Tổng kết/nguồn/checkpoint](../runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7_session04.md).
+Các bước chạy/nối bên dưới mô tả quy trình đã dùng; chưa mở notebook/thí nghiệm mới.
 
 ## File dùng hiện tại
 
@@ -132,6 +139,19 @@ Mục4 phải hiện935.000/pending=True; mục6 chấm935k, mục7 học935.001
 Giữ RUN_LONG_TRAINING=True, notebook tự dừng ở1M và chấm xong validation cuối, rồi xuất gói ở mục8.
 Còn65.000update, dự kiến1,5–2giờ theo tốc độ phiên03; đây là ước tính, ngân sách phiên tối đa10,5giờ giữ nguyên.
 Đủ1M rồi tổng kết best/đường học/preview trước quyết định cải tiến hoặc SRGAN. Assistant không tự train lượt này.
+
+## Gói phiên04 đã nhận, recipe đã hoàn tất
+
+[Tổng kết phiên04 và baseline](../runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7_session04.md) xác nhận last1M,
+pending=False, best995k đạt28,364258/0,819229/0,256957. Last1M đạt28,363080/0,819245/0,256672.
+32đối chiếu chuẩn+21mục bổ sung đạt. Pending935k đã xử lý,14validation mới đưa history lên201mốc0..1M.
+749artifact trước đó giữ nguyên hash; source reader/execution/model/scheduler/config khớp.
+
+Phiên04 mất5.541,74s, khoảng1giờ32phút; tổng wall bốn phiên117.438,68s, khoảng32giờ37phút.
+Đây là counter các phiên thực tế, không phải benchmarkA/B hoặc GPUactive thuần.
+Dừng training baseline, giữ best995k/last1M và các gói gốc; chưa chốt cải tiến hoặc recipe SRGAN tiếp theo.
+Công cụ audit báo recipe_complete=True/next_validation=None sau khi chấm xong1M;
+7caseCPU của công cụ kiểm đạt, không thay notebook hoặc chạy lại model.
 
 ## Lịch sử sửa dữ liệu
 

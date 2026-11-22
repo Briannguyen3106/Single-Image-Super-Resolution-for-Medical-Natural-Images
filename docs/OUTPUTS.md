@@ -81,7 +81,7 @@ Git không sao lưu các file bị ignore; giữ gói tải gốc cùng bản sa
 
 | Model | logical_run_id | Hồ sơ | Mốc | Xác minh |
 | --- | --- | --- | --- | --- |
-| MSRResNet noBN |2a65e9aa59954cc4adfb4c6f0f0973e7 |[Phiên01–03](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md) |last935.000/pending, best750.000 |Phiên03:32đối chiếu gói/state/CSV+20đối chiếu nối/nguồn/counter đạt |
+| MSRResNet noBN |2a65e9aa59954cc4adfb4c6f0f0973e7 |[Phiên01–04](runs/srresnet_2a65e9aa59954cc4adfb4c6f0f0973e7.md) |last1M/pending=False, best995.000 |Phiên04:32đối chiếu gói/state/CSV+21mục bổ sung đạt; recipe đã hoàn tất |
 
 Ngày20/11, results.zip lấy nhầm từ Input SRResNet cũ đã được bỏ bản sao/giải nén khỏi project
 theo yêu cầu, giữ nguồn Downloads. Gói đó không thuộc kết quả lượt mới trong bảng.
