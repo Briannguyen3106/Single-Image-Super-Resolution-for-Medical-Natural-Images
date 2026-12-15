@@ -1,0 +1,84 @@
+{
+  "complete": true,
+  "signature": "e2a078599ffc0511cea8927d78c1702e972825346c484c5980347a9ab06b228b",
+  "coverage": {
+    "faces": 5000,
+    "natural": 100
+  },
+  "geometry_evaluable_faces": 5000,
+  "geometry_missing_hr_reference_faces": 0,
+  "geometry_evaluable_by_part": {
+    "eyes": 5000,
+    "nose": 5000,
+    "mouth": 5000
+  },
+  "face": {
+    "PSNR_dB": 25.36523501413264,
+    "SSIM": 0.790930753396971,
+    "LPIPS": 0.10811074517667293,
+    "face_nme": 0.018335187169255484,
+    "eyes_nme": 0.016104093708877918,
+    "nose_nme": 0.01898701842543669,
+    "mouth_nme": 0.019826738231652416,
+    "hr_point_coverage": 1.0,
+    "sr_point_failure_rate": 0.0
+  },
+  "natural": {
+    "PSNR_dB": 27.26341486907272,
+    "SSIM": 0.7665951707479559,
+    "LPIPS": 0.13640295267105101
+  },
+  "face_by_lr_size": {
+    "12": {
+      "n": 1250,
+      "PSNR_dB": 23.34034629092082,
+      "SSIM": 0.7484644371273089,
+      "LPIPS": 0.11992999772429466,
+      "face_nme": 0.027673081823504635,
+      "eyes_nme": 0.020751494672708214,
+      "nose_nme": 0.03017881983499974,
+      "mouth_nme": 0.03208276999779046,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    },
+    "16": {
+      "n": 1250,
+      "PSNR_dB": 24.599541251064338,
+      "SSIM": 0.7762986758854434,
+      "LPIPS": 0.10455934999883175,
+      "face_nme": 0.020773181191765598,
+      "eyes_nme": 0.01821440689009614,
+      "nose_nme": 0.02135422726739198,
+      "mouth_nme": 0.022558730302006006,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    },
+    "24": {
+      "n": 1250,
+      "PSNR_dB": 26.42415718032707,
+      "SSIM": 0.8166960433281378,
+      "LPIPS": 0.09601199645996093,
+      "face_nme": 0.014456618677112789,
+      "eyes_nme": 0.014333719052560628,
+      "nose_nme": 0.014882614431902766,
+      "mouth_nme": 0.014363240567594767,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    },
+    "32": {
+      "n": 1250,
+      "PSNR_dB": 27.09689533421833,
+      "SSIM": 0.8222638572469939,
+      "LPIPS": 0.1119416365236044,
+      "face_nme": 0.010437866984638902,
+      "eyes_nme": 0.011116754220146685,
+      "nose_nme": 0.009532412167452277,
+      "mouth_nme": 0.010302212059218437,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    }
+  },
+  "source_split": "FFHQ test65000..69999 +DIV2K official100",
+  "protocol": "RGBfloat clamp; full-map GaussianSSIM; LPIPS-Alex0.1; independent WFLW98 geometry; no SR alignment",
+  "geometry_note": "Automatic HR reference from independent evaluator, not manually annotated accuracy or identity guarantee"
+}

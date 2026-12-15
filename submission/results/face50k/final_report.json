@@ -1,0 +1,264 @@
+{
+  "baseline": {
+    "complete": true,
+    "signature": "a01cdc1301ebfd7a915f10f4733e47e8803952dbad64f005dae80f0b8ff44117",
+    "coverage": {
+      "faces": 5000,
+      "natural": 100
+    },
+    "geometry_evaluable_faces": 5000,
+    "geometry_missing_hr_reference_faces": 0,
+    "geometry_evaluable_by_part": {
+      "eyes": 5000,
+      "nose": 5000,
+      "mouth": 5000
+    },
+    "face": {
+      "PSNR_dB": 23.67022963308803,
+      "SSIM": 0.7189780650122102,
+      "LPIPS": 0.06970739397387951,
+      "face_nme": 0.030622312763821748,
+      "eyes_nme": 0.02698881196503062,
+      "nose_nme": 0.030089486177032814,
+      "mouth_nme": 0.03376888602441177,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 8.88888888888889e-06
+    },
+    "natural": {
+      "PSNR_dB": 26.73700628560073,
+      "SSIM": 0.7491709942884541,
+      "LPIPS": 0.1253641836065799
+    },
+    "face_by_lr_size": {
+      "12": {
+        "n": 1250,
+        "PSNR_dB": 21.204972817441494,
+        "SSIM": 0.6455663945554152,
+        "LPIPS": 0.06893741593137384,
+        "face_nme": 0.05957971762205164,
+        "eyes_nme": 0.05071120209917426,
+        "nose_nme": 0.059233012429624796,
+        "mouth_nme": 0.06683054871186614,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 3.555555555555556e-05
+      },
+      "16": {
+        "n": 1250,
+        "PSNR_dB": 22.767975239258504,
+        "SSIM": 0.6955087968491185,
+        "LPIPS": 0.06589019356369973,
+        "face_nme": 0.0328577673510876,
+        "eyes_nme": 0.028209895899519326,
+        "nose_nme": 0.033208656885195524,
+        "mouth_nme": 0.0364181649312377,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "24": {
+        "n": 1250,
+        "PSNR_dB": 24.846129826757544,
+        "SSIM": 0.7570428344465665,
+        "LPIPS": 0.06771066108644008,
+        "face_nme": 0.017842202826241653,
+        "eyes_nme": 0.016209223771467805,
+        "nose_nme": 0.017307796169258653,
+        "mouth_nme": 0.019389069413766266,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "32": {
+        "n": 1250,
+        "PSNR_dB": 25.861840648894564,
+        "SSIM": 0.7777942341977409,
+        "LPIPS": 0.07629130531400442,
+        "face_nme": 0.012209563255906105,
+        "eyes_nme": 0.012824926089961082,
+        "nose_nme": 0.01060847922405228,
+        "mouth_nme": 0.012437761040776967,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      }
+    },
+    "source_split": "FFHQ test65000..69999 +DIV2K official100",
+    "protocol": "RGBfloat clamp; full-map GaussianSSIM; LPIPS-Alex0.1; independent WFLW98 geometry; no SR alignment",
+    "geometry_note": "Automatic HR reference from independent evaluator, not manually annotated accuracy or identity guarantee"
+  },
+  "selected": {
+    "complete": true,
+    "signature": "e2a078599ffc0511cea8927d78c1702e972825346c484c5980347a9ab06b228b",
+    "coverage": {
+      "faces": 5000,
+      "natural": 100
+    },
+    "geometry_evaluable_faces": 5000,
+    "geometry_missing_hr_reference_faces": 0,
+    "geometry_evaluable_by_part": {
+      "eyes": 5000,
+      "nose": 5000,
+      "mouth": 5000
+    },
+    "face": {
+      "PSNR_dB": 25.36523501413264,
+      "SSIM": 0.790930753396971,
+      "LPIPS": 0.10811074517667293,
+      "face_nme": 0.018335187169255484,
+      "eyes_nme": 0.016104093708877918,
+      "nose_nme": 0.01898701842543669,
+      "mouth_nme": 0.019826738231652416,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    },
+    "natural": {
+      "PSNR_dB": 27.26341486907272,
+      "SSIM": 0.7665951707479559,
+      "LPIPS": 0.13640295267105101
+    },
+    "face_by_lr_size": {
+      "12": {
+        "n": 1250,
+        "PSNR_dB": 23.34034629092082,
+        "SSIM": 0.7484644371273089,
+        "LPIPS": 0.11992999772429466,
+        "face_nme": 0.027673081823504635,
+        "eyes_nme": 0.020751494672708214,
+        "nose_nme": 0.03017881983499974,
+        "mouth_nme": 0.03208276999779046,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "16": {
+        "n": 1250,
+        "PSNR_dB": 24.599541251064338,
+        "SSIM": 0.7762986758854434,
+        "LPIPS": 0.10455934999883175,
+        "face_nme": 0.020773181191765598,
+        "eyes_nme": 0.01821440689009614,
+        "nose_nme": 0.02135422726739198,
+        "mouth_nme": 0.022558730302006006,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "24": {
+        "n": 1250,
+        "PSNR_dB": 26.42415718032707,
+        "SSIM": 0.8166960433281378,
+        "LPIPS": 0.09601199645996093,
+        "face_nme": 0.014456618677112789,
+        "eyes_nme": 0.014333719052560628,
+        "nose_nme": 0.014882614431902766,
+        "mouth_nme": 0.014363240567594767,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "32": {
+        "n": 1250,
+        "PSNR_dB": 27.09689533421833,
+        "SSIM": 0.8222638572469939,
+        "LPIPS": 0.1119416365236044,
+        "face_nme": 0.010437866984638902,
+        "eyes_nme": 0.011116754220146685,
+        "nose_nme": 0.009532412167452277,
+        "mouth_nme": 0.010302212059218437,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      }
+    },
+    "source_split": "FFHQ test65000..69999 +DIV2K official100",
+    "protocol": "RGBfloat clamp; full-map GaussianSSIM; LPIPS-Alex0.1; independent WFLW98 geometry; no SR alignment",
+    "geometry_note": "Automatic HR reference from independent evaluator, not manually annotated accuracy or identity guarantee"
+  },
+  "best_step": 50000,
+  "parent20k": {
+    "complete": true,
+    "signature": "c66404f4663d201c7b8de4c919d81ecd146dcc31b7634673a7a6dab9bc00e037",
+    "coverage": {
+      "faces": 5000,
+      "natural": 100
+    },
+    "geometry_evaluable_faces": 5000,
+    "geometry_missing_hr_reference_faces": 0,
+    "geometry_evaluable_by_part": {
+      "eyes": 5000,
+      "nose": 5000,
+      "mouth": 5000
+    },
+    "face": {
+      "PSNR_dB": 25.325853930037084,
+      "SSIM": 0.7893928235835538,
+      "LPIPS": 0.10825033029690385,
+      "face_nme": 0.018619347685215372,
+      "eyes_nme": 0.016333178811124525,
+      "nose_nme": 0.019252210968290457,
+      "mouth_nme": 0.02016349468214903,
+      "hr_point_coverage": 1.0,
+      "sr_point_failure_rate": 0.0
+    },
+    "natural": {
+      "PSNR_dB": 27.279723864900962,
+      "SSIM": 0.7669705527077596,
+      "LPIPS": 0.1368091575242579
+    },
+    "face_by_lr_size": {
+      "12": {
+        "n": 1250,
+        "PSNR_dB": 23.296292865127942,
+        "SSIM": 0.7463924359366924,
+        "LPIPS": 0.11983009263575077,
+        "face_nme": 0.028115903301735717,
+        "eyes_nme": 0.021036384949274362,
+        "nose_nme": 0.030611643874831496,
+        "mouth_nme": 0.03265643537864089,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "16": {
+        "n": 1250,
+        "PSNR_dB": 24.555063436994363,
+        "SSIM": 0.7744458082129979,
+        "LPIPS": 0.10457921839803458,
+        "face_nme": 0.021187438958254128,
+        "eyes_nme": 0.018427725668624044,
+        "nose_nme": 0.021842267662659287,
+        "mouth_nme": 0.023100537054240703,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "24": {
+        "n": 1250,
+        "PSNR_dB": 26.382897340050445,
+        "SSIM": 0.8153479112681995,
+        "LPIPS": 0.09635808708518744,
+        "face_nme": 0.014664128900451791,
+        "eyes_nme": 0.014640662422776222,
+        "nose_nme": 0.014994847149867565,
+        "mouth_nme": 0.014534079142287373,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      },
+      "32": {
+        "n": 1250,
+        "PSNR_dB": 27.069162077975598,
+        "SSIM": 0.8213851389163254,
+        "LPIPS": 0.11223392306864262,
+        "face_nme": 0.01050991958041986,
+        "eyes_nme": 0.011227942203823477,
+        "nose_nme": 0.009560085185803473,
+        "mouth_nme": 0.010362927153427154,
+        "hr_point_coverage": 1.0,
+        "sr_point_failure_rate": 0.0
+      }
+    },
+    "source_split": "FFHQ test65000..69999 +DIV2K official100",
+    "protocol": "RGBfloat clamp; full-map GaussianSSIM; LPIPS-Alex0.1; independent WFLW98 geometry; no SR alignment",
+    "geometry_note": "Automatic HR reference from independent evaluator, not manually annotated accuracy or identity guarantee"
+  },
+  "parent_run_id": "fb0a02ab3aa6650fac5fd67c",
+  "selection_weights": {
+    "face_nme": 0.7,
+    "face_LPIPS": 0.2,
+    "natural_LPIPS": 0.1
+  },
+  "test_used_for_checkpoint_selection": false,
+  "all_official100": true,
+  "all_face_test5000": true
+}
