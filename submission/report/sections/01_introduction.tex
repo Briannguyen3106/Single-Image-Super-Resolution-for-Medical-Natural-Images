@@ -13,9 +13,9 @@ This project implements $\times4$ single-image super-resolution across both natu
 The objective is to examine how pixel reconstruction, perceptual supervision, adversarial learning, and domain-specific adaptation affect fidelity, anatomical structure, and practical deployment performance.
 
 \section{Project Contributions}
-\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
-\item \textbf{Natural-image baselines.} We train Modified SRResNet with L1 loss, then initialize SRGAN from this generator, alternating generator and discriminator updates with pixel, VGG-feature, and adversarial objectives on DIV2K.
-\item \textbf{Face-structure adaptation and controlled ablation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k cumulative updates and isolate the effect of heatmap supervision against SRResNet and a matched $\lambda_{\mathrm{hm}}=0$ control fine-tune on held-out FFHQ128 faces and DIV2K.
-\item \textbf{Dedicated 2.5D Brain MRI track (IXI T1).} We build a patient-disjoint, multi-site IXI T1 $\times4$ super-resolution pipeline (\texttt{MSRResNet25D} + \texttt{UNetDiscriminatorSN}) with frequency-aware reconstruction, shallow VGG perceptual loss, DISTS/HFEN/FSIM/ROI evaluation, and zero-shot cross-domain baselines.
-\item \textbf{End-to-end application and rigorous benchmarking.} We deploy natural, face-adapted, and Brain MRI $\times4$ models in a local web workbench and report multi-repeat latency, tiled-vs-full equivalence, memory consumption, and exact GFLOPs/MACs.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Natural-image baselines.} We train Modified SRResNet (L1) and initialize SRGAN from it, alternating generator and discriminator updates with pixel, VGG-feature, and adversarial objectives on DIV2K.
+\item \textbf{Face-structure adaptation and controlled ablation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k updates and isolate heatmap gains against SRResNet and a $\lambda_{\mathrm{hm}}=0$ control on FFHQ128 and DIV2K.
+\item \textbf{Dedicated 2.5D Brain MRI track (IXI T1).} We build a patient-disjoint, multi-site IXI T1 $\times4$ pipeline (\texttt{MSRResNet25D} + \texttt{UNetDiscriminatorSN}) with frequency-aware loss, shallow VGG features, DISTS/HFEN/FSIM/FG-ROI evaluation, and zero-shot baselines.
+\item \textbf{Application and benchmarking.} We deploy all five generators in a two-tab local web workbench and report multi-repeat latency, tiled-vs-full equivalence, memory, and GFLOPs/MACs.
 \end{enumerate}

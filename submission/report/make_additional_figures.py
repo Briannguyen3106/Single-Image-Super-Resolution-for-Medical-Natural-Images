@@ -126,7 +126,7 @@ def make_mri_training_curves() -> bool:
     fig, axes = plt.subplots(2, 3, figsize=(11.2, 5.8), dpi=160)
     # Row 0: Stage 1 SRResNet-MRI
     s1_steps = [r["step"] / 1000.0 for r in res_h]
-    axes[0, 0].plot(s1_steps, [r["subject_macro"]["PSNR_roi"] for r in res_h], "-o", ms=3.5, color=BLUE, label="Brain-ROI PSNR")
+    axes[0, 0].plot(s1_steps, [r["subject_macro"]["PSNR_roi"] for r in res_h], "-o", ms=3.5, color=BLUE, label="FG-ROI PSNR")
     axes[0, 0].plot(s1_steps, [r["subject_macro"]["PSNR_full"] for r in res_h], "--", color="#5b8db8", label="Full-FOV PSNR")
     axes[0, 0].set_title("Stage 1 (SRResNet-MRI): Val PSNR")
     axes[0, 0].set_xlabel("Updates (k)")
@@ -148,16 +148,16 @@ def make_mri_training_curves() -> bool:
         axes[0, 2].legend(frameon=False, fontsize=7.5)
         axes[0, 2].grid(alpha=0.25)
     else:
-        axes[0, 2].plot(s1_steps, [r["subject_macro"]["SSIM_roi"] for r in res_h], "-o", ms=3.5, color="#7a5195", label="Brain-ROI SSIM ↑")
-        axes[0, 2].set_title("Stage 1: Brain-ROI SSIM")
+        axes[0, 2].plot(s1_steps, [r["subject_macro"]["SSIM_roi"] for r in res_h], "-o", ms=3.5, color="#7a5195", label="FG-ROI SSIM ↑")
+        axes[0, 2].set_title("Stage 1: FG-ROI SSIM")
         axes[0, 2].set_xlabel("Updates (k)")
         axes[0, 2].legend(frameon=False, fontsize=7.5)
         axes[0, 2].grid(alpha=0.25)
 
     # Row 1: Stage 2 SRGAN-MRI
     s2_steps = [r["step"] / 1000.0 for r in gan_h]
-    axes[1, 0].plot(s2_steps, [r["subject_macro"]["PSNR_roi"] for r in gan_h], "-o", ms=3.5, color=BLUE, label="Brain-ROI PSNR")
-    axes[1, 0].plot(s2_steps, [r["subject_macro"]["SSIM_roi"] * 30.0 for r in gan_h], "--", color="#7a5195", label="Brain-ROI SSIM × 30")
+    axes[1, 0].plot(s2_steps, [r["subject_macro"]["PSNR_roi"] for r in gan_h], "-o", ms=3.5, color=BLUE, label="FG-ROI PSNR")
+    axes[1, 0].plot(s2_steps, [r["subject_macro"]["SSIM_roi"] * 30.0 for r in gan_h], "--", color="#7a5195", label="FG-ROI SSIM × 30")
     axes[1, 0].set_title("Stage 2 (SRGAN-MRI): Val Fidelity")
     axes[1, 0].set_xlabel("Updates (k)")
     axes[1, 0].legend(frameon=False, fontsize=7.5)

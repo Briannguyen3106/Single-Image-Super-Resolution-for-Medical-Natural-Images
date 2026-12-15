@@ -79,7 +79,7 @@ Figure~\ref{fig:face_tradeoff} follows the recorded validation trajectory throug
 \end{figure}
 
 \subsection{Held-out face comparison}
-Table~\ref{tab:face_quality} compares SRGAN and the selected SRGAN-Face on the same 5,000 FFHQ test images, IDs 65000--69999. There are 1,250 cases for each LR side length 12, 16, 24, and 32. The natural-image results are reported separately in Table~\ref{tab:baseline_quality}. SRResNet has not been evaluated on this face test export, so its face scores are not inferred from DIV2K.
+Table~\ref{tab:face_quality} reproduces the initial two-model comparison of SRGAN and the selected SRGAN-Face on the same 5,000 FFHQ test images (IDs 65000--69999; 1,250 cases for each LR side length 12, 16, 24, and 32). Natural-image results are reported separately in Table~\ref{tab:baseline_quality}. Section~\ref{sec:face_ablation} extends this exact 5,000-face protocol to include \texttt{SRResNet995k} and a matched $\lambda_{\mathrm{hm}}=0$ fine-tuning control.
 
 \begin{table}[htbp]
 \centering\small
@@ -178,12 +178,12 @@ Table~\ref{tab:mri_results} summarizes all six comparators on the 60 unseen IXI 
 
 \begin{table}[htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{4pt}
-\caption{IXI T1 $\times4$ Brain MRI test results across 60 unseen patients (7,059 slices; subject-macro mean and 95\% bootstrap CI for primary metrics). Bold indicates best overall; underline indicates best perceptual/GAN model.}
+\setlength{\tabcolsep}{3.5pt}
+\caption{IXI T1 $\times4$ Brain MRI test results across 60 unseen patients (7,059 slices; subject-macro mean and 95\% bootstrap CI for primary metrics). FG-ROI denotes the Foreground Head-ROI bounding box ($I>0.05$ plus 8-pixel margin, excluding exterior air on un-skull-stripped T1 scans). Bold indicates best overall; underline indicates best GAN model.}
 \label{tab:mri_results}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Method & PSNR$_{\mathrm{ROI}}$ (dB) $\uparrow$ & PSNR$_{\mathrm{full}}$ $\uparrow$ & SSIM$_{\mathrm{ROI}}$ $\uparrow$ & DISTS $\downarrow$ & HFEN $\downarrow$ & FSIM $\uparrow$ & LPIPS $\downarrow$ \\
+Method & PSNR$_{\mathrm{FG\text{-}ROI}}$ (dB) $\uparrow$ & PSNR$_{\mathrm{full}}$ $\uparrow$ & SSIM$_{\mathrm{FG\text{-}ROI}}$ $\uparrow$ & DISTS $\downarrow$ & HFEN $\downarrow$ & FSIM $\uparrow$ & LPIPS $\downarrow$ \\
 \midrule
 Bicubic $\times4$ & $23.10\,[22.81, 23.43]$ & $24.37$ & $0.7158$ & $0.2269$ & $0.7021$ & $0.8130$ & $0.3266$ \\
 k-Space Zero-Fill (1/4) & $23.84\,[23.52, 24.21]$ & $24.97$ & $0.6867$ & $0.2244$ & $0.6283$ & $0.8227$ & $0.2972$ \\
@@ -196,23 +196,23 @@ SRGAN-DIV2K (0-shot) & $23.18\,[22.73, 23.66]$ & $24.45$ & $0.7285$ & $0.1589$ &
 \end{tabular}
 \end{table}
 
-Four clear empirical findings emerge from Table~\ref{tab:mri_results}:
+Four empirical findings emerge from Table~\ref{tab:mri_results}:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Zero-shot RGB transfer is inadequate for Brain MRI.} While \texttt{SRResNet-DIV2K} improves over Bicubic ($+2.34$\,dB ROI PSNR), \texttt{SRGAN-DIV2K} collapses to Bicubic-level distortion ($23.18$\,dB, $+0.08$\,dB paired CI $[-0.09, +0.27]$) and injects severe spurious RGB color drift across grayscale anatomy (mean max-channel disagreement $\Delta_{\mathrm{RGB}} = 0.1710$, vs.\ $0.0283$ for \texttt{SRResNet-DIV2K} and $0.0000$ for native single-channel MRI models).
-\item \textbf{Domain-trained \texttt{SRResNet-MRI (2.5D)} dominates reconstruction fidelity.} Across all 60 test patients, it achieves $26.56$\,dB Brain-ROI PSNR ($+3.46$\,dB over Bicubic, $+2.72$\,dB over k-Space Zero-Fill, and $+1.13$\,dB paired CI $[+1.07, +1.19]$ over 1M-step zero-shot \texttt{SRResNet-DIV2K}), $0.8553$ Brain-ROI SSIM ($+0.0433$), $0.4034$ HFEN ($-15.0\%$), and $0.9017$ FSIM ($+0.0378$).
-\item \textbf{Domain-trained \texttt{SRGAN-MRI (2.5D)} breaks the zero-shot perception--distortion ceiling.} Relative to Stage~I, \texttt{SRGAN-MRI} reduces radiological perceptual distance DISTS by $45.8\%$ ($0.1681 \to 0.0911$) and LPIPS by $61.5\%$ ($0.1511 \to 0.0582$) while maintaining FSIM ($0.9010$) and remaining well above the anatomical SSIM guardrail ($0.8142 \ge 0.7703$). Notably, \texttt{SRGAN-MRI} simultaneously \emph{outperforms} zero-shot \texttt{SRResNet-DIV2K} in Brain-ROI SSIM ($0.8142$ vs.\ $0.8120$), HFEN ($0.4447$ vs.\ $0.4746$), FSIM ($0.9010$ vs.\ $0.8639$), and DISTS ($-52.3\%$), and beats zero-shot \texttt{SRGAN-DIV2K} by $+2.21$\,dB ROI PSNR and $-42.7\%$ DISTS.
-\item \textbf{Multi-site generalization and 2.5D context.} Table~\ref{tab:mri_sites} confirms that \texttt{SRResNet-MRI} and \texttt{SRGAN-MRI} outperform Bicubic and zero-shot DIV2K models across all three scanners (Guy's 1.5T Philips, HH 3T Philips, IOP 1.5T GE). Ablating the 2.5D input on the mid-brain slice of all 60 test patients shows that true volumetric neighbors $[z-1, z, z+1]$ beat replicated single-slice inputs $[z, z, z]$ by $+0.619$\,dB Brain-ROI PSNR ($25.673$ vs.\ $25.054$\,dB, winning on $60/60$ patients), confirming genuine out-of-plane learning while quantifying the 2D web demo fallback.
+\item \textbf{Zero-shot RGB transfer is suboptimal for Brain MRI.} While \texttt{SRResNet-DIV2K} improves over Bicubic ($+2.34$\,dB FG-ROI PSNR), \texttt{SRGAN-DIV2K} degrades to Bicubic-level distortion ($23.18$\,dB, $+0.08$\,dB paired CI $[-0.09, +0.27]$) and injects spurious RGB color drift across grayscale anatomy (mean max-channel disagreement $\Delta_{\mathrm{RGB}} = 0.1710$, vs.\ $0.0283$ for \texttt{SRResNet-DIV2K} and $0.0000$ for native single-channel MRI models).
+\item \textbf{Domain-trained \texttt{SRResNet-MRI (2.5D)} achieves the highest paired reconstruction fidelity.} Across all 60 test patients, it reaches $26.56$\,dB FG-ROI PSNR ($+3.46$\,dB over Bicubic, $+2.72$\,dB over k-Space Zero-Fill, and $+1.13$\,dB paired CI $[+1.07, +1.19]$ over 1M-step zero-shot \texttt{SRResNet-DIV2K}), $0.8553$ FG-ROI SSIM ($+0.0433$), $0.4034$ HFEN ($-15.0\%$), and $0.9017$ FSIM ($+0.0378$).
+\item \textbf{\texttt{SRGAN-MRI (2.5D)} moves along the domain-trained perception--distortion curve.} Relative to Stage~I, \texttt{SRGAN-MRI} trades $-1.17$\,dB FG-ROI PSNR ($26.56\to25.39$\,dB) and $-0.0411$ SSIM to lower DISTS by $45.8\%$ ($0.1681 \to 0.0911$) and LPIPS by $61.5\%$ ($0.1511 \to 0.0582$), while remaining above the structural SSIM guardrail ($0.8142 \ge 0.7703$) and preserving FSIM ($0.9010$). Compared against zero-shot \texttt{SRResNet-DIV2K}, \texttt{SRGAN-MRI} is statistically indistinguishable in FG-ROI PSNR ($25.39$ vs.\ $25.43$\,dB; paired $\Delta = -0.044$\,dB, 95\% CI $[-0.103, +0.016]$), achieves a small statistically positive FG-ROI SSIM gain ($0.8142$ vs.\ $0.8120$; paired $\Delta = +0.0023$, 95\% CI $[+0.0003, +0.0041]$), and substantially improves HFEN ($-0.0299$, CI $[-0.0331, -0.0269]$), FSIM ($0.9010$ vs.\ $0.8639$), and DISTS ($-52.3\%$, CI $[-0.1011, -0.0987]$). Against zero-shot \texttt{SRGAN-DIV2K}, \texttt{SRGAN-MRI} gains $+2.21$\,dB FG-ROI PSNR and reduces DISTS by $42.7\%$. We note two methodological caveats: Stage~II selects checkpoints using validation DISTS, and DISTS, LPIPS, and shallow VGG19 all draw on ImageNet-pretrained VGG features; while prior MRI IQA studies~\cite{kastryulin2023,adamson2025} report stronger correlation between deep feature distances and radiologist ratings than PSNR/SSIM, these remain automated proxies rather than clinical reader evaluations.
+\item \textbf{Multi-site generalization and sensitivity to missing neighboring slices.} In Table~\ref{tab:mri_sites}, \texttt{SRResNet-MRI} outperforms all classical and zero-shot baselines on every metric across all three scanners (Guy's 1.5T Philips, HH 3T Philips, IOP 1.5T GE). \texttt{SRGAN-MRI} outperforms zero-shot \texttt{SRGAN-DIV2K} on every metric at all three sites ($+2.28$/$+2.21$/$+1.95$\,dB FG-ROI PSNR; $-40\%$ to $-46\%$ DISTS), while trailing zero-shot \texttt{SRResNet-DIV2K} slightly in PSNR at Guy's ($24.90$ vs.\ $24.91$\,dB) and HH ($24.63$ vs.\ $24.82$\,dB) and lowering DISTS by $50\%$--$53\%$ across all three sites. Evaluating the 2.5D generator on mid-brain slices of all 60 test patients with replicated single-slice inputs $[z, z, z]$ instead of volumetric neighbors $[z-1, z, z+1]$ drops FG-ROI PSNR by $-0.619$\,dB ($25.673 \to 25.054$\,dB, degrading on $60/60$ patients). Because both inputs use the same 2.5D-trained weights, this test measures out-of-distribution sensitivity when adjacent slices are omitted—quantifying the exact penalty of the 2D single-slice web fallback—rather than proving architectural superiority over an independently trained single-slice 2D model.
 \end{enumerate}
 
 \begin{table}[htbp]
 \centering\scriptsize
-\caption{Per-site IXI T1 test performance (subject-macro Brain-ROI PSNR / SSIM / DISTS).}
+\caption{Per-site IXI T1 test performance (subject-macro Foreground Head-ROI PSNR / SSIM / DISTS).}
 \label{tab:mri_sites}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
 & \multicolumn{3}{c}{Guy's 1.5T ($n=33$)} & \multicolumn{3}{c}{HH 3T ($n=19$)} & \multicolumn{3}{c}{IOP 1.5T ($n=8$)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-Method & PSNR$_{\mathrm{ROI}}$ & SSIM$_{\mathrm{ROI}}$ & DISTS & PSNR$_{\mathrm{ROI}}$ & SSIM$_{\mathrm{ROI}}$ & DISTS & PSNR$_{\mathrm{ROI}}$ & SSIM$_{\mathrm{ROI}}$ & DISTS \\
+Method & PSNR$_{\mathrm{FG}}$ & SSIM$_{\mathrm{FG}}$ & DISTS & PSNR$_{\mathrm{FG}}$ & SSIM$_{\mathrm{FG}}$ & DISTS & PSNR$_{\mathrm{FG}}$ & SSIM$_{\mathrm{FG}}$ & DISTS \\
 \midrule
 Bicubic $\times4$ & 22.64 & 0.7028 & 0.2233 & 22.79 & 0.7038 & 0.2279 & 25.69 & 0.7983 & 0.2394 \\
 k-Space Zero-Fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 0.7899 & 0.2278 \\
@@ -225,7 +225,7 @@ SRGAN-DIV2K (0-sh) & 22.62 & 0.7149 & 0.1587 & 22.42 & 0.7154 & 0.1590 & 27.27 &
 \end{table}
 
 \subsection{MRI Convergence Dynamics and Qualitative Error Analysis}
-Figure~\ref{fig:mri_curves} plots the complete validation and training dynamics across both MRI stages. Stage~I (\texttt{SRResNet-MRI}) climbs monotonically from $22.32$ to $26.59$\,dB validation ROI PSNR, saturating cleanly over the final 10,000 updates ($+0.002$\,dB from 55k to 60k) with zero overfitting. Stage~II (\texttt{SRGAN-MRI}) maintains a stable spectral-normalized U-Net discriminator equilibrium ($D$-loss $\approx 0.39$--$0.48$, zero mode collapse) while driving validation DISTS to its exact minimum at step 20,000 ($0.08975$, ticking slightly upward to $0.08977$ at 22.5k).
+Figure~\ref{fig:mri_curves} plots the validation and training dynamics across both MRI stages. Stage~I (\texttt{SRResNet-MRI}) climbs monotonically from $22.32$ to $26.59$\,dB validation FG-ROI PSNR and plateaus over the final 10,000 updates ($+0.002$\,dB from 55k to 60k) without late-stage validation degradation. Stage~II (\texttt{SRGAN-MRI}) maintains a stable spectral-normalized U-Net discriminator equilibrium ($D$-loss $\approx 0.39$--$0.48$, with no observed discriminator collapse) while reaching its minimum validation DISTS at step 20,000 ($0.08975$, ticking slightly upward to $0.08977$ at 22.5k).
 
 \begin{figure}[htbp]
 \centering
@@ -234,13 +234,20 @@ Figure~\ref{fig:mri_curves} plots the complete validation and training dynamics 
 \label{fig:mri_curves}
 \end{figure}
 
-Figure~\ref{fig:mri_visuals} compares full sagittal slices, cortical zoom crops, and $5\times$-scaled absolute error maps ($|\hat{y}-y|$) on held-out test subject \texttt{IXI019} (Guy's Hospital). Zero-shot \texttt{SRGAN-DIV2K} hallucinates unnatural grainy textures over the cerebellum and brainstem, producing high residual error. In contrast, \texttt{SRResNet-MRI (2.5D)} achieves the darkest error map with crisp corpus callosum and sulcal boundaries, while \texttt{SRGAN-MRI (2.5D)} recovers fine cortical tissue realism closely matching HR ground truth without natural-image noise artifacts.
+Figure~\ref{fig:mri_visuals} compares $84\times84$ cerebellar/brainstem crops and $5\times$-scaled absolute error maps ($|\hat{y}-y|$) on held-out 3T test subject \texttt{IXI363} (HH, $z=59$). Quantitatively on this region, \texttt{SRResNet-MRI (2.5D)} achieves the lowest crop mean absolute error ($5.89\times10^{-2}$, $21.24$\,dB) versus \texttt{SRResNet-DIV2K} ($6.61\times10^{-2}$, $20.40$\,dB), \texttt{SRGAN-MRI} ($6.68\times10^{-2}$, $20.28$\,dB), \texttt{SRGAN-DIV2K} ($8.12\times10^{-2}$, $18.67$\,dB), and Bicubic ($8.16\times10^{-2}$, $18.95$\,dB). Zero-shot \texttt{SRGAN-DIV2K} introduces high-frequency natural-image grain over the cerebellum and pons, whereas \texttt{SRGAN-MRI} recovers sharper cerebellar folia than \texttt{SRResNet-MRI} at a measured $+0.79\times10^{-2}$ crop MAE cost. Figure~\ref{fig:mri_sites_visuals} extends the qualitative inspection across all three unseen clinical scanners (\texttt{IXI192} Guy's 1.5T, \texttt{IXI363} HH 3T, and \texttt{IXI433} IOP 1.5T), showing consistent crop-PSNR and MAE ranking across field strengths and scanner vendors.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{mri_ixi_comparison.png}
-\caption{Held-out IXI T1 test subject \texttt{IXI019} (Guy's 1.5T): full sagittal reconstruction (top), cortical/cerebellar zoom (middle), and $|\text{SR}-\text{HR}|$ error maps clipped at $0.20$ (bottom). Domain-trained 2.5D MRI generators eliminate the blur of Bicubic and the grainy artifacts of zero-shot \texttt{SRGAN-DIV2K}.}
+\caption{Held-out IXI T1 test subject \texttt{IXI363} (HH 3T, $z=59$): $84\times84$ cerebellar/brainstem zoom crops with per-crop PSNR (top) and $5\times$-amplified $|\text{SR}-\text{HR}|$ error maps with exact crop MAE (bottom). \texttt{SRResNet-MRI} attains the lowest crop MAE ($5.89\times10^{-2}$), while \texttt{SRGAN-MRI} restores fine folia texture ($6.68\times10^{-2}$) without the grainy artifacts of zero-shot \texttt{SRGAN-DIV2K} ($8.12\times10^{-2}$).}
 \label{fig:mri_visuals}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{mri_ixi_sites_zoom.png}
+\caption{Cross-scanner IXI T1 generalization across three unseen test patients from all three hospitals: Guy's 1.5T (\texttt{IXI192}), HH 3T (\texttt{IXI363}), and IOP 1.5T (\texttt{IXI433}). Each panel prints the exact $84\times84$ crop PSNR and MAE; \texttt{SRResNet-MRI} achieves the lowest crop error on all three scanners, while \texttt{SRGAN-MRI} sharpens fine cortical and cerebellar folds.}
+\label{fig:mri_sites_visuals}
 \end{figure}
 
 \section{Inference latency and memory}
@@ -283,11 +290,11 @@ LR side & CUDA alloc. & CUDA reserved & SRResNet RSS & SRGAN RSS & Face RSS \\
 
 Each generator contains 1,517,571 parameters (5.8\,MiB FP32 weights) and identical arithmetic (20.78, 83.10, and 332.42\,GFLOPs at LR $64^2$, $128^2$, and $256^2$). Peak allocation rises from 42.8 to 598.5\,MiB as input side increases from 64 to 256. On the RTX 2050 laptop GPU (5 repeats), median latency at LR~256 spans 194.30--208.59\,ms across the three checkpoints; because the forward graph is identical, this $\approx7\%$ spread reflects measurement variance and laptop thermal throttling rather than an algorithmic speed difference.
 
-To provide statistically tighter latency bounds, tiled-execution timings, and exact tiled-versus-full verification, we ran an additional 30-repetition benchmark (+5 warmups) on a desktop NVIDIA RTX 4090 (Table~\ref{tab:rigorous_benchmark}). Across all three natural checkpoints, full-image FP32 latency at $256\times256$ is tightly clustered at $29.48\pm2.42$ to $29.82\pm2.67$\,ms, while the production tiled path (core~192, halo~48) takes $66.69\pm4.32$ to $66.98\pm3.21$\,ms at $256\times256$ (and $175.84\pm1.18$ to $177.64\pm3.52$\,ms on realistic DIV2K $384\times512$ LR inputs, capped at 631.0\,MiB CUDA allocated). Crucially, exact float32 verification confirms \textbf{zero numerical discrepancy} ($\max|\hat{y}_{\mathrm{tiled}} - \hat{y}_{\mathrm{full}}| = 0.0$, 100\% uint8 pixel identity) across all three checkpoints at both $256\times256$ and $384\times512$, because the 48-pixel LR halo strictly exceeds the generator's 36-pixel effective receptive field.
+To provide statistically tighter latency bounds, tiled-execution timings, and unclipped float32 tiled-versus-full verification, we ran an additional 30-repetition benchmark (+5 warmups) on a desktop NVIDIA RTX 4090 (Table~\ref{tab:rigorous_benchmark}). Across all three natural checkpoints, full-image FP32 latency at $256\times256$ clusters tightly at $29.48\pm2.42$ to $29.82\pm2.67$\,ms, while the production tiled path (core~192, halo~48) takes $66.69\pm4.32$ to $66.98\pm3.21$\,ms at $256\times256$ and $175.84\pm1.18$ to $177.64\pm3.52$\,ms on DIV2K-scale $384\times512$ LR inputs (capped at 631.0\,MiB CUDA allocated). On unclipped \texttt{float32} output tensors (spanning $[-0.67, +1.98]$ before clamping), tiled and full-image inference agree bit-for-bit ($\max|\hat{y}_{\mathrm{tiled}} - \hat{y}_{\mathrm{full}}| = 0.0$ across all $9.44\times10^6$ values) at both $256\times256$ and $384\times512$, because the 48-pixel LR halo strictly exceeds the generator's exact 35-pixel LR receptive-field radius (testing \texttt{halo=8} and \texttt{halo=0} raises $\max|\Delta|$ to $5.70\times10^{-2}$ and $1.24$) and our runner enforces \texttt{cudnn.deterministic=True}, \texttt{cudnn.benchmark=False}, and \texttt{allow\_tf32=False} so cuDNN dispatches the same FP32 convolution kernel on those shapes. On non-multiple odd LR shapes ($383\times511$ and $339\times510$), shape-dependent cuDNN kernel selection produces expected floating-point rounding of $\max|\Delta| = 2.15\times10^{-6}$ and $1.91\times10^{-6}$ (mean $\approx 2.2\times10^{-8}$), still yielding 100\% uint8 pixel identity after rounding.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Rigorous 30-repetition RTX 4090 latency ($\text{mean}\pm\text{std}$ / P95, ms), peak CUDA allocation, and exact tiled-vs-full equivalence audit.}
+\caption{Rigorous 30-repetition RTX 4090 latency ($\text{mean}\pm\text{std}$ / P95, ms), peak CUDA allocation, and tiled-vs-full execution comparison across all natural and MRI checkpoints.}
 \label{tab:rigorous_benchmark}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -299,6 +306,8 @@ SRResNet & Full FP32 & $256\times256$ & $29.82 \pm 2.67$ & 34.04 & 598.6 \\
 SRGAN & Full FP32 & $256\times256$ & $29.69 \pm 2.10$ & 33.26 & 598.6 \\
 SRGAN-Face & Full FP32 & $256\times256$ & $29.48 \pm 2.42$ & 33.03 & 598.6 \\
 SRGAN-Face & Tiled (192/48) & $256\times256$ & $66.69 \pm 4.32$ & 74.04 & 526.8 \\
+SRResNet & Tiled (192/48) & $384\times512$ & $175.84 \pm 1.18$ & 176.88 & 631.0 \\
+SRGAN & Tiled (192/48) & $384\times512$ & $176.51 \pm 2.31$ & 180.17 & 631.0 \\
 SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.0 \\
 SRResNet-MRI (2.5D) & Full BF16 & $64\times64$ & $3.87 \pm 0.64$ & 5.17 & 41.3 \\
 \bottomrule

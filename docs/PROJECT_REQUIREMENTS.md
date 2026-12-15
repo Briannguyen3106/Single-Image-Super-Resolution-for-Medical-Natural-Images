@@ -9,7 +9,7 @@
   - **IXI T1 Brain MRI** (581 multi-site clinical volumes, strictly patient-disjoint 464 / 57 / 60 split across Guys, HH, and IOP scanners)
 - **Metrics Reported**:
   - Natural & Face: PSNR (dB), SSIM, LPIPS, plus 98-point facial landmark NME (WFLW).
-  - Brain MRI: Brain-ROI & Full-FOV PSNR/SSIM, DISTS (radiological perceptual metric), HFEN, FSIM, LPIPS, and multi-site breakdown with 95% subject-bootstrap CIs.
+  - Brain MRI: Foreground Head-ROI (FG-ROI) & Full-FOV PSNR/SSIM, DISTS, HFEN, FSIM, LPIPS, and multi-site breakdown with 95% subject-bootstrap CIs.
   - Systems: Multi-repeat GPU/CPU inference latency, peak CUDA & RSS memory, exact tiled-vs-full equivalence, and exact Params/MACs/GFLOPs.
 - **Deliverables**:
   - Source code & packaged SHA256-verified checkpoints ([models/manifest.json](../models/manifest.json))
