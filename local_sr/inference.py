@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-from .model_arch import MSRResNet
+from .model_arch import MSRResNet, MSRResNet25D
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,19 +25,33 @@ SRGAN_CHECKPOINT = _checkpoint_path("srgan_best145k.pt", "outputs/runs/srgan/d9b
 SRGAN_SHA256 = "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
 FACE50K_CHECKPOINT = _checkpoint_path("srgan_face50k.pt", "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/best50k.pt")
 FACE50K_SHA256 = "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+MRI_SRRESNET_CHECKPOINT = _checkpoint_path("srresnet_mri_25d.pt", "outputs/runs/srresnet_mri/bicubic_v1/best.pt")
+MRI_SRRESNET_SHA256 = "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1"
+MRI_SRGAN_CHECKPOINT = _checkpoint_path("srgan_mri_25d.pt", "outputs/runs/srgan_mri/bicubic_v1/best.pt")
+MRI_SRGAN_SHA256 = "0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede"
 MODEL_SPECS = {
     "srresnet": {"label": "SRResNet best995k", "checkpoint": CHECKPOINT,
                  "sha256": CHECKPOINT_SHA256, "step": 995000,
                  "kind": "lesson24_G_inference", "config_kind": "lesson24_msrresnet_baseline_v1",
-                 "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7"},
+                 "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7", "mri_25d": False},
     "srgan": {"label": "SRGAN best145k", "checkpoint": SRGAN_CHECKPOINT,
               "sha256": SRGAN_SHA256, "step": 145000,
               "kind": "lesson25_G_inference", "config_kind": "lesson25_msrgan_v1",
-              "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6"},
+              "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6", "mri_25d": False},
     "srgan_face50k": {"label": "SRGAN-Face", "checkpoint": FACE50K_CHECKPOINT,
                       "sha256": FACE50K_SHA256, "step": 50000,
                       "kind": "face_sr_G_inference_v1", "config_kind": "face_sr_frozen_geometry_v1",
-                      "run_id": "45341c03c2e84c50ca440e91"},
+                      "run_id": "45341c03c2e84c50ca440e91", "mri_25d": False},
+    "srresnet_mri": {"label": "SRResNet-MRI (2.5D)", "checkpoint": MRI_SRRESNET_CHECKPOINT,
+                     "sha256": MRI_SRRESNET_SHA256, "step": 60000,
+                     "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
+                     "config_kind": "mri_msrresnet25d_ixi_t1_v1",
+                     "run_id": "mri_srresnet_bicubic_v1", "mri_25d": True},
+    "srgan_mri": {"label": "SRGAN-MRI (2.5D)", "checkpoint": MRI_SRGAN_CHECKPOINT,
+                  "sha256": MRI_SRGAN_SHA256, "step": 20000,
+                  "kind": "mri_srgan25d_ixi_t1_v1_inference",
+                  "config_kind": "mri_srgan25d_ixi_t1_v1",
+                  "run_id": "mri_srgan_bicubic_v1", "mri_25d": True},
 }
 
 
@@ -47,6 +61,8 @@ class SRRunner:
         self.method = method
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model = None
+        self.loaded_sha256: str | None = self.spec.get("sha256")
+        self.loaded_step: int | None = self.spec.get("step")
 
     def load(self):
         if self.model is not None:
@@ -59,29 +75,40 @@ class SRRunner:
         with checkpoint_path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
-        if digest.hexdigest() != spec["sha256"]:
+        actual_sha256 = digest.hexdigest()
+        if spec["sha256"] is not None and actual_sha256 != spec["sha256"]:
             raise RuntimeError(f"Checkpoint không khớp SHA256 của {spec['label']} đã xác minh.")
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         config = checkpoint.get("config", {})
-        expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
-                    "precision": "IEEE_FP32", "ema": False, "reference_commit": REFERENCE_COMMIT}
-        if self.method == "srgan":
-            expected.update(pretrain_sha256=CHECKPOINT_SHA256, best_metric="min_mean_LPIPS")
-        elif self.method == "srgan_face50k":
+        if spec.get("mri_25d"):
             expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
-                        "run_id": spec["run_id"], "source_G_sha256": SRGAN_SHA256,
-                        "phase": "continue_face20k_to50k_v1",
-                        "parent_checkpoint_sha256": "dbff79d8613381ecc0db0f667f8c0581594ebc044203893366a91638d2c61657"}
-        if (checkpoint.get("kind") != spec["kind"]
-                or checkpoint.get("step") != spec["step"]
-                or any(config.get(key) != value for key, value in expected.items())):
-            raise RuntimeError(f"Checkpoint không đúng cấu hình {spec['label']}.")
+                        "in_ch": 3, "out_ch": 1}
+            if (checkpoint.get("kind") != spec["kind"]
+                    or any(config.get(key) != value for key, value in expected.items())):
+                raise RuntimeError(f"Checkpoint không đúng cấu hình {spec['label']}.")
+            model = MSRResNet25D(num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
+        else:
+            expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
+                        "precision": "IEEE_FP32", "ema": False, "reference_commit": REFERENCE_COMMIT}
+            if self.method == "srgan":
+                expected.update(pretrain_sha256=CHECKPOINT_SHA256, best_metric="min_mean_LPIPS")
+            elif self.method == "srgan_face50k":
+                expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
+                            "run_id": spec["run_id"], "source_G_sha256": SRGAN_SHA256,
+                            "phase": "continue_face20k_to50k_v1",
+                            "parent_checkpoint_sha256": "dbff79d8613381ecc0db0f667f8c0581594ebc044203893366a91638d2c61657"}
+            if (checkpoint.get("kind") != spec["kind"]
+                    or checkpoint.get("step") != spec["step"]
+                    or any(config.get(key) != value for key, value in expected.items())):
+                raise RuntimeError(f"Checkpoint không đúng cấu hình {spec['label']}.")
+            model = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
-        model = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
         model.load_state_dict(checkpoint["model"], strict=True)
+        self.loaded_sha256 = actual_sha256
+        self.loaded_step = checkpoint.get("step", spec["step"])
         del checkpoint
         try:
             self.model = model.eval().requires_grad_(False).to(self.device)
@@ -91,9 +118,20 @@ class SRRunner:
 
     @torch.inference_mode()
     def predict_patch(self, pixels: np.ndarray) -> np.ndarray:
-        """Return float HWC on CPU; only this patch lives on the GPU."""
+        """Return float HWC (3-ch RGB) on CPU; only this patch lives on the GPU."""
         model = self.load()
         normalized = np.asarray(pixels, dtype=np.float32) / 255.0
+        if self.spec.get("mri_25d"):
+            # Convert RGB image to luminance and repeat across the 3 2.5D channels [I, I, I]
+            # for single-slice 2D PNG/JPEG demo inference.
+            if normalized.ndim == 3 and normalized.shape[2] == 3:
+                gray = (0.299 * normalized[..., 0] + 0.587 * normalized[..., 1] + 0.114 * normalized[..., 2])
+            else:
+                gray = normalized.squeeze(-1) if normalized.ndim == 3 else normalized
+            stacked = np.stack([gray, gray, gray], axis=0)
+            tensor = torch.from_numpy(np.ascontiguousarray(stacked)).unsqueeze(0).to(device=self.device, dtype=torch.float32)
+            prediction = model(tensor)[0, 0].cpu().numpy()
+            return np.repeat(prediction[..., None], 3, axis=2).copy()
         tensor = torch.from_numpy(np.ascontiguousarray(normalized.transpose(2, 0, 1)))
         tensor = tensor.unsqueeze(0).to(device=self.device, dtype=torch.float32)
         prediction = model(tensor)

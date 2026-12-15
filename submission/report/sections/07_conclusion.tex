@@ -11,7 +11,7 @@ The project implements $\times4$ natural-image super-resolution from paired data
 \toprule
 Method & Observed strength & Main limitation & Supported use \\
 \midrule
-Bicubic & Lowest measured latency; no learned weights & Soft output; weakest LPIPS & Fast resizing or a conventional reference \\
+Bicubic & Lowest measured latency (CPU-only; no learned weights) & Soft output; weakest LPIPS & Fast resizing or a conventional reference \\
 SRResNet & Best DIV2K PSNR/SSIM & Smoother texture in examples & Bicubic-degraded natural images when paired fidelity is the priority \\
 SRGAN & Best DIV2K LPIPS; stronger illustrated texture & Generated detail may differ from HR & Natural-image viewing when the perceptual trade-off is acceptable \\
 \Gface & Better test-face NME and PSNR/SSIM & Worse face/natural LPIPS; smoother texture & Images with faces when structure is prioritized; tested on aligned FFHQ faces \\
@@ -19,6 +19,6 @@ SRGAN & Best DIV2K LPIPS; stronger illustrated texture & Generated detail may di
 \end{tabularx}
 \end{table}
 
-For fixed architecture and scale, generator arithmetic and full-image activation storage grow with input area. Tiling controls the processed GPU region while keeping the full output in host memory. On an RTX 2050, SRGAN-Face takes a median of 194.30\,ms and peaks at 598.5\,MiB of CUDA allocation for $256\times256$ LR input. The application provides upload, comparison, and PNG export.
+For fixed architecture and scale, generator arithmetic and full-image activation storage grow with input area (332.42\,GFLOPs at $256\times256$ LR). Tiling (core~192, halo~48) bounds GPU activation memory while preserving exact numerical equivalence ($\max|\Delta|=0.0$) to full-image inference. On an RTX 2050 laptop GPU, the three identical-architecture checkpoints span 194.30--208.59\,ms median latency (598.5\,MiB peak CUDA allocation) at $256\times256$ LR; on a desktop RTX 4090 (30 repeats), full-image latency is $29.48\pm2.42$ to $29.82\pm2.67$\,ms and tiled $384\times512$ latency is $175.84$--$177.64$\,ms. The application provides upload, comparison, and PNG export.
 
 The experiments support model selection for the controlled natural-image and aligned-face settings. Controlled loss comparisons could isolate the contribution of heatmap supervision. Separate data and protocols are needed to assess text, unknown degradations, and medical imagery.

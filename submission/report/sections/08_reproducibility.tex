@@ -17,28 +17,33 @@ Baseline configurations & \sourcepath{results/srresnet/config.json} and \sourcep
 Baseline quality & \sourcepath{results/evaluation/quality_summary.json} and \sourcepath{quality_per_image.csv} in the same directory \\
 Benchmark records & \sourcepath{results/evaluation/face50k_benchmark/}, including \sourcepath{benchmark_summary.csv} and \sourcepath{benchmark_samples.csv} \\
 Baseline histories & \sourcepath{results/srresnet/history.json} and \sourcepath{results/srgan/history.json} \\
-Generator implementation & \sourcepath{source/local_sr/model_arch.py} \\
-Face training and continuation & \sourcepath{source/training_executed/face_sr/}, including the face losses, training protocol, and continuation configuration \\
+Generator implementation & \sourcepath{local_sr/model_arch.py} and \sourcepath{training/mri_sr/models.py} \\
+Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tools/run_face_ablation.py} \\
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
-Face test export & \sourcepath{results/face50k/final_report.json} and per-case CSVs in \sourcepath{results/face50k/} \\
-Face inference checkpoint & \sourcepath{source/outputs/runs/face_sr/} followed by the selected run ID and \sourcepath{inference/best50k.pt} \\
-Serving source & \sourcepath{source/local_sr/} \\
+Face test export & \sourcepath{submission/results/face50k/final_report.json} and per-case CSVs \\
+MRI training and evaluation & \sourcepath{training/mri_sr/} (2.5D IXI T1 pipeline) \\
+Serving source & \sourcepath{local_sr/} (natural, face, and 2.5D Brain MRI web workbench) \\
 \bottomrule
 \end{longtable}
 \endgroup
 
-The submission manifest identifies all three inference checkpoints by SHA256. Their digest prefixes are:
+The source repository is published on GitHub (branch \texttt{main}):\\
+\href{https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images}{\texttt{github.com/Briannguyen3106/\allowbreak Single-Image-Super-Resolution-\allowbreak for-Medical-Natural-Images}}.\\
+The model manifest (\sourcepath{models/manifest.json}) identifies the verified inference checkpoints by full SHA256 digest:
 \begin{center}
+\scriptsize
 \begin{tabular}{@{}ll@{}}
-SRResNet & \texttt{be330ce803477c74} \\
-SRGAN & \texttt{3f3902404cb7a366} \\
-SRGAN-Face & \texttt{9c6bdec28ae25b1e}
+SRResNet (DIV2K, 995k) & \texttt{be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664} \\
+SRGAN (DIV2K, 145k) & \texttt{3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33} \\
+SRGAN-Face (50k) & \texttt{9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff} \\
+SRResNet-MRI (2.5D, 60k) & \texttt{a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1} \\
+SRGAN-MRI (2.5D, 20k) & \texttt{0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede}
 \end{tabular}
 \end{center}
-Full digests and the face inference manifest are retained in the project records. Generator provenance must be kept separate from pretrained VGG and FAN asset provenance.
+Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}
-The submission launcher \sourcepath{source/start_local_web.cmd} starts the application at \url{http://127.0.0.1:8765}. Setup instructions are in \sourcepath{docs/SETUP.md}. The packaged application defaults to the selected SRGAN-Face checkpoint.
+The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The packaged application defaults to the selected SRGAN-Face checkpoint and includes DIV2K natural and IXI T1 Brain MRI demo samples.
 
 Build the report from its own directory using pdfLaTeX. T5 encoding preserves the Vietnamese names on the cover, while standard Times-family fonts keep the document portable. XeLaTeX is also supported through a separate font branch. The accompanying \texttt{build.ps1} runs the required passes and preserves the source files. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
 
@@ -58,5 +63,5 @@ Build the report from its own directory using pdfLaTeX. T5 encoding preserves th
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{application_example.png}
-\caption{Saved real HTTP/CUDA outputs from the current 50k application check: enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K training image 0518; outputs are $768\times512$, and no HR reference was supplied. This illustrates successful end-to-end processing, not held-out quality or a standardized timing benchmark. No new inference was needed to prepare the figure.}
+\caption{Saved real HTTP/CUDA outputs from the 50k application verification: enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K image 0518; outputs are $768\times512$ with no HR reference supplied. This illustrates end-to-end serving functionality rather than held-out quantitative quality or a standardized timing benchmark.}
 \end{figure}

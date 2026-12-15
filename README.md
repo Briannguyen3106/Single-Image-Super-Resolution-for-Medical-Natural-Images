@@ -1,83 +1,71 @@
-# Single-Image Super-Resolution for Medical/Natural Images
+# Single-Image Super-Resolution for Medical & Natural Images (×4)
 
-Introduction to Deep Learning (IT3320E), Application Track, Topic28. This repository contains the source, training notebooks, selected inference weights, evaluation records and report for a local ×4 image super-resolution application.
+Introduction to Deep Learning (IT3320E), Application Track — Topic 28.
+This repository provides a clean, end-to-end **×4 Super-Resolution** codebase covering two tracks:
 
-The completed implementation covers **natural images** and a face-adapted generator. The **MRI extension is planned, not trained**; see the [MRI handoff](docs/MRI_SRRESNET_HANDOFF.md).
+1. **Natural Images & Face Adaptation (`DIV2K` + `FFHQ128`)**: `SRResNet`, `SRGAN`, and `SRGAN-Face` served through a local FastAPI web workbench ([local_sr/](local_sr/)).
+2. **Medical Brain MRI (`IXI T1`)**: Standalone 2.5D ×4 Brain MRI pipeline ([training/mri_sr/](training/mri_sr/)) using `MSRResNet25D`, `UNetDiscriminatorSN`, `Charbonnier + 2D FFT + ShallowVGG19`, BF16 AMP, EMA, and subject-macro MRI evaluation (`PSNR`, `SSIM`, `DISTS`, `HFEN`, `FSIM`, `LPIPS`).
 
-## Run the web application
+---
 
-Use Python3.11. From the repository root on Windows:
+## Repository Layout
 
-```powershell
-git clone https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images.git
-cd Single-Image-Super-Resolution-for-Medical-Natural-Images
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+| Path | Purpose |
+| --- | --- |
+| `local_sr/` | Local FastAPI web application (`python -m local_sr`, served at `http://127.0.0.1:8765`) |
+| `models/` | Audited inference checkpoints (`srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`) and SHA256 [manifest.json](models/manifest.json) |
+| `training/mri_sr/` | Standalone 2.5D IXI T1 ×4 Brain MRI preparation, training, evaluation, and `tmux` launcher ([README](training/mri_sr/README.md)) |
+| `training/face_sr/` | Core `SRGAN-Face` geometry-guided fine-tuning and WFLW 98-point evaluation modules |
+| `lesson_24_msrresnet_baseline_kaggle.ipynb` | Original DIV2K `SRResNet` training notebook (L1, 1M updates) |
+| `lesson_25_msrgan_kaggle.ipynb` | Original DIV2K `SRGAN` training notebook (VGG19 + GAN, 400k updates) |
+| `tools/` | Active evaluation, rigorous latency/tiling/FLOPs benchmarking ([benchmark_rigorous.py](tools/benchmark_rigorous.py)), and face ablation ([run_face_ablation.py](tools/run_face_ablation.py)) |
+| `tests/` | Automated test suite covering `local_sr`, `training/mri_sr`, evaluation, and notebook contracts |
+| `docs/` | Consolidated documentation ([PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md), [MODELS.md](docs/MODELS.md), [EVALUATION.md](docs/EVALUATION.md), [LOCAL_WEB.md](docs/LOCAL_WEB.md)) |
+| `submission/` | English LaTeX report & [report.pdf](submission/report/report.pdf), curated [results/](submission/results/), and [slides/](submission/slides/) |
+
+---
+
+## Quick Start
+
+### 1. Run the Local Web Application
+```bash
 python -m pip install -r requirements-local-web.txt
 python -m local_sr
 ```
+Open **http://127.0.0.1:8765** (on Windows, `start_local_web.cmd` launches directly). PyTorch uses CUDA when available and CPU otherwise.
 
-Open **http://127.0.0.1:8765**. On an already configured machine, run `start_local_web.cmd`. PyTorch uses CUDA when available and CPU otherwise. Keep a working PyTorch/CUDA installation; do not reinstall it just to enable a removed face-restoration experiment.
+### 2. Run the Standalone 2.5D IXI T1 MRI Pipeline
+```bash
+# Download official IXI T1 (581 subjects), run QC, patient-disjoint split & uint16 HDF5 prep
+python -m training.mri_sr.prepare_ixi --data-root data/IXI
 
-Upload PNG/JPEG, select **Phóng lớn ảnh ×4**, compare with the slider or synchronized zoom, and download PNG. The built-in sample works without a dataset download. HR references appear only when matching DIV2K files have been installed locally. Outputs are written to `outputs/local_web/` and stay outside Git.
-
-## Included models
-
-| Choice | Selected checkpoint | Purpose |
-| --- | --- | --- |
-| **SRGAN-Face — default** | Face-adapted50k | Prioritizes facial structure in images containing people |
-| SRGAN | Best145k | Natural-image perceptual detail |
-| SRResNet | Best995k | Pixel reconstruction baseline |
-| Bicubic | No learned weights | Conventional interpolation reference |
-
-The three audited generator files are included in [models/](models/README.md), with hashes and source-run IDs in [models/manifest.json](models/manifest.json). The application checks checkpoint SHA256/configuration before loading. It needs no separate GFPGAN, RestoreFormer, FAN or VGG network for inference.
-
-All learned choices use the same Modified SRResNet noBN generator,16blocks/64features and ×4 output. Their training objectives differ. Model selection and the limitations of the evidence are explained in the report; these are not clinical models.
-
-## Training and evaluation
-
-- [SRResNet training notebook](lesson_24_msrresnet_baseline_kaggle.ipynb): paired DIV2K, L1,1M updates.
-- [SRGAN training notebook](lesson_25_msrgan_kaggle.ipynb): generator initialized from SRResNet; adversarial/perceptual training,400k updates.
-- [Face adaptation](training/face_sr/README.md) and [20k-to50k continuation](training/face_sr/continue_50k/README.md).
-- [Final50k evaluation](docs/runs/face_sr_45341c03c2e84c50ca440e91.md):5,000held-out faces and100DIV2K images.
-- [Natural-image quality and measured baseline latency/memory](submission/docs/EVALUATION.md). Baseline hardware timings must not be presented as measurements of the adapted checkpoint.
-- [Full MRI milestone plan](docs/MRI_SRRESNET_HANDOFF.md): IXI T1 subject-level splits and a matched SRResNet recipe.
-
-Training is performed on Kaggle by running the notebooks; cloning this repository does not start training. Large training Inputs are not bundled. Follow each notebook's README for required datasets/assets and resume settings. DIV2K: https://data.vision.ee.ethz.ch/cvl/DIV2K/ ; IXI: https://brain-development.org/ixi-dataset/ . MRI data have not been prepared for this project yet.
-
-## Report and project layout
-
-| Location | Contents |
-| --- | --- |
-| `local_sr/` | Current application source; run this version from the repository root |
-| `models/` | Three selected inference generators and provenance |
-| `training/`, root notebooks | Training/adaptation workflows |
-| `tools/`, `tests/` | Preparation, evaluation and verification code |
-| `docs/` | Requirements, model records, research and handoffs |
-| `submission/report/` | [English PDF](submission/report/report.pdf), LaTeX source and figure assets |
-| `submission/results/` | Selected evaluation records and figures |
-| `submission/slides/` | Presentation workspace; consult its README for current status |
-| `archive/` | Historical source and documents; outside the active application |
-
-`submission/source/` is a preserved earlier source snapshot, not the current GitHub quick-start application. Its historical manifest describes the original local package, including files intentionally excluded from Git. Use root `local_sr/` and `models/` for the current web. Do not run the old submission builder over a newly edited report without reviewing its overwrite behavior.
-
-Full datasets, session ZIPs, optimizer checkpoints, caches, virtual environments, repeated generated web outputs and LaTeX intermediates remain local. Some audit documents reference these local-only paths; the published report figures and selected result tables are included separately. See [GitHub distribution notes](docs/GITHUB_DISTRIBUTION.md).
-
-## Publish from the author's computer
-
-The publication files are prepared. Run `publish_github.cmd` in the project root to use the **Git CLI** for local checks, commit and push. The script sets the repository-local author/committer to `Brian Nguyen` with the account's GitHub noreply email; it does not add a Codex co-author. GitHub may request interactive sign-in. No API commit, force push, skipped hook or history rewrite is used.
-
-A read-only check is available with `python tools/publish_github.py --check`. The author-run publish operation requires normal write access to the local `.git` directory and GitHub credentials; it is intentionally not run automatically inside the restricted agent environment.
-
-## Development checks
-
-```powershell
-python -m pip install pytest httpx==0.28.1
-python -m pytest tests/test_local_sr.py tests/test_local_sr_face50k.py tests/test_local_sr_main_scope.py tests/test_local_sr_selection_reference.py tests/test_local_sr_store.py -q
+# Run sequential zero-shot eval -> Stage 1 SRResNet-MRI (60k) -> Stage 2 SRGAN-MRI (25k) -> Final test eval
+bash training/mri_sr/launch_tmux.sh train_all
 ```
 
-Real model/benchmark checks are opt-in or separate tools; they are not automatically run by the application. [Current progress](PROGRESS.md) and [report handoff](docs/REPORT_HANDOFF.md) distinguish executed results from plans.
+### 3. Run Benchmarks & Tests
+```bash
+# Full automated test suite
+python -m pytest tests/ -q
+
+# Rigorous 30-repeat latency, tiled-vs-full equivalence, and MACs/GFLOPs audit
+python tools/benchmark_rigorous.py
+```
+
+---
+
+## Included Models
+
+| Model | Role | Architecture |
+| --- | --- | --- |
+| **SRGAN-Face** *(web default)* | Facial structure-preserving natural SR | Modified SRResNet noBN (16 blocks / 64 feat, 3→3ch, ×4, 1.52M params) |
+| **SRGAN** (`best145k`) | Natural-image perceptual detail | Same generator; VGG19 + VGGStyleDiscriminator128 |
+| **SRResNet** (`best995k`) | Natural-image pixel fidelity baseline | Same generator; L1 objective |
+| **SRResNet-MRI (2.5D)** | Brain MRI reconstruction baseline | `MSRResNet25D` (3 adjacent slices → 1 center slice, 1.52M params) |
+| **SRGAN-MRI (2.5D)** | Brain MRI perceptual/adversarial SR | `MSRResNet25D` + `UNetDiscriminatorSN(1ch)` + `ShallowVGG19` |
+| **Bicubic** | Classical interpolation baseline | No learned weights |
+
+---
 
 ## Attribution
-
-The generator derives from BasicSR; its pinned source attribution is in `local_sr/model_arch.py` and the [Apache2.0 license](LICENSES/BasicSR.txt) is retained. Other vendored components retain their own notices. Dataset and pretrained feature-network rights remain with their original providers; see [sources](submission/docs/SOURCES.md). No blanket license is asserted over all third-party material.
+The generator derives from BasicSR (commit `b638e0e09efa150293423adab6f47a335fb8cd1a`, Apache-2.0, retained in [LICENSES/BasicSR.txt](LICENSES/BasicSR.txt)). Datasets (`DIV2K`, `FFHQ`, `IXI` CC BY-SA 3.0) and pretrained feature backbones remain under their original provider licenses.

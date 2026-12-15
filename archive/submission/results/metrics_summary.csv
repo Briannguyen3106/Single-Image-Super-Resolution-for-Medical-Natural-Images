@@ -1,3 +1,0 @@
-model,selected_step,selection,PSNR_dB,SSIM,LPIPS,evaluation_set
-srresnet,995000,max_PSNR,28.364258140926424,0.819229483854466,0.2569567872583866,DIV2K internal validation 50 (checkpoint selection set)
-srgan,145000,min_LPIPS,26.028791153913797,0.7439777207087666,0.13110234946012497,DIV2K internal validation 50 (checkpoint selection set)

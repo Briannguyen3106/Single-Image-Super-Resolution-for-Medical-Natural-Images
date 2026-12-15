@@ -126,17 +126,33 @@ function render(items) {
   zoom = "fit";
   const generated = items.filter(item => item.method !== "input" && item.method !== "hr");
   if (generated.length > 1) compareView = "grid";
-  beforeAfter.setPair(items.find(item => item.method === "input"), items.find(item => item.method === "srgan_face50k") || items.find(item => item.method === "srgan"));
+  const wipeTarget = generated.length === 1 ? generated[0]
+    : (items.find(item => item.method === "srgan_face50k")
+       || items.find(item => item.method === "srgan_mri")
+       || items.find(item => item.method === "srresnet_mri")
+       || items.find(item => item.method === "srgan")
+       || generated[0]);
+  beforeAfter.setPair(items.find(item => item.method === "input"), wipeTarget);
   const comparison = $("comparison");
   comparison.replaceChildren();
+  const LABELS = {
+    input: "Ảnh đầu vào", hr: "HR tham chiếu", srresnet: "SRResNet",
+    srgan: "SRGAN", srgan_face50k: "SRGAN-Face",
+    srresnet_mri: "SRResNet-MRI", srgan_mri: "SRGAN-MRI", bicubic: "Bicubic"
+  };
   for (const item of items) {
     const card = document.createElement("article");
     card.className = "image-card";
     const header = document.createElement("header");
     const title = document.createElement("strong");
-    title.textContent = {input: "Ảnh đầu vào", hr: "HR tham chiếu", srresnet: "SRResNet", srgan: "SRGAN", srgan_face50k: "SRGAN-Face", bicubic: "Bicubic"}[item.method];
+    title.textContent = LABELS[item.method] || item.method;
     const tag = document.createElement("span");
-    tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4" : item.method === "hr" ? `DIV2K ${item.dataset} · ${item.image_id}` : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4` : "KẾT QUẢ ×4";
+    tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4"
+      : item.method === "hr" ? `DIV2K ${item.dataset} · ${item.image_id}`
+      : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4`
+      : item.method === "srresnet_mri" ? "IXI T1 MRI · 2.5D · ×4"
+      : item.method === "srgan_mri" ? "IXI T1 MRI GAN · 2.5D · ×4"
+      : "KẾT QUẢ ×4";
     if (item.method === "srgan_face50k") tag.textContent = "FINE-TUNE MẶT · BEST 50K · ×4";
     header.append(title, tag);
     const viewport = document.createElement("div");
@@ -309,6 +325,26 @@ $("sample").addEventListener("click", async () => {
     await chooseFile(new File([await response.blob()], "DIV2K_0518_crop.png", {type: "image/png"}));
   } catch (error) { setStatus(error.message, true); }
 });
+const sampleMriButton = $("sample-mri");
+if (sampleMriButton) {
+  sampleMriButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/static/assets/ixi_t1_sample_lr.png");
+      if (!response.ok) throw new Error("Không tải được ảnh mẫu MRI.");
+      await chooseFile(new File([await response.blob()], "IXI019_T1_slice64_lr.png", {type: "image/png"}));
+      const mriGan = document.querySelector('input[name="methods"][value="srgan_mri"]:not(:disabled)');
+      const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri"]:not(:disabled)');
+      if (mriGan || mriRes) {
+        document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
+        if (mriRes) mriRes.checked = true;
+        if (mriGan) mriGan.checked = true;
+        const details = document.querySelector(".advanced-methods");
+        if (details) details.open = true;
+        setBusy(false);
+      }
+    } catch (error) { setStatus(error.message, true); }
+  });
+}
 document.querySelectorAll('input[name="methods"]').forEach(input => input.addEventListener("change", () => {
   if (busy) ++generation;
   setBusy(false);
@@ -325,7 +361,16 @@ for (const [id, value] of [["fit", "fit"], ["zoom100", "1"], ["zoom200", "2"]]) 
 window.addEventListener("resize", applyZoom);
 document.querySelector(".results").addEventListener("wheel", pinchZoom, {passive: false});
 fetch("/api/health").then(apiJSON).then(health => {
-  const faceOption = $("face50k-option");
-  const faceReady = Boolean(health.methods?.includes("srgan_face50k") && health.models?.srgan_face50k?.checkpoint_exists);
-  faceOption.querySelector("input").disabled = !faceReady;
+  for (const [elementId, method] of [
+    ["face50k-option", "srgan_face50k"],
+    ["mri-resnet-option", "srresnet_mri"],
+    ["mri-gan-option", "srgan_mri"],
+  ]) {
+    const option = $(elementId);
+    if (!option) continue;
+    const ready = Boolean(health.methods?.includes(method) && health.models?.[method]?.checkpoint_exists);
+    const input = option.querySelector("input");
+    input.disabled = !ready;
+    if (!ready) input.checked = false;
+  }
 }).catch(() => {});

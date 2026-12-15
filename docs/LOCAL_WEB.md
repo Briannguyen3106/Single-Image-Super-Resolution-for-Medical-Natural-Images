@@ -1,19 +1,24 @@
-# Chạy web
+# Local Web Workbench (`local_sr`)
 
-1. Mở [start_local_web.cmd](../start_local_web.cmd).
-2. Truy cập `http://127.0.0.1:8765`.
-3. Chọn PNG/JPEG, bấm **Phóng lớn ảnh ×4**.
-4. Kéo trước–sau, zoom và tải PNG.
+## Khởi chạy
 
-**SRGAN-Face (50k)** là mặc định: tải ảnh rồi bấm phóng lớn, không cần chọn model.
-Model dùng bản fine-tune từ G145k, nhận trực tiếp LR và xuất×4.
-Mục nâng cao có thêm SRResNet995k/SRGAN145k/Bicubic để đối chiếu.
-Tick riêng để dùng thanh kéo, hoặc tick cùng SRGAN để đối chiếu cạnh nhau.
-Chọn nhiều phương pháp sẽ hiện ảnh cạnh nhau; HR đúng cặp ở ngoài cùng bên phải.
-Touchpad hoặc Ctrl+wheel điều khiển zoom, cuộn đồng bộ giữa các ảnh.
-RestoreFormer đã bỏ khỏi danh sách lựa chọn và không tự bật khi khởi động web.
+- **Windows**: mở [start_local_web.cmd](../start_local_web.cmd)
+- **Linux / macOS**: `python -m local_sr` (mặc định bind trên `127.0.0.1:8765`)
+- Truy cập `http://127.0.0.1:8765`, tải ảnh PNG/JPEG hoặc bấm nút ảnh mẫu (**DIV2K 0518** hoặc **MRI não IXI019**), rồi bấm **Phóng lớn ảnh ×4**.
 
-[Cài đặt, ảnh demo và xử lý lỗi](../submission/docs/SETUP.md).
-Sau khi cập nhật source, mở lại backend và nhấn Ctrl+F5.
+## Các phương pháp hỗ trợ
 
-Mô tả dưới mỗi lựa chọn giúp người dùng chọn theo ưu tiên: SRResNet giữ gần bản gốc; SRGAN nhấn mạnh chi tiết/chất liệu; SRGAN-Face dành cho ảnh có người, ưu tiên đường nét khuôn mặt; Bicubic phóng lớn nhanh. Đây là hướng dẫn lựa chọn, không phải bảng xếp hạng đã đo riêng theo từng loại ảnh. Tên hiển thị SRGAN-Face thống nhất với report; method/checkpoint vẫn `srgan_face50k`/best50k.
+| Method ID | Tên hiển thị | Kiến trúc | Mục đích |
+|---|---|---|---|
+| `srgan_face50k` | **SRGAN-Face** (mặc định) | `MSRResNet` (3-in → 3-out) | Ảnh có người; ưu tiên giữ đường nét khuôn mặt |
+| `srresnet` | **SRResNet** | `MSRResNet` (3-in → 3-out) | Ảnh tự nhiên; ưu tiên độ trung thực pixel (PSNR/SSIM) |
+| `srgan` | **SRGAN** | `MSRResNet` (3-in → 3-out) | Ảnh tự nhiên; ưu tiên chi tiết và chất liệu bề mặt |
+| `srresnet_mri` | **SRResNet-MRI** | `MSRResNet25D` (3-ch → 1-ch) | Lát cắt MRI não T1 (IXI); ưu tiên trung thực cấu trúc |
+| `srgan_mri` | **SRGAN-MRI** | `MSRResNet25D` (3-ch → 1-ch) | Lát cắt MRI não T1 (IXI); ưu tiên độ nét mô và biên ranh giới |
+| `bicubic` | **Bicubic** | Pillow Bicubic ×4 (CPU) | Đối chiếu nhanh |
+
+### Ghi chú triển khai
+- Với lát cắt MRI đơn ảnh PNG/JPEG tải qua web, `SRRunner` tự động chuyển sang mức xám luminance, lặp thành 3 kênh `[I, I, I]` đưa qua `MSRResNet25D`, rồi xuất ảnh PNG RGB ×4 tương thích hoàn toàn với thanh kéo trước–sau và phóng to đồng bộ.
+- Các checkbox `SRResNet-MRI` và `SRGAN-MRI` tự động bật ngay khi checkpoint `models/srresnet_mri_25d.pt` / `models/srgan_mri_25d.pt` (hoặc `outputs/runs/{srresnet_mri,srgan_mri}/bicubic_v1/best.pt`) sẵn sàng qua `/api/health`.
+- Chọn 1 phương pháp để dùng thanh kéo trước–sau, hoặc chọn nhiều phương pháp để xem song song (HR tham chiếu từ `data/DIV2K` tự động hiện ở cột ngoài cùng bên phải nếu khớp cặp).
+- Xem thêm danh sách model và SHA256 trong [MODELS.md](MODELS.md).

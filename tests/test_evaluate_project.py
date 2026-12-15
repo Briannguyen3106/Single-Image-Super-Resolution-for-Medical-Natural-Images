@@ -14,13 +14,14 @@ from tools.evaluate_project import ROOT, cpu_metrics, digest, load_pair, means, 
 
 class EvaluationProtocolTests(unittest.TestCase):
     def test_cpu_metrics_match_executed_validation_source(self):
-        source = next(path for path in [ROOT / "submission/source/training_executed/srgan/source_metrics.py",
-                                        ROOT / "training_executed/srgan/source_metrics.py"] if path.is_file())
-        tree = ast.parse(source.read_text("utf-8"))
+        import json
+        nb = json.loads((ROOT / "lesson_25_msrgan_kaggle.ipynb").read_text("utf-8"))
+        source_text = "".join(nb["cells"][11]["source"])
+        tree = ast.parse(source_text)
         definitions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
                        and node.name in ("psnr", "cpu_image_metrics")]
         namespace = {"np": np, "math": math, "structural_similarity": structural_similarity}
-        exec(compile(ast.Module(body=definitions, type_ignores=[]), str(source), "exec"), namespace)
+        exec(compile(ast.Module(body=definitions, type_ignores=[]), "lesson_25_cell11", "exec"), namespace)
         rng = np.random.default_rng(20261210)
         hr = rng.random((29, 37, 3), dtype=np.float32)
         sr = np.clip(hr + rng.normal(0, .08, hr.shape).astype(np.float32), 0, 1)

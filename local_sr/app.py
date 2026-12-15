@@ -33,6 +33,8 @@ class Mode(str, Enum):
     srresnet = "srresnet"
     srgan = "srgan"
     srgan_face50k = "srgan_face50k"
+    srresnet_mri = "srresnet_mri"
+    srgan_mri = "srgan_mri"
     bicubic = "bicubic"
     both = "both"
     all = "all"
@@ -40,19 +42,19 @@ class Mode(str, Enum):
 
 METHODS = {Mode.srresnet: ("srresnet",), Mode.bicubic: ("bicubic",),
            Mode.srgan_face50k: ("srgan_face50k",),
+           Mode.srresnet_mri: ("srresnet_mri",),
+           Mode.srgan_mri: ("srgan_mri",),
            Mode.srgan: ("srgan",), Mode.both: ("srresnet", "bicubic"),
            Mode.all: ("srresnet", "srgan", "bicubic")}
-METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "bicubic")
-PORTRAIT_ORDER = ("srresnet", "srgan", "srgan_face50k", "srgan_portrait", "bicubic")
+METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "srresnet_mri", "srgan_mri", "bicubic")
 
 
-def selected_methods(methods: tuple[str, ...] | list[str] | Mode, *, enable_portrait=False) -> tuple[str, ...]:
+def selected_methods(methods: tuple[str, ...] | list[str] | Mode) -> tuple[str, ...]:
     if isinstance(methods, Mode):
         return METHODS[methods]
-    order = PORTRAIT_ORDER if enable_portrait else METHOD_ORDER
-    if isinstance(methods, str) or not methods or any(method not in order for method in methods):
-        raise ValueError("Hãy chọn ít nhất một phương pháp hợp lệ: " + ", ".join(order) + ".")
-    return tuple(method for method in order if method in methods)
+    if isinstance(methods, str) or not methods or any(method not in METHOD_ORDER for method in methods):
+        raise ValueError("Hãy chọn ít nhất một phương pháp hợp lệ: " + ", ".join(METHOD_ORDER) + ".")
+    return tuple(method for method in METHOD_ORDER if method in methods)
 
 
 @dataclass
@@ -104,20 +106,27 @@ def decode_image(data: bytes) -> Image.Image:
         raise HTTPException(400, "Không đọc được ảnh. Hãy chọn file PNG hoặc JPEG hợp lệ.") from None
 
 
+def _checkpoint_display_path(path: Path) -> str:
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 class JobStore:
     def __init__(self, output_root: Path, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
-                 references: DatasetReferences | None = None, *, enable_portrait=False, portrait_runner=None,
-                 face_runner: SRRunner | None = None):
+                 references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
+                 mri_resnet_runner: SRRunner | None = None, mri_gan_runner: SRRunner | None = None):
         self.root = output_root
         self.runner = runner or SRRunner()
         self.gan_runner = gan_runner or SRRunner(method="srgan")
         self.face_runner = face_runner or SRRunner(method="srgan_face50k")
+        self.mri_resnet_runner = mri_resnet_runner or SRRunner(method="srresnet_mri")
+        self.mri_gan_runner = mri_gan_runner or SRRunner(method="srgan_mri")
         self.runners = {"srresnet": self.runner, "srgan": self.gan_runner,
-                        "srgan_face50k": self.face_runner}
-        self.portrait_runner = None
-        if enable_portrait:
-            from .portrait import PortraitRunner
-            self.portrait_runner = portrait_runner or PortraitRunner()
+                        "srgan_face50k": self.face_runner,
+                        "srresnet_mri": self.mri_resnet_runner,
+                        "srgan_mri": self.mri_gan_runner}
         self.references = references or DatasetReferences(ROOT / "data/DIV2K")
         self.reference_previews: dict[str, Path] = {}
         self.jobs: dict[str, Job] = {}
@@ -142,11 +151,9 @@ class JobStore:
         try:
             if unsupported:
                 raise ValueError("Tham số xử lý không được hỗ trợ.")
-            methods = selected_methods(mode, enable_portrait=self.portrait_runner is not None)
+            methods = selected_methods(mode)
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
-        if "srgan_portrait" in methods and not self.portrait_runner.availability()["ready"]:
-            raise HTTPException(503, "Chưa chuẩn bị model phục hồi mặt. Chạy python tools/setup_restoreformer.py.")
         match = self.references.resolve(image, filename)
         with self.lock:
             queued = sum(job.status == "queued" for job in self.jobs.values())
@@ -180,32 +187,16 @@ class JobStore:
     def process(self, job_id, image, methods):
         self.update(job_id, status="running", message="Đang chuẩn bị ảnh…")
         results = []
-        gan_background = None
         try:
             for index, method in enumerate(methods):
                 def progress(value, message):
                     self.update(job_id, progress=(index + value) / len(methods), message=message)
                 progress(0, f"Đang xử lý {method}…")
                 started = perf_counter()
-                details = {}
                 if method in MODEL_SPECS:
                     runner = self.runners[method]
                     result = runner.run(image, progress)
                     device = runner.device
-                    if method == "srgan" and "srgan_portrait" in methods:
-                        gan_background = result.copy()
-                elif method == "srgan_portrait":
-                    background_cost = 0
-                    if gan_background is None:
-                        background_cost = .4
-                        gan_background = self.gan_runner.run(image, lambda v, m: progress(v * background_cost, m))
-                    # Free cached feature tensors before the isolated restoration process.
-                    import torch
-                    if torch.cuda.is_available():
-                        torch.cuda.empty_cache()
-                    result, details = self.portrait_runner.run(gan_background, self.jobs[job_id].folder,
-                        lambda v, m: progress(background_cost + v * (1-background_cost), m))
-                    device = details["device"]
                 else:
                     result = image.resize((image.width * 4, image.height * 4), Image.Resampling.BICUBIC)
                     device = "cpu"
@@ -215,15 +206,16 @@ class JobStore:
                                 "download_url": f"/api/jobs/{job_id}/{method}.png?download=1",
                                 "width": result.width, "height": result.height,
                                 "elapsed_seconds": round(elapsed, 3), "device": device})
-                if details:
-                    results[-1].update(details)
                 if method in MODEL_SPECS:
                     spec = MODEL_SPECS[method]
-                    results[-1].update(checkpoint_step=spec["step"], checkpoint_sha256=spec["sha256"])
+                    runner = self.runners[method]
+                    results[-1].update(
+                        checkpoint_step=getattr(runner, "loaded_step", spec["step"]),
+                        checkpoint_sha256=getattr(runner, "loaded_sha256", spec["sha256"]),
+                    )
                 del result
-            notices = [result["notice"] for result in results if result.get("notice")]
             self.update(job_id, status="done", progress=1,
-                        message="Đã hoàn tất. " + " ".join(notices), results=results)
+                        message="Đã hoàn tất. ", results=results)
         except Exception as error:
             logger.exception("Job %s failed", job_id)
             message = str(error) if isinstance(error, RuntimeError) else "Xử lý ảnh gặp lỗi. Hãy thử ảnh nhỏ hơn hoặc xem cửa sổ ứng dụng."
@@ -231,14 +223,13 @@ class JobStore:
         finally:
             metadata = self.get(job_id)
             metadata["provenance"] = {
-                "architecture": "Modified SRResNet noBN, 64 features, 16 blocks, x4",
+                "architecture": "Modified SRResNet / MSRResNet25D noBN, 64 features, 16 blocks, x4",
                 "models": {method: {"label": MODEL_SPECS[method]["label"],
-                           "checkpoint": MODEL_SPECS[method]["checkpoint"].relative_to(ROOT).as_posix(),
-                           "checkpoint_sha256": MODEL_SPECS[method]["sha256"],
-                           "checkpoint_step": MODEL_SPECS[method]["step"],
+                           "checkpoint": _checkpoint_display_path(MODEL_SPECS[method]["checkpoint"]),
+                           "checkpoint_sha256": getattr(self.runners[method], "loaded_sha256", MODEL_SPECS[method]["sha256"]),
+                           "checkpoint_step": getattr(self.runners[method], "loaded_step", MODEL_SPECS[method]["step"]),
                            "logical_run_id": MODEL_SPECS[method]["run_id"]}
-                           for method in MODEL_SPECS if method in methods or
-                           (method == "srgan" and "srgan_portrait" in methods)},
+                           for method in MODEL_SPECS if method in methods},
                 "reference_commit": REFERENCE_COMMIT,
                 "preprocessing": "EXIF orientation, alpha on white, RGB uint8 -> numpy float32 /255",
                 "precision": "FP32, TF32 off, cuDNN deterministic",
@@ -257,19 +248,33 @@ class JobStore:
 
 
 def create_app(output_root: Path | None = None, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
-               references: DatasetReferences | None = None, *, enable_portrait=False, portrait_runner=None,
-               face_runner: SRRunner | None = None):
+               references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
+               mri_resnet_runner: SRRunner | None = None, mri_gan_runner: SRRunner | None = None):
     store = JobStore(output_root or ROOT / "outputs/local_web", runner, gan_runner, references,
-                     enable_portrait=enable_portrait, portrait_runner=portrait_runner, face_runner=face_runner)
+                     face_runner=face_runner, mri_resnet_runner=mri_resnet_runner,
+                     mri_gan_runner=mri_gan_runner)
 
     @asynccontextmanager
     async def lifespan(app):
         yield
         store.close()
 
+    # TODO(security): Offline single-user loopback workbench (127.0.0.1); user auth/HTTPS omitted by design.
     app = FastAPI(title="SRResNet / SRGAN local", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.state.jobs = store
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'"
+        )
+        return response
 
     @app.exception_handler(HTTPException)
     async def readable_error(request, error):
@@ -279,13 +284,13 @@ def create_app(output_root: Path | None = None, runner: SRRunner | None = None, 
     def health():
         return {"app": "local-sr-workbench", "device": store.face_runner.device,
                 "default_method": "srgan_face50k",
-                "methods": list(PORTRAIT_ORDER if store.portrait_runner else METHOD_ORDER),
-                "portrait": store.portrait_runner.availability() if store.portrait_runner else {"ready": False},
-                "features": {"multiple_methods": True, "dataset_hr": True,
-                             "portrait": store.portrait_runner is not None},
+                "methods": list(METHOD_ORDER),
+                "portrait": {"ready": False},
+                "features": {"multiple_methods": True, "dataset_hr": True, "portrait": False, "mri_25d": True},
                 "model": MODEL_SPECS["srgan_face50k"]["label"], "model_loaded": store.face_runner.model is not None,
                 "checkpoint_exists": MODEL_SPECS["srgan_face50k"]["checkpoint"].is_file(),
-                "models": {method: {"label": spec["label"], "checkpoint_step": spec["step"],
+                "models": {method: {"label": spec["label"],
+                            "checkpoint_step": getattr(store.runners[method], "loaded_step", spec["step"]),
                             "checkpoint_exists": spec["checkpoint"].is_file(),
                             "model_loaded": store.runners[method].model is not None}
                            for method, spec in MODEL_SPECS.items()},
@@ -324,7 +329,7 @@ def create_app(output_root: Path | None = None, runner: SRRunner | None = None, 
         if unknown:
             raise HTTPException(422, "Tham số xử lý không được hỗ trợ.")
         try:
-            chosen = selected_methods(mode if methods is None else methods, enable_portrait=store.portrait_runner is not None)
+            chosen = selected_methods(mode if methods is None else methods)
         except ValueError as error:
             raise HTTPException(422, str(error)) from None
         image = await read_upload(request)

@@ -149,3 +149,32 @@ class MSRResNet(nn.Module):
             x, scale_factor=self.upscale, mode='bilinear', align_corners=False)
         out += base
         return out
+
+
+class MSRResNet25D(MSRResNet):
+    """2.5D MRI variant: 3 adjacent (or repeated single) grayscale slices -> 1 center slice x4.
+
+    Identical backbone to MSRResNet (noBN, 64 feats, 16 blocks), differing only in
+    num_out_ch=1 and taking the bilinear skip residual from the center input slice x[:, 1:2].
+    """
+
+    def __init__(self, num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4):
+        if num_in_ch != 3 or num_out_ch != 1:
+            raise ValueError(f"MSRResNet25D requires num_in_ch=3, num_out_ch=1 (got {num_in_ch}, {num_out_ch})")
+        super().__init__(num_in_ch=3, num_out_ch=1, num_feat=num_feat, num_block=num_block, upscale=upscale)
+
+    def forward(self, x):
+        feat = self.lrelu(self.conv_first(x))
+        out = self.body(feat)
+
+        if self.upscale == 4:
+            out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
+            out = self.lrelu(self.pixel_shuffle(self.upconv2(out)))
+        elif self.upscale in [2, 3]:
+            out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
+
+        out = self.conv_last(self.lrelu(self.conv_hr(out)))
+        base = F.interpolate(
+            x[:, 1:2, :, :], scale_factor=self.upscale, mode='bilinear', align_corners=False)
+        out += base
+        return out

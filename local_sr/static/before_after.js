@@ -90,7 +90,11 @@ class BeforeAfterViewer {
     }
     this.before.src = before.url;
     this.after.src = after.url;
-    const label = after.method === "srgan_face50k" ? "SRGAN-Face" : "SRGAN";
+    const labelMap = {
+      srgan_face50k: "SRGAN-Face", srgan: "SRGAN", srresnet: "SRResNet",
+      srresnet_mri: "SRResNet-MRI", srgan_mri: "SRGAN-MRI", bicubic: "Bicubic",
+    };
+    const label = labelMap[after.method] || after.method;
     this.root.querySelector(".wipe-label-after").textContent = `Sau · ${label}`;
     this.after.alt = `Ảnh sau làm nét bằng ${label}`;
     this.download.href = after.download_url || after.url;

@@ -19,7 +19,11 @@ DIV2K & Official validation & 100 & Final natural-image evaluation, including SR
 \midrule
 FFHQ128 & Training & 60,000 & Face adaptation \\
 FFHQ128 & Validation & 5,000 & Adaptation monitoring and analysis \\
-FFHQ128 & Test & 5,000 & Final face evaluation of SRGAN and SRGAN-Face \\
+FFHQ128 & Test & 5,000 & Final face evaluation of SRGAN, SRResNet, control, and SRGAN-Face \\
+\midrule
+IXI T1 & Training & 464 subj.\ (54,672 sl.) & 2.5D SRResNet-MRI and SRGAN-MRI learning \\
+IXI T1 & Validation & 57 subj.\ (6,747 sl.) & MRI checkpoint selection and SSIM guardrail \\
+IXI T1 & Test & 60 subj.\ (7,059 sl.) & Final 6-comparator MRI evaluation (zero-shot + trained) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -37,6 +41,16 @@ Each validation or test image has one fixed LR size. Each partition contains exa
 
 \section{Natural-image retention during adaptation}
 Face-specific training can alter behavior away from the face domain. We therefore interleave face samples with LR patches from the 750-image natural training partition. A frozen copy of \Gbase\ generates retention targets for these patches. This term encourages the adapted generator to preserve its initial natural-image output; it is distinct from matching a natural HR target and does not guarantee that natural-image quality will be unchanged.
+
+\section{IXI T1 Brain MRI for the medical-imaging track}
+To evaluate medical-image super-resolution without leaking anatomy across splits, we use the official IXI T1-weighted structural Brain MRI archive~\cite{ixi} containing 581 healthy-subject 3D NIfTI volumes acquired across three London clinical sites: Guy's Hospital (Philips 1.5T, 322 subjects), Hammersmith Hospital (Philips 3T, 185 subjects), and Institute of Psychiatry (GE 1.5T, 74 subjects). All 581 volumes pass integrity, orientation, and dynamic-range validation (zero quarantined).
+
+Each volume is canonicalized to RAS+ orientation using \texttt{nibabel.as\_closest\_canonical}. Because raw IXI T1 volumes have anisotropic voxel spacing ($\approx 1.2\times0.9375\times0.9375\,$mm), the native high-resolution $256\times256$ anatomical plane is detected automatically along the largest-spacing axis (sagittal axis~0 in canonical RAS+). Intensity values are normalized per volume by clipping to the $[0.5, 99.5]$ non-zero percentiles and linearly rescaling to $[0,1]$, avoiding background air-noise distortion while preserving relative gray/white-matter contrast.
+
+Slices with at least 15\% foreground brain area ($I > 0.05$) are retained, yielding 68,478 eligible slices partitioned strictly at the subject level and stratified by acquisition site (seed 42): 464 training subjects (54,672 slices), 57 validation subjects (6,747 slices), and 60 test subjects (7,059 slices). To provide volumetric continuity without 3D memory overhead, each target slice $z$ is paired with its immediate neighbors $[z-1, z, z+1]$ (clamped at volume boundaries) as a 2.5D three-channel LR input. All paired HR/LR slices and brain-ROI bounding boxes (8-pixel margin around the foreground mask) are stored losslessly as \texttt{uint16} (\texttt{lzf}-compressed) HDF5 arrays.
+
+\paragraph{Spatial alignment and degradation protocol.}
+An important methodological finding during preparation was that naive unshifted 2D FFT center-cropping maps LR grid coordinates to $4m$, introducing a $1.5$-pixel spatial shift relative to center-aligned Bicubic downsampling ($4m+1.5$) and artificially penalizing cross-domain bicubic models by $>2.4$\,dB. We therefore adopt center-aligned $\times4$ Bicubic LR ($64\times64 \to 256\times256$) as the primary spatially aligned benchmark across all five learning and interpolation comparators (Bicubic, zero-shot SRResNet-DIV2K, zero-shot SRGAN-DIV2K, SRResNet-MRI, and SRGAN-MRI), while additionally reporting native k-space zero-filling ($1/4$ central Fourier crop, zero-shifted) as an MRI physics reference.
 
 \section{Data Validation}
 The preparation pipeline verifies pairing, dimensions, split membership, and asset identity before training. Visual inspection covers representative faces, textures, and small structures at the available LR scale. These checks establish data consistency; the ambiguity caused by information loss remains part of the reconstruction task.

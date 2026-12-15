@@ -8,14 +8,14 @@ Single-image super-resolution (SISR) estimates a high-resolution (HR) image from
 When enlarging a photo, a user may prefer finer texture or more consistent facial features. The application supports this choice by showing reconstructed images side by side before export.
 
 \section{Objectives and Scope}
-This project implements $\times4$ single-image super-resolution for RGB natural images in the Application Track of IT3320E. Experiments use paired DIV2K images, with FFHQ128 for an additional face-specific adaptation. Medical images are outside the experimental scope.
+This project implements $\times4$ single-image super-resolution across both natural and medical imaging domains in the Application Track of IT3320E. Natural-image experiments use paired DIV2K images with FFHQ128 for face-structure adaptation and controlled ablations. Medical-image experiments use a dedicated 2.5D Brain MRI pipeline on the multi-site IXI T1 dataset, evaluating both zero-shot natural-to-medical transfer and domain-trained MRI generators under patient-disjoint splits.
 
-The objective is to examine how reconstruction, perceptual, and adversarial learning affect image quality and deployment performance.
+The objective is to examine how pixel reconstruction, perceptual supervision, adversarial learning, and domain-specific adaptation affect fidelity, anatomical structure, and practical deployment performance.
 
 \section{Project Contributions}
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
-\item \textbf{Model implementation and training.} We train Modified SRResNet with L1 loss, then initialize SRGAN from this generator. SRGAN training alternates generator and discriminator updates and combines pixel, VGG-feature, and adversarial objectives.
-\item \textbf{Experimental comparison.} We compare Bicubic, SRResNet, and SRGAN on DIV2K using PSNR, SSIM, LPIPS, and aligned examples to analyze the trade-off between reconstruction fidelity and perceptual similarity.
-\item \textbf{Face-structure adaptation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k cumulative updates and evaluate structural and perceptual trade-offs on held-out faces and natural images.
-\item \textbf{End-to-end application.} We deploy the trained generators in a local web application and measure inference latency and memory consumption on an RTX 2050, including the default SRGAN-Face checkpoint.
+\item \textbf{Natural-image baselines.} We train Modified SRResNet with L1 loss, then initialize SRGAN from this generator, alternating generator and discriminator updates with pixel, VGG-feature, and adversarial objectives on DIV2K.
+\item \textbf{Face-structure adaptation and controlled ablation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k cumulative updates and isolate the effect of heatmap supervision against SRResNet and a matched $\lambda_{\mathrm{hm}}=0$ control fine-tune on held-out FFHQ128 faces and DIV2K.
+\item \textbf{Dedicated 2.5D Brain MRI track (IXI T1).} We build a patient-disjoint, multi-site IXI T1 $\times4$ super-resolution pipeline (\texttt{MSRResNet25D} + \texttt{UNetDiscriminatorSN}) with frequency-aware reconstruction, shallow VGG perceptual loss, DISTS/HFEN/FSIM/ROI evaluation, and zero-shot cross-domain baselines.
+\item \textbf{End-to-end application and rigorous benchmarking.} We deploy natural, face-adapted, and Brain MRI $\times4$ models in a local web workbench and report multi-repeat latency, tiled-vs-full equivalence, memory consumption, and exact GFLOPs/MACs.
 \end{enumerate}

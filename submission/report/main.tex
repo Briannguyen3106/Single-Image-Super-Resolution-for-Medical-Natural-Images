@@ -17,9 +17,15 @@
   \setmonofont{consola.ttf}[Path=C:/Windows/Fonts/,Scale=0.86,
     BoldFont=consolab.ttf,ItalicFont=consolai.ttf,BoldItalicFont=consolaz.ttf]
 }{%
-  \setmainfont{TeX Gyre Termes}
-  \setsansfont{TeX Gyre Heros}
-  \setmonofont[Scale=0.86]{TeX Gyre Cursor}
+  \IfFontExistsTF{TeX Gyre Termes}{%
+    \setmainfont{TeX Gyre Termes}
+    \setsansfont{TeX Gyre Heros}
+    \setmonofont[Scale=0.86]{TeX Gyre Cursor}
+  }{%
+    \setmainfont{Liberation Serif}
+    \setsansfont{Liberation Sans}
+    \setmonofont[Scale=0.86]{Liberation Mono}
+  }%
 }
 \newcommand{\vn}[1]{#1}
 \fi
