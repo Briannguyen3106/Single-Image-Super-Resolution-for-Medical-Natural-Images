@@ -12,6 +12,6 @@
 |6 |PSNR/SSIM/LPIPS, NME theo kích thước LR, ảnh held-out và benchmark bốn phương pháp |
 |7 |Kết luận |
 
-Sử dụng số liệu và hình từ [results](../results/) theo [protocol đánh giá](../docs/EVALUATION.md).
+Sử dụng số liệu và hình từ [results](../results/) theo [protocol đánh giá](../../docs/EVALUATION.md).
 
 Build từ thư mục này bằng `powershell -File build.ps1` hoặc mở `main.tex` trong VS Code và dùng LaTeX Workshop. [Manifest bằng chứng](evidence_manifest.json) ghi nguồn và hash của các hình.

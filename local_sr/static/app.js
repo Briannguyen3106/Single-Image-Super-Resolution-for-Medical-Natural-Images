@@ -12,6 +12,7 @@ let sourceSize = null;
 let syncing = false;
 let reference = null;
 let compareView = "wipe";
+let activeDomain = "natural";
 const beforeAfter = new BeforeAfterViewer($("before-after"), () => {
   updateCompareView();
   applyZoom();
@@ -41,7 +42,51 @@ function setCompareView(view) {
 }
 
 function chosenMethods() {
-  return [...document.querySelectorAll('input[name="methods"]:checked:not(:disabled)')].map(input => input.value);
+  return [...document.querySelectorAll('.mode-options label:not([hidden]) input[name="methods"]:checked:not(:disabled)')].map(input => input.value);
+}
+
+function setDomain(domain) {
+  if (domain !== "natural" && domain !== "mri") return;
+  activeDomain = domain;
+  if (busy) ++generation;
+  document.querySelectorAll(".domain-tab").forEach(btn => {
+    const isActive = btn.dataset.domain === domain;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
+  });
+  document.querySelectorAll("[data-domain-only]").forEach(el => {
+    el.hidden = el.dataset.domainOnly !== domain;
+  });
+  document.querySelectorAll(".mode-options label[data-domains]").forEach(label => {
+    const allowed = label.dataset.domains.split(",");
+    const visible = allowed.includes(domain);
+    label.hidden = !visible;
+    const input = label.querySelector("input");
+    if (!visible) input.checked = false;
+  });
+  if (domain === "mri") {
+    $("domain-note").textContent = "Chế độ MRI T1 não (2.5D): ảnh 2D đơn lát được chuyển mức xám [I,I,I] và phóng lớn ×4.";
+    $("sample-note").textContent = "IXI019 lát cắt giữa não (tập test) · 64 × 64 → 256 × 256 px kèm HR gốc";
+    const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri"]:not(:disabled)');
+    const mriGan = document.querySelector('input[name="methods"][value="srgan_mri"]:not(:disabled)');
+    document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
+    if (mriRes) mriRes.checked = true;
+    if (mriGan) mriGan.checked = true;
+    const panel = $("methods-panel");
+    if (panel) panel.open = true;
+  } else {
+    $("domain-note").textContent = "Chế độ ảnh màu RGB tự nhiên và chân dung (mặc định: SRGAN-Face).";
+    $("sample-note").textContent = "Crop thật từ DIV2K 0518 · 192 × 128 px";
+    document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
+    const face = document.querySelector('input[name="methods"][value="srgan_face50k"]:not(:disabled)');
+    if (face) face.checked = true;
+  }
+  setBusy(false);
+  if (selected && sourceSize) {
+    render(sourceCards());
+    $("progress").hidden = true;
+    setStatus(chosenMethods().length ? "Đã chuyển chế độ miền ảnh. Nhấn phóng lớn để xử lý." : "Hãy tick ít nhất một phương pháp.", !chosenMethods().length);
+  }
 }
 function sourceCards() {
   const items = [{method: "input", url: sourceURL, ...sourceSize}];
@@ -148,7 +193,7 @@ function render(items) {
     title.textContent = LABELS[item.method] || item.method;
     const tag = document.createElement("span");
     tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4"
-      : item.method === "hr" ? `DIV2K ${item.dataset} · ${item.image_id}`
+      : item.method === "hr" ? `${item.dataset === "train" || item.dataset === "valid" ? "DIV2K " + item.dataset : item.dataset} · ${item.image_id}`
       : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4`
       : item.method === "srresnet_mri" ? "IXI T1 MRI · 2.5D · ×4"
       : item.method === "srgan_mri" ? "IXI T1 MRI GAN · 2.5D · ×4"
@@ -329,22 +374,16 @@ const sampleMriButton = $("sample-mri");
 if (sampleMriButton) {
   sampleMriButton.addEventListener("click", async () => {
     try {
+      if (activeDomain !== "mri") setDomain("mri");
       const response = await fetch("/static/assets/ixi_t1_sample_lr.png");
       if (!response.ok) throw new Error("Không tải được ảnh mẫu MRI.");
       await chooseFile(new File([await response.blob()], "IXI019_T1_slice64_lr.png", {type: "image/png"}));
-      const mriGan = document.querySelector('input[name="methods"][value="srgan_mri"]:not(:disabled)');
-      const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri"]:not(:disabled)');
-      if (mriGan || mriRes) {
-        document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
-        if (mriRes) mriRes.checked = true;
-        if (mriGan) mriGan.checked = true;
-        const details = document.querySelector(".advanced-methods");
-        if (details) details.open = true;
-        setBusy(false);
-      }
     } catch (error) { setStatus(error.message, true); }
   });
 }
+document.querySelectorAll(".domain-tab").forEach(btn => {
+  btn.addEventListener("click", () => setDomain(btn.dataset.domain));
+});
 document.querySelectorAll('input[name="methods"]').forEach(input => input.addEventListener("change", () => {
   if (busy) ++generation;
   setBusy(false);

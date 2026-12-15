@@ -144,8 +144,9 @@ class JobStore:
         match.image.save(target)
         with self.lock:
             self.reference_previews[preview_id] = target
+        ds_label = f"DIV2K {match.dataset}" if match.dataset in {"train", "valid"} else match.dataset
         return {"reference": match.metadata(f"/api/references/{preview_id}/hr.png"),
-                "message": f"Đã tìm thấy HR tương ứng · DIV2K {match.dataset} · {match.image_id}"}
+                "message": f"Đã tìm thấy HR tương ứng · {ds_label} · {match.image_id}"}
 
     def submit(self, image: Image.Image, mode: Mode | tuple[str, ...] | list[str], filename: str = "", **unsupported):
         try:

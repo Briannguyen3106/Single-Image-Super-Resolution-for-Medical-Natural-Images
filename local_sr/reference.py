@@ -23,10 +23,32 @@ class ReferenceMatch:
 
 
 class DatasetReferences:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, sample_assets: Path | None = None):
         self.root = Path(root).resolve()
+        self.sample_assets = (sample_assets or (Path(__file__).parent / "static/assets")).resolve()
+
+    def _resolve_mri_sample(self, image: Image.Image, filename: str) -> ReferenceMatch | None:
+        if filename.lower() not in {"ixi019_t1_slice64_lr.png", "ixi_t1_sample_lr.png"}:
+            return None
+        lr_path = self.sample_assets / "ixi_t1_sample_lr.png"
+        hr_path = self.sample_assets / "ixi_t1_sample_hr.png"
+        if not (lr_path.is_file() and hr_path.is_file()):
+            return None
+        try:
+            with Image.open(lr_path) as lr:
+                if lr.size != image.size or not np.array_equal(np.asarray(lr.convert("RGB")), np.asarray(image)):
+                    return None
+            with Image.open(hr_path) as hr:
+                aligned = hr.convert("RGB")
+            return ReferenceMatch(aligned, "IXI019 (sl. 64)", "IXI T1 test",
+                                  lr_path.name, hr_path.name, None)
+        except (OSError, ValueError):
+            return None
 
     def resolve(self, image: Image.Image, filename: str) -> ReferenceMatch | None:
+        mri_match = self._resolve_mri_sample(image, filename)
+        if mri_match is not None:
+            return mri_match
         match = re.fullmatch(r"([0-9]{4})x4\.png", filename, flags=re.IGNORECASE)
         if match is None:
             return None

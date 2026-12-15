@@ -104,11 +104,21 @@ class LocalSRMRITests(unittest.TestCase):
                 self.assertTrue(health["models"]["srresnet_mri"]["checkpoint_exists"])
                 self.assertTrue(health["models"]["srgan_mri"]["checkpoint_exists"])
 
-                # 3. MRI static sample image exists and is valid 64x64 PNG
+                # 3. MRI static sample LR & HR assets exist and /api/reference auto-matches IXI019 HR
                 sample_resp = client.get("/static/assets/ixi_t1_sample_lr.png")
                 self.assertEqual(sample_resp.status_code, 200)
                 with Image.open(BytesIO(sample_resp.content)) as sample_img:
                     self.assertEqual(sample_img.size, (64, 64))
+                ref_resp = client.post(
+                    "/api/reference?filename=IXI019_T1_slice64_lr.png",
+                    content=sample_resp.content,
+                    headers={"content-type": "application/octet-stream"},
+                )
+                self.assertEqual(ref_resp.status_code, 200)
+                ref_data = ref_resp.json()
+                self.assertIsNotNone(ref_data["reference"])
+                self.assertEqual(ref_data["reference"]["dataset"], "IXI T1 test")
+                self.assertEqual((ref_data["reference"]["width"], ref_data["reference"]["height"]), (256, 256))
 
                 # 4. Run both MRI models via API on a small slice
                 img = Image.new("RGB", (12, 10), (120, 120, 120))
