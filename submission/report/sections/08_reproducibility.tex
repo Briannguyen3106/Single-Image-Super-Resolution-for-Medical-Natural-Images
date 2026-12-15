@@ -6,31 +6,28 @@ This report is organized as a main \LaTeX{} file, one source file per chapter, a
 
 \begingroup\small
 \begin{longtable}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
-\caption{Primary project evidence. Paths are relative to the project root unless noted.}\label{tab:evidence}\\
+\caption{Primary evidence paths relative to the submission directory.}\label{tab:evidence}\\
 \toprule
 Evidence & Location \\
 \midrule
 \endfirsthead
 \toprule Evidence & Location \\
 \midrule\endhead
-Baseline configurations & \sourcepath{submission/results/srresnet/config.json}; \sourcepath{submission/results/srgan/config.json} \\
-Baseline quality & \sourcepath{submission/results/evaluation/quality_summary.json}; \sourcepath{quality_per_image.csv} in the same directory \\
-Benchmark records & \sourcepath{submission/results/evaluation/benchmark_summary.json}; \sourcepath{benchmark_samples.csv} in the same directory \\
-Baseline histories & \sourcepath{submission/results/srresnet/history.json}; \sourcepath{submission/results/srgan/history.json} \\
-Generator implementation & \sourcepath{local_sr/model_arch.py} \\
-Face training implementation & \sourcepath{training/face_sr/face_workflow.py}; \sourcepath{training/face_sr/face_models.py} \\
-Face continuation configuration & \sourcepath{training/face_sr/continue_50k/config.json}; \sourcepath{training/face_sr/continue_50k/policy.py} \\
+Baseline configurations & \sourcepath{results/srresnet/config.json} and \sourcepath{results/srgan/config.json} \\
+Baseline quality & \sourcepath{results/evaluation/quality_summary.json} and \sourcepath{quality_per_image.csv} in the same directory \\
+Benchmark records & \sourcepath{results/evaluation/face50k_benchmark/}, including \sourcepath{benchmark_summary.csv} and \sourcepath{benchmark_samples.csv} \\
+Baseline histories & \sourcepath{results/srresnet/history.json} and \sourcepath{results/srgan/history.json} \\
+Generator implementation & \sourcepath{source/local_sr/model_arch.py} \\
+Face training and continuation & \sourcepath{source/training_executed/face_sr/}, including the face losses, training protocol, and continuation configuration \\
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
-Face test export & \sourcepath{final_report.json} in the run payload; CSVs in \sourcepath{evaluation/baseline_final_test/} and \sourcepath{evaluation/best_final_test/} \\
-Face inference checkpoint & \sourcepath{inference/best50k.pt} in the selected run directory \\
-Current serving source & \sourcepath{local_sr/}; the packaged source predates the updated default \\
+Face test export & \sourcepath{results/face50k/final_report.json} and per-case CSVs in \sourcepath{results/face50k/} \\
+Face inference checkpoint & \sourcepath{source/outputs/runs/face_sr/} followed by the selected run ID and \sourcepath{inference/best50k.pt} \\
+Serving source & \sourcepath{source/local_sr/} \\
 \bottomrule
 \end{longtable}
 \endgroup
 
-The selected run directory is \sourcepath{outputs/runs/face_sr/45341c03c2e84c50ca440e91/}. Its payload is under \sourcepath{sessions/intake_20261213T165547Z_a4d50d1e/payload/}. Exact file paths and hashes are also recorded in the evidence manifest.
-
-The baseline inference checkpoints are identified by SHA256 in the submission source manifest. Their digest prefixes are:
+The submission manifest identifies all three inference checkpoints by SHA256. Their digest prefixes are:
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 SRResNet & \texttt{be330ce803477c74} \\
@@ -41,7 +38,7 @@ SRGAN-Face & \texttt{9c6bdec28ae25b1e}
 Full digests and the face inference manifest are retained in the project records. Generator provenance must be kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}
-The current application starts with the project-root launcher \texttt{start\_local\_web.cmd} and serves at \url{http://127.0.0.1:8765}. It requires the current model files and environment documented in the project setup instructions. The \texttt{submission/} source/checkpoint snapshot predates the updated default, so it must be synchronized before final packaging. Creating this report does not itself update that snapshot.
+The submission launcher \sourcepath{source/start_local_web.cmd} starts the application at \url{http://127.0.0.1:8765}. Setup instructions are in \sourcepath{docs/SETUP.md}. The packaged application defaults to the selected SRGAN-Face checkpoint.
 
 Build the report from its own directory using pdfLaTeX. T5 encoding preserves the Vietnamese names on the cover, while standard Times-family fonts keep the document portable. XeLaTeX is also supported through a separate font branch. The accompanying \texttt{build.ps1} runs the required passes and preserves the source files. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
 

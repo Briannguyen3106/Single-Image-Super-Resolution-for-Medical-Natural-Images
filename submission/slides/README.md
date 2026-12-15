@@ -1,17 +1,9 @@
 # Slide thuyết trình
 
-Đặt slide PPTX/PDF hoàn chỉnh tại thư mục này.
+Mở [project28_slides.pptx](project28_slides.pptx). Slide tiếng Anh có bảng và ghi chú thuyết trình chỉnh sửa được.
 
-1. Tên đề tài và thành viên.
-2. Nhu cầu người dùng và đầu ra ×4.
-3. Luồng hệ thống end-to-end.
-4. DIV2K và cách chia dữ liệu.
-5. Generator, Discriminator và VGG.
-6. Hai giai đoạn huấn luyện.
-7. Đường học và chọn checkpoint.
-8. Bảng PSNR/SSIM/LPIPS.
-9. Latency và memory.
-10. Demo web và ảnh kết quả.
-11. Tổng kết.
+- Slide 2–5 trình bày bài toán, split dữ liệu, kiến trúc và cách chọn checkpoint.
+- Slide 6–9 trình bày kết quả DIV2K, FFHQ, ảnh đối chiếu và benchmark RTX 2050.
+- Slide 10 hướng dẫn demo và chọn model. Dùng ảnh [DIV2K 0860](../source/data/DIV2K/DIV2K_valid_LR_bicubic/X4/0860x4.png) trên launcher trong bộ nộp.
 
-Nguồn hình và bảng: [results](../results/), [đánh giá](../docs/EVALUATION.md).
+Số liệu lấy từ [results](../results/) và [report.pdf](../report/report.pdf).

@@ -103,6 +103,24 @@ record(ROOT/"local_sr/model_arch.py", "Actual Modified SRResNet architecture for
 record(ROOT/"submission/source/training_executed/srgan/source_models.py",
        "Executed discriminator/VGG architecture for comparison table")
 
+fig, ax = canvas(3.2)
+for x, label in [(0.01, "LR RGB\n$3\\,\\times\\,H\\,\\times\\,W$"),
+                 (.213, "Conv $3\\times3$\n16 residual blocks"),
+                 (.416, "Conv + PixelShuffle\nTwo $\\times2$ stages"),
+                 (.619, "RGB residual\nConv head"),
+                 (.822, "SR RGB\n$3\\,\\times\\,4H\\,\\times\\,4W$")]:
+    box(ax, x, .65, .168, .25, label, size=9)
+    if x > .01:
+        arrow(ax, (x-.035, .775), (x, .775))
+box(ax, .36, .16, .28, .25, "Bilinear $\\times4$ shortcut\nInput RGB", color="#f8f2e5", size=10)
+ax.plot([.094,.094,.333],[.65,.285,.285],color=BLUE,lw=1.2)
+arrow(ax, (.333,.285), (.36,.285))
+ax.plot([.64,.805],[.285,.285],color=BLUE,lw=1.2)
+arrow(ax, (.805,.285), (.805,.752))
+ax.text(.805,.785,"+",ha="center",va="center",fontsize=12,color=BLUE,
+        bbox={"facecolor":"white","edgecolor":"none","pad":1})
+save(fig,"implemented_generator")
+
 fig, ax = canvas(4.2)
 for x, text in [(0.02,"Upload PNG/JPEG\nValidate + RGB"),(.37,"FastAPI job queue\nSingle worker"),(.72,"Selected generator\nCUDA / CPU, tiles")]:
     box(ax,x,.67,.26,.24,text,size=11)

@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "transport": "asgi",
+  "source": "submission/source",
+  "default_method": "srgan_face50k",
+  "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff",
+  "checkpoint_step": 50000,
+  "device": "cuda",
+  "input_id": "DIV2K 0860",
+  "input_size": [
+    510,
+    384
+  ],
+  "output_size": [
+    2040,
+    1536
+  ],
+  "download": "image/png"
+}

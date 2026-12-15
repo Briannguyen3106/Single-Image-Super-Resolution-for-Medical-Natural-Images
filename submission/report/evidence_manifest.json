@@ -11,7 +11,7 @@
   "panel_layouts": [
     {
       "asset": "baseline_crops.png",
-      "columns": 5,
+      "columns": 6,
       "cell_width": 256,
       "gutter_width": 20,
       "outer_padding": 12,
@@ -20,7 +20,7 @@
     },
     {
       "asset": "baseline_crops.png",
-      "columns": 5,
+      "columns": 6,
       "cell_width": 256,
       "gutter_width": 20,
       "outer_padding": 12,
@@ -29,7 +29,7 @@
     },
     {
       "asset": "baseline_crops.png",
-      "columns": 5,
+      "columns": 6,
       "cell_width": 256,
       "gutter_width": 20,
       "outer_padding": 12,
@@ -204,6 +204,11 @@
       "role": "Official validation 0801, stored srgan center crop"
     },
     {
+      "path": "submission/results/evaluation/face50k_previews/0801.png",
+      "sha256": "a18a50e46f6e54c2607fcdc8992afbf1db8c267519b738eb941a5807e62127c1",
+      "role": "Official validation 0801, stored srgan_face50k center crop"
+    },
+    {
       "path": "submission/results/evaluation/previews/0801/hr.png",
       "sha256": "5daf0de0a44ee75f91fd75368fbf40116ef27923af725f7e314d156627b694d2",
       "role": "Official validation 0801, stored hr center crop"
@@ -227,6 +232,11 @@
       "path": "submission/results/evaluation/previews/0860/srgan.png",
       "sha256": "3b386a79921bf02a485b43dac2414003853f33962a8cd5066558430bc839e916",
       "role": "Official validation 0860, stored srgan center crop"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/0860.png",
+      "sha256": "6c63c21189c979cde595365310c7f8b1f4a26a39fe31c192fa49cafe0029e8e1",
+      "role": "Official validation 0860, stored srgan_face50k center crop"
     },
     {
       "path": "submission/results/evaluation/previews/0860/hr.png",
@@ -254,9 +264,34 @@
       "role": "Official validation 0900, stored srgan center crop"
     },
     {
+      "path": "submission/results/evaluation/face50k_previews/0900.png",
+      "sha256": "5dad80b2cfce37cc1d9b05b23870d182b32c7c54779527bd2a73116995a70c4c",
+      "role": "Official validation 0900, stored srgan_face50k center crop"
+    },
+    {
       "path": "submission/results/evaluation/previews/0900/hr.png",
       "sha256": "52da8698a27e20cfaea2b3c3f526c0aa4dd772208f5a96445df2285482cb2bd4",
       "role": "Official validation 0900, stored hr center crop"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/summary.json",
+      "sha256": "696d830ceddca3cf80af78dc7e99ad634c3d945f8af4fa45d57911503637b481",
+      "role": "SRGAN-Face DIV2K crop coordinates, hashes and inference configuration"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.json",
+      "sha256": "f0a8a3a1059748a368f51ae999423fadc353e15601c657c0b0dd7567c5ebe565",
+      "role": "Common RTX 2050 benchmark of deployment checkpoints"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.csv",
+      "sha256": "7bbb333ab9c888af99a483dc97e1e4540a0f9411a8bd359ab47b2159d5f707dc",
+      "role": "Common RTX 2050 benchmark of deployment checkpoints"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_samples.csv",
+      "sha256": "4d2b35030719f7033f456a2ea941c2029e4d40f1fe6107f62f573d60f4508085",
+      "role": "Common RTX 2050 benchmark of deployment checkpoints"
     },
     {
       "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65000_lr12.png",
@@ -295,7 +330,7 @@
     },
     {
       "path": "tools/check_face50k_web.py",
-      "sha256": "839f4dd901858862c18976f37fc768e8109f4aa43fe68137a06f2e2ffde3484e",
+      "sha256": "49eafa6dcf50b4b2ca68ba70a8b7fc6c5506ede96e13790bae90371bf2904697",
       "role": "Application crop provenance; script not executed for report"
     },
     {
@@ -402,13 +437,13 @@
     },
     {
       "name": "application_pipeline.pdf",
-      "sha256": "48f6609417f39a4750ce4ed799186247fd713d78e4148b463849ebe3168ae7c5",
+      "sha256": "4e70fedbe96770869b1521da699bb8d1227a0dcb51395fddc1c43fc033d46d28",
       "bytes": 13047
     },
     {
       "name": "baseline_crops.png",
-      "sha256": "a856c9ea7af5f601b1210c269455c03723dd2d4661b46fbc010273045c7906ab",
-      "bytes": 1353988
+      "sha256": "bf5e7d278016987dabd6295720d7ae7858a14f3c1bda4ce98c1a8da6e23644ff",
+      "bytes": 1709730
     },
     {
       "name": "face_examples.png",
@@ -417,7 +452,7 @@
     },
     {
       "name": "face_tradeoff.pdf",
-      "sha256": "474725cb0f0f8afe189c9b2d9f318a69936d211adae83d40171bd560f5a4d285",
+      "sha256": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0",
       "bytes": 15249
     },
     {
@@ -429,6 +464,11 @@
       "name": "hust_logo.png",
       "sha256": "e34cc79011c2b2a3091aaaedc6525daef57ba7a94144f8474c6afd999ed23fae",
       "bytes": 19399
+    },
+    {
+      "name": "implemented_generator.pdf",
+      "sha256": "fb25732c00bb930c67251e9bf0fe031ae09b6fed796f400e89d4e3821353aa12",
+      "bytes": 17312
     },
     {
       "name": "srgan_reference_discriminator.jpg",
@@ -447,7 +487,7 @@
     },
     {
       "name": "training_loss_report.pdf",
-      "sha256": "b33557ba05381fd6ff06e4c29df4810397ae8385811b6b3d899d95ad42af0721",
+      "sha256": "e511f527302ff4cfab125d2cf27d134281afdd31911a814048ac4818a07586dc",
       "bytes": 18541
     },
     {
@@ -457,7 +497,7 @@
     },
     {
       "name": "training_quality_report.pdf",
-      "sha256": "97d11aee632e597741d8d8b3666117bc2015abc46f4127678a47be94f9c6c58c",
+      "sha256": "23722bcd66e098e273054fb2df0dc60d9575eef7ead82f780a8c2e6fde7a554c",
       "bytes": 23443
     },
     {

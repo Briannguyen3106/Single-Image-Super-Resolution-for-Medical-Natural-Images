@@ -19,6 +19,6 @@ SRGAN & Best DIV2K LPIPS; stronger illustrated texture & Generated detail may di
 \end{tabularx}
 \end{table}
 
-For fixed architecture and scale, generator arithmetic and full-image activation storage grow with input area. The learned checkpoints share the same theoretical inference cost, while SRGAN needs additional networks during training. Tiling controls the processed GPU region while keeping the full output in host memory. The recorded RTX 2050 measurements characterize baseline latency and memory; the application provides upload, comparison, and PNG export.
+For fixed architecture and scale, generator arithmetic and full-image activation storage grow with input area. Tiling controls the processed GPU region while keeping the full output in host memory. On an RTX 2050, SRGAN-Face takes a median of 194.30\,ms and peaks at 598.5\,MiB of CUDA allocation for $256\times256$ LR input. The application provides upload, comparison, and PNG export.
 
-The remaining delivery tasks are a standardized SRGAN-Face latency/memory benchmark and synchronization of the packaged source/checkpoints. Text, regular structures, unknown degradation, and medical images require their own evidence before suitability can be claimed. Controlled loss comparisons, broader degradation testing, and human assessment would extend the present conclusions.
+The experiments support model selection for the controlled natural-image and aligned-face settings. Controlled loss comparisons could isolate the contribution of heatmap supervision. Separate data and protocols are needed to assess text, unknown degradations, and medical imagery.

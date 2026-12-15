@@ -43,6 +43,13 @@ G_\theta(x)=R_\theta(x)+\operatorname{Bilinear}_{\times4}(x).
 \end{equation}
 This internal bilinear skip is part of the learned network. It is different from the external Bicubic method used as a baseline. The generator has 1,517,571 parameters; changing the training objective does not change this parameter count.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{implemented_generator.pdf}
+\caption{Project generator shared by SRResNet, SRGAN, and SRGAN-Face. The convolutional path predicts an RGB residual at output resolution. The shortcut upsamples the LR image with bilinear interpolation before addition.}
+\label{fig:implemented_generator}
+\end{figure}
+
 \subsection{Architectural strengths and limitations}
 Residual blocks refine LR features without requiring every block to relearn an identity mapping. Processing the residual body before spatial enlargement keeps these convolutions on smaller feature maps. PixelShuffle then converts learned channels into spatial detail, while the image skip lets the network predict a correction to a bilinear reconstruction. These mechanisms explain the design's role; the present experiments do not separately measure the benefit of each component.
 

@@ -3,11 +3,9 @@
 \label{ch:introduction}
 
 \section{Motivation}
-Single-image super-resolution (SISR) estimates a high-resolution (HR) image from one low-resolution (LR) observation. Learning-based methods use paired LR--HR examples to estimate missing detail and produce a super-resolved (SR) image.
+Single-image super-resolution (SISR) estimates a high-resolution (HR) image from one low-resolution (LR) image. The problem is ill-posed because multiple HR images can produce the same LR observation.
 
-SISR is ill-posed because multiple HR images can correspond to the same LR observation. A visually sharp reconstruction may contain inaccurate textures or distorted facial features. Reconstruction fidelity, perceptual similarity, and structural consistency therefore provide complementary evaluation criteria.
-
-For a user enlarging a small photo, these differences affect the choice of model. A texture-oriented result can be useful for viewing, while a portrait may call for greater consistency around the eyes, nose, and mouth. The local application lets the user compare these outputs before exporting one.
+When enlarging a photo, a user may prefer finer texture or more consistent facial features. The application supports this choice by showing reconstructed images side by side before export.
 
 \section{Objectives and Scope}
 This project implements $\times4$ single-image super-resolution for RGB natural images in the Application Track of IT3320E. Experiments use paired DIV2K images, with FFHQ128 for an additional face-specific adaptation. Medical images are outside the experimental scope.

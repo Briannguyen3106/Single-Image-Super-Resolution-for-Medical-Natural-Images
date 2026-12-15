@@ -1,6 +1,6 @@
 # Bàn giao report và slide
 
-Cập nhật14/12/2026. Report tiếng Anh bằng LaTeX trong [submission/report](../submission/report/README.md). Giữ flow7chương đã chốt và văn phong trực tiếp. Slide chưa soạn.
+Cập nhật15/12/2026. Report tiếng Anh bằng LaTeX trong [submission/report](../submission/report/README.md). Slide tiếng Anh ở [submission/slides](../submission/slides/README.md).
 
 ## 1. Đọc trước khi sửa
 
@@ -72,11 +72,11 @@ Hình kiến trúc dùng panel gốc SRGAN Figure4 có citation, kèm bảng ph�
 
 Ảnh mặt hiện hành: FFHQ test65000_LR12 và65003_LR32, output best50k. Application illustration dùng HTTP/CUDA50k trên crop192×128 của DIV2K training0518, không có HR trong job. Đây là minh họa chức năng, không phải held-out quality/benchmark. Ảnh fixture UI không làm bằng chứng chất lượng.
 
-Latency/memory RTX2050 hiện có chỉ áp dụng SRResNet/SRGAN gốc: warm-up2/lặp5, runner đã nạp; không gán sang SRGAN-Face. Hai job HTTP có thời gian ghi nhận nhưng không phải standardized benchmark. Chi phí lý thuyết cùng G giống nhau không thay cho phép đo50k.
+Benchmark RTX2050 ngày15/12 đo chung bốn phương pháp, warm-up2/lặp5 với runner đã nạp. SRGAN-Face LR256: median194,30ms, peak CUDA allocated598,5MiB. Số đo cả bốn phương pháp ở [bảng benchmark](../submission/results/evaluation/face50k_benchmark/benchmark_summary.csv). Kiểm chức năng HTTP qua ASGI được ghi riêng ở [kết quả demo](../submission/results/web/packaged_demo.json).
 
 ## 7. Việc còn lại và nguyên tắc sửa
 
-- Test50k đã hoàn tất. Còn benchmark riêng và đồng bộ source/checkpoints/manifest của snapshot submission trước đóng gói. Không chạy builder submission cũ nếu có thể ghi đè report mới.
+- Test50k, benchmark chung và đồng bộ snapshot 50k đã hoàn tất. Builder đóng gói ghi hash bản PDF, slide, source và checkpoint đã chọn.
 - Giữ bìa người dùng đang chỉnh, đủ4thành viên; không tự gán phân công cá nhân. Ngôn ngữ/thời lượng slide chưa chốt.
 - Không đưa hướng chữ/công trình đang research thành kết quả đã hoàn thành. Không mở training/inference/benchmark mới khi chỉ soạn report.
 - Build agent trong working directory riêng, TEXINPUTS trỏ source thật; chỉ sao chép PDF/SyncTeX hoàn tất. Tránh build đồng thời vào output VSCode. Các file con đã có magic root trỏ main.tex.

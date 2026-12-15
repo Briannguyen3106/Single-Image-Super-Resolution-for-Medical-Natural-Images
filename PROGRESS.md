@@ -12,7 +12,7 @@ Cập nhật14/12/2026. Giai đoạn hiện tại: chuẩn bị báo cáo và sl
 
 ## 2. Tổ chức file
 
-[Bộ nộp](submission/README.md) chứa source, hai checkpoint, kết quả và tài liệu.
+[Bộ nộp](submission/README.md) chứa source, ba checkpoint, kết quả và tài liệu.
 Các hướng cũ đã chuyển vào [archive](archive/README.md); giữ nguyên dữ liệu và danh mục di chuyển.
 Các tài liệu nộp được tạo từ `tools/submission_templates/` và kết quả đã lưu.
 Bộ nộp đã kiểm hash/liên kết/cú pháp127file;24test đạt,3test suy luận opt-in bỏ qua. Chrome kiểm7tổ hợp, HR/PNG/zoom/cuộn đạt.
@@ -96,6 +96,13 @@ Kiểm tra cuối bản50k: PDF32trang,12source/43label/12citation/10hình dùng
 ## 11. Kế hoạch SRResNet MRI ngày15/12
 
 Theo yêu cầu người dùng, đã viết [MRI_SRRESNET_HANDOFF](docs/MRI_SRRESNET_HANDOFF.md): mục tiêu IXI T1,2D in-plane×4, huấn luyện từ đầu cùng GnoBN16/64/3kênh,L1/Adam/FP32,batch16,crop32/128,lịch1M update; nêu rõ các thay đổi adapter MRI. Có9milestone M0–M8, split theo subject trước slice, chuẩn hóa từLR, float cache, KaggleT4/resume, so sánh cùng MRItest với Bicubic và SRResNetDIV2K, PSNR/SSIM/LPIPS/latency/memory, đầu ra/source/metadata và prompt bàn giao. Đã đối chiếu nguồn IXI/TorchIO/NiBabel/LPIPS, kiểm hash4source và link nội bộ. Đây là kế hoạch; chưa tải dữ liệu, tạo notebook MRI, train, benchmark hoặc đổi web/report.
+
+## 12. Đánh giá và bộ nộp ngày15/12
+
+- Đã đo lại Bicubic, SRResNet, SRGAN và SRGAN-Face trên cùng giao thức RTX2050. SRGAN-Face tại LR256 có median194,30ms và peak CUDA allocated598,5MiB. [Số đo](submission/results/evaluation/face50k_benchmark/benchmark_summary.csv).
+- Đã chạy CUDA để bổ sung crop SRGAN-Face cho DIV2K 0801/0860/0900. [Nguồn crop](submission/results/evaluation/face50k_previews/summary.json).
+- Đã đồng bộ snapshot với checkpoint 50k. Kiểm API của source nộp qua ASGI TestClient đạt upload 0860, checkpoint/hash và PNG2040×1536. Phép thử kết nối localhost từ sandbox không hoàn tất. [Kết quả](submission/results/web/packaged_demo.json).
+- Đã cập nhật nội dung report và soạn slide tiếng Anh. Chỉ chạy inference/benchmark cho các phép kiểm nêu trên. Tập test chất lượng dùng lại số liệu đã lưu.
 
 ## 12. Bản phân phối GitHub
 

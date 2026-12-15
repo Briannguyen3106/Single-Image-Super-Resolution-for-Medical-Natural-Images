@@ -87,6 +87,38 @@ face_rows = list(csv.DictReader((final_path.parent / "evaluation/best_final_test
 base_by_id = {row["id"]: row for row in base_rows}
 improved = sum(float(row["face_nme"]) < float(base_by_id[row["id"]]["face_nme"]) for row in face_rows)
 assert improved == 4239 and "4,239" in text
+for side in (12, 16, 24, 32):
+    scores = [sum(float(row["face_nme"]) for row in records if int(row["lr_size"]) == side) / 1250
+              for records in (base_rows, face_rows)]
+    reduction = 100 * (1 - scores[1] / scores[0])
+    assert f"{side} & {scores[0]:.5f} & {scores[1]:.5f} & {reduction:.1f}\\%" in text
+benchmark_dir = ROOT / "submission/results/evaluation/face50k_benchmark"
+benchmark = json.loads((benchmark_dir / "benchmark_summary.json").read_text("utf-8"))
+with (benchmark_dir / "benchmark_samples.csv").open(encoding="utf-8", newline="") as handle:
+    samples = list(csv.DictReader(handle))
+from statistics import median
+methods = ("bicubic", "srresnet", "srgan", "srgan_face50k")
+sizes = (64, 128, 256)
+assert {(r["method"], r["lr_size"]) for r in benchmark["cases"]} == {(m, s) for m in methods for s in sizes}
+assert len(samples) == 60 and benchmark["warmup_per_case"] == 2 and benchmark["repeats_per_case"] == 5
+for case in benchmark["cases"]:
+    series = [float(s["seconds"]) for s in samples
+              if s["method"] == case["method"] and int(s["lr_width"]) == case["lr_size"]]
+    assert len(series) == 5 and abs(median(series)*1000 - case["median_ms"]) < 1e-8
+    assert f"{case['median_ms']:.2f} / {case['p95_ms']:.2f}" in text
+    if case["method"] != "bicubic":
+        assert case["execution"] == "full_image"
+        assert f"{case['cuda_peak_allocated_bytes']/2**20:.1f}" in text
+    assert f"{case['process_rss_peak_bytes']/2**20:.1f}" in text
+assert next(r for r in benchmark["model_load"] if r["method"] == "srgan_face50k")["sha256"] == selected["checkpoint_sha256"]
+gallery_dir = ROOT / "submission/results/evaluation/face50k_previews"
+gallery = json.loads((gallery_dir / "summary.json").read_text("utf-8"))
+assert gallery["checkpoint_sha256"] == selected["checkpoint_sha256"]
+assert [r["id"] for r in gallery["cases"]] == ["0801", "0860", "0900"]
+for crop in gallery["cases"]:
+    with Image.open(gallery_dir / crop["file"]) as im:
+        assert im.size == (256, 256)
+    assert hashlib.sha256((gallery_dir / crop["file"]).read_bytes()).hexdigest() == crop["sha256"]
 initial_validation_path = next(s["path"] for s in manifest["sources"] if "/baseline_validation/complete.json" in s["path"])
 selected_validation_path = next(s["path"] for s in manifest["sources"] if "/update_0050000/complete.json" in s["path"])
 initial_validation = json.loads((ROOT/initial_validation_path).read_text("utf-8"))
@@ -114,9 +146,11 @@ result = {"source_files": len(files), "labels": len(labels), "citations": len(se
           "final_CSV_means_and_partitions_verified": True,
           "selected_checkpoint_hash_verified": True,
           "validation_selection_score": selection_score,
-          "inference_executed": False, "benchmark_executed": False,
+          "inference_executed_by_audit": False, "benchmark_executed_by_audit": False,
+          "recorded_benchmark_cases_verified": len(benchmark["cases"]),
+          "recorded_gallery_crops_verified": len(gallery["cases"]),
           "pdf_checked": False}
-pdf = HERE / "report.pdf"
+pdf = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE / "report.pdf"
 if pdf.is_file():
     from pypdf import PdfReader
     reader=PdfReader(pdf)
@@ -125,7 +159,7 @@ if pdf.is_file():
     assert reader.metadata.title == official_title, "Incorrect compiled PDF title"
     cover_text = re.sub(r"\s+", " ", pages[0])
     assert official_title in cover_text, "Official title missing from compiled cover"
-    for phrase in ["202400094", "202400111", "202400093", "202416739", "29.0144", "0.1254"]:
+    for phrase in ["202400094", "202400111", "202400093", "202416739", "29.0144", "0.1254", "194.30", "598.5", "53.6"]:
         assert phrase in joined, phrase
     assert not re.search(r"\?\?",joined), "Unresolved PDF references"
     result.update({"pdf_checked":True, "pdf_pages":len(pages),
