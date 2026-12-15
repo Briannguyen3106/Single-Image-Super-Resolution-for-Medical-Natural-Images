@@ -199,45 +199,57 @@ def make_mri_training_curves() -> bool:
 def make_face_ablation_chart() -> bool:
     p = ROOT / "outputs/evaluation/face_ablation/summary.json"
     if not p.is_file():
+        p = ROOT / "submission/results/face_ablation/summary.json"
+    if not p.is_file():
         return False
     data = json.loads(p.read_text("utf-8"))
     sizes = ["12", "16", "24", "32"]
     x = list(range(len(sizes)))
     series = []
     if "srgan_best145k_check" in data:
-        series.append(("SRGAN (base)", data["srgan_best145k_check"], "#6c7a89", "--o"))
+        series.append(("SRGAN (145k, base)", data["srgan_best145k_check"], "#6c7a89", "--o"))
     if "srresnet_best995k" in data:
-        series.append(("SRResNet (L1)", data["srresnet_best995k"], "#2a7f62", "-.s"))
+        series.append(("SRResNet (995k, DIV2K L1)", data["srresnet_best995k"], "#2a7f62", "-.s"))
     if "control_no_hm_20k_faces" in data:
         series.append(("Control (λ_hm=0, 20k)", data["control_no_hm_20k_faces"], "#d48c2e", "-^"))
-    elif "control_no_hm_20k" in data:
-        series.append(("Control (λ_hm=0, 20k)", data["control_no_hm_20k"], "#d48c2e", "-^"))
     if "srgan_face50k_check" in data:
         series.append(("SRGAN-Face (λ_hm=0.05, 50k)", data["srgan_face50k_check"], RED, "-D"))
-    else:
-        srgan_face_ref = {
-            "by_size": {
-                "12": {"nme_mean": 0.03299},
-                "16": {"nme_mean": 0.01779},
-                "24": {"nme_mean": 0.01246},
-                "32": {"nme_mean": 0.01012},
-            },
-            "overall": {"nme_mean": 0.01834},
-        }
-        series.append(("SRGAN-Face (λ_hm=0.05, 50k)", srgan_face_ref, RED, "-D"))
 
-    fig, ax = plt.subplots(figsize=(6.8, 3.6), dpi=160)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.6), dpi=160)
     for label, entry, color, style in series:
-        by_sz = entry.get("by_size", {})
-        ys = [by_sz[s]["nme_mean"] for s in sizes if s in by_sz]
+        by_sz = entry.get("by_lr_size", {})
+        ys = [by_sz[s]["face_nme"] for s in sizes if s in by_sz]
         if len(ys) == len(sizes):
-            ax.plot(x, ys, style, color=color, lw=1.7, ms=5.5, label=label)
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"LR {s}→{int(s)*4}" for s in sizes])
-    ax.set_ylabel("Landmark NME ↓")
-    ax.set_title("FFHQ128 Test Face Ablation: NME by Input Size (n = 5,000)")
-    ax.grid(alpha=0.25)
-    ax.legend(frameon=False, fontsize=8)
+            ax1.plot(x, ys, style, color=color, lw=1.7, ms=5.5, label=label)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([f"LR {s}→{int(s)*4}" for s in sizes])
+    ax1.set_ylabel("Landmark NME ↓")
+    ax1.set_title("(a) NME by Input Resolution (n = 5,000)")
+    ax1.grid(alpha=0.25)
+    ax1.legend(frameon=False, fontsize=7.5)
+
+    # Right panel: Face NME vs Face LPIPS Pareto scatter
+    offsets = {
+        "SRGAN": (0.003, 0.0005),
+        "SRResNet": (-0.017, 0.0012),
+        "Control": (-0.026, 0.0002),
+        "SRGAN-Face": (0.0035, -0.0008),
+    }
+    for label, entry, color, style in series:
+        ov = entry["overall"]
+        marker = style[-1]
+        short = label.split(" (")[0]
+        dx, dy = offsets.get(short, (0.002, 0.0008))
+        ax2.scatter([ov["LPIPS"]], [ov["face_nme"]], color=color, marker=marker, s=64, label=label, zorder=4)
+        ax2.annotate(short, (ov["LPIPS"], ov["face_nme"]),
+                     xytext=(ov["LPIPS"] + dx, ov["face_nme"] + dy), fontsize=8.0, color=color, fontweight="bold")
+    ax2.set_xlabel("Face LPIPS ↓ (Perceptual Distance)")
+    ax2.set_ylabel("Overall Face NME ↓")
+    ax2.set_title("(b) Face Structure vs. Perceptual Trade-Off")
+    ax2.set_xlim(0.06, 0.162)
+    ax2.set_ylim(0.015, 0.033)
+    ax2.grid(alpha=0.25)
+
     plt.tight_layout()
     fig.savefig(FIG / "face_ablation_chart.pdf", bbox_inches="tight", pad_inches=0.08)
     preview = REPORT / "review/diagrams"
@@ -247,8 +259,97 @@ def make_face_ablation_chart() -> bool:
     return True
 
 
+def make_face_landmark_overlay() -> bool:
+    """Render 98-point WFLW landmark overlays (GT green vs Pred red) on held-out FFHQ test faces."""
+    ffhq_root = ROOT / "data/face_ablation/FFHQ128"
+    fan98_path = ROOT / "outputs/pretrained/face_sr/fan98.pth"
+    ctrl_ckpt = ROOT / "outputs/evaluation/face_ablation/control_no_hm_20k.pt"
+    if not (ffhq_root.is_dir() and fan98_path.is_file() and ctrl_ckpt.is_file()):
+        return False
+
+    import sys
+    for p in (str(ROOT), str(ROOT / "training/face_sr")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import numpy as np
+    import torch
+    from local_sr.model_arch import MSRResNet
+    from face_data import face_pair
+    from face_models import IndependentLandmarks, heatmap_points, point_errors
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    evaluator = IndependentLandmarks(fan98_path).to(device).eval()
+
+    def _load(path: Path):
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
+        m = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
+        m.load_state_dict(ckpt["model"], strict=True)
+        return m.to(device).eval()
+
+    models = [
+        ("SRGAN (145k)", _load(ROOT / "models/srgan_best145k.pt")),
+        ("SRResNet (995k)", _load(ROOT / "models/srresnet_best995k.pt")),
+        ("Control (λ_hm=0)", _load(ctrl_ckpt)),
+        ("SRGAN-Face (50k)", _load(ROOT / "models/srgan_face50k.pt")),
+    ]
+    cases = [
+        (65000, 12, "FFHQ 65000 (LR 12→48)"),
+        (65003, 16, "FFHQ 65003 (LR 16→64)"),
+    ]
+    # Locate exact PNG files
+    face_paths = {}
+    for cid, _, _ in cases:
+        matches = list(ffhq_root.rglob(f"{cid:05d}.png"))
+        if not matches:
+            return False
+        face_paths[cid] = matches[0]
+
+    fig, axes = plt.subplots(len(cases), len(models) + 1, figsize=(11.5, 4.9), dpi=180)
+    with torch.inference_mode():
+        for row_idx, (cid, lr_sz, row_label) in enumerate(cases):
+            low, high = face_pair(face_paths[cid], lr_sz)
+            low_b = low.unsqueeze(0).to(device)
+            high_b = high.unsqueeze(0).to(device)
+            hr_pts, hr_conf = heatmap_points(evaluator(high_b))
+            hr_np = high.permute(1, 2, 0).numpy().clip(0, 1)
+            h_img, w_img = hr_np.shape[:2]
+            # heatmap coords are in 64x64 space -> scale to image pixels
+            scale_x = w_img / 64.0
+            scale_y = h_img / 64.0
+            gt_xy = hr_pts[0].cpu().numpy()
+
+            # Col 0: HR Ground Truth with GT green landmarks
+            ax0 = axes[row_idx, 0]
+            ax0.imshow(hr_np, interpolation="nearest")
+            ax0.scatter(gt_xy[:, 0] * scale_x, gt_xy[:, 1] * scale_y, s=7, c="#00e676", linewidths=0, alpha=0.9)
+            ax0.set_title(f"HR Ground Truth\n{row_label}", fontsize=8.0, fontweight="bold")
+            ax0.axis("off")
+
+            for col_idx, (m_name, m) in enumerate(models, start=1):
+                sr = m(low_b).float().clamp(0.0, 1.0)
+                sr_pts, sr_conf = heatmap_points(evaluator(sr))
+                err = point_errors(sr_pts, sr_conf, hr_pts, hr_conf)
+                nme = float(err[0]["face_nme"])
+                pred_xy = sr_pts[0].cpu().numpy()
+                sr_np = sr[0].permute(1, 2, 0).cpu().numpy()
+
+                ax = axes[row_idx, col_idx]
+                ax.imshow(sr_np, interpolation="nearest")
+                ax.scatter(gt_xy[:, 0] * scale_x, gt_xy[:, 1] * scale_y, s=6, c="#00e676", linewidths=0, alpha=0.75, label="HR GT")
+                ax.scatter(pred_xy[:, 0] * scale_x, pred_xy[:, 1] * scale_y, s=6, c="#ff1744", linewidths=0, alpha=0.85, label="SR Pred")
+                ax.set_title(f"{m_name}\nNME = {nme:.4f}", fontsize=8.0, fontweight="bold")
+                ax.axis("off")
+
+    fig.suptitle("98-Point WFLW Landmark Overlay on Held-Out FFHQ Test Faces (Green: HR GT · Red: SR Predicted)", fontsize=9.5, fontweight="bold", y=0.99)
+    fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.87, wspace=0.14, hspace=0.34)
+    fig.savefig(FIG / "face_landmark_overlay.png", dpi=180, bbox_inches="tight", pad_inches=0.08)
+    plt.close(fig)
+    return True
+
+
 if __name__ == "__main__":
     make_discriminator_diagram()
     made_mri = make_mri_training_curves()
     made_face = make_face_ablation_chart()
-    print(f"Generated implemented_discriminator.pdf | mri_training_curves={made_mri} | face_ablation_chart={made_face}")
+    made_lm = make_face_landmark_overlay()
+    print(f"Generated implemented_discriminator.pdf | mri_training_curves={made_mri} | face_ablation_chart={made_face} | face_landmark_overlay={made_lm}")

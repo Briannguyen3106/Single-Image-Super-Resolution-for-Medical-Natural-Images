@@ -14,10 +14,17 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 - Artifacts: [quality_summary.json](../submission/results/evaluation/quality_summary.json), [quality_per_image.csv](../submission/results/evaluation/quality_per_image.csv), [quality_config.json](../submission/results/evaluation/quality_config.json), [recorded_validation.csv](../submission/results/evaluation/recorded_validation.csv).
 - Evaluation script: [tools/evaluate_project.py](../tools/evaluate_project.py).
 
-## 2. Facial Structure Adaptation & Ablation (FFHQ128 Test, n = 5,000)
+## 2. Facial Structure Adaptation & Controlled Ablation (FFHQ128 Test, n = 5,000)
 
-- Published 50k test export: [final_report.json](../submission/results/face50k/final_report.json) (`SRGAN` NME `0.03062` → `SRGAN-Face` `0.01834`, `-40.1%`).
-- Controlled ablation (`SRResNet 995k` + `λ_hm = 0` 20k control): [tools/run_face_ablation.py](../tools/run_face_ablation.py).
+| Method | Face NME ↓ | LR 12 | LR 16 | LR 24 | LR 32 | Face PSNR ↑ | Face SSIM ↑ | Face LPIPS ↓ | DIV2K LPIPS ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SRGAN (`145k`, base) | 0.03062 | 0.05960 | 0.03286 | 0.01784 | 0.01221 | 23.67 | 0.7190 | **0.06971** | **0.1254** |
+| SRResNet (`995k`, DIV2K L1) | 0.02288 | 0.03982 | 0.02516 | 0.01541 | 0.01113 | **25.66** | **0.8015** | 0.14865 | 0.2705 |
+| Control (`λ_hm = 0`, 20k) | 0.01921 | 0.03060 | 0.02177 | **0.01417** | **0.01028** | 25.58 | 0.7986 | 0.10345 | 0.1335 |
+| **SRGAN-Face (`λ_hm = 0.05`, 50k)** | **0.01833** | **0.02767** | **0.02077** | 0.01446 | 0.01044 | 25.37 | 0.7909 | 0.10811 | 0.1364 |
+
+- Artifacts: [final_report.json](../submission/results/face50k/final_report.json), [face_ablation/summary.json](../submission/results/face_ablation/summary.json).
+- Ablation script: [tools/run_face_ablation.py](../tools/run_face_ablation.py).
 
 ## 3. Brain MRI 2.5D Track (IXI T1 Held-Out Test, 60 Patients / 7,059 Slices)
 
