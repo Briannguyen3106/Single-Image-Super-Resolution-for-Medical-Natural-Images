@@ -13,6 +13,7 @@
 
 # Local environments and caches
 .venv/
+.venv-gfpgan/
 venv/
 __pycache__/
 *.py[cod]
@@ -23,3 +24,41 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Archived binary outputs
+/archive/outputs/
+/archive/submission/source/outputs/
+/archive/data/
+/archive/deliverables/
+
+.fake
+# Portable, audited inference weights (small enough for ordinary Git)
+!/models/srresnet_best995k.pt
+!/models/srgan_best145k.pt
+!/models/srgan_face50k.pt
+
+# Generated output/data copied into historical submission snapshots
+/submission/source/outputs/
+/submission/source/data/
+/archive/submission/source/data/
+
+# Local test caches, LaTeX intermediates, and downloaded reference PDFs
+.pytest_cache/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+/docs/research/sources/report_figures/*.pdf
+
+# Authentication material is never part of the public repository
+kaggle.json
+credentials.json
+*.pem
+*.key
+id_rsa
+id_ed25519

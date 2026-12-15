@@ -16,6 +16,15 @@ và phục hồi ảnh, đồng thời hướng dẫn kỹ thuật cho người 
 - Đọc [nguồn yêu cầu](docs/PROJECT_REQUIREMENTS.md); tách yêu cầu đề, lựa chọn nhóm và đề xuất.
 - Không gọi K1–K7 là rubric giảng viên hoặc mặc định cải tiến/tái lập paper là nghĩa vụ Application Track.
 
+## Research trước khi chọn giải pháp
+
+- Khi gặp vấn đề, tìm ai đã gặp trường hợp tương tự, nguyên nhân họ xác nhận và cách họ xử lý.
+- Đọc đủ implementation, checkpoint và bằng chứng để hiểu cách áp dụng; không dừng ở tên paper/model/dataset.
+- Ưu tiên giải pháp đã có, có thể chạy và tích hợp trong tài nguyên của project; giải thích điều học được và lý do chọn.
+- Chỉ chuyển sang tự thiết kế, tuning hoặc fine-tune khi biết giải pháp hiện có thiếu gì đối với nhu cầu cụ thể.
+- Phân biệt kết quả nguồn công bố với kết quả trên ảnh của project; không coi phù hợp trên lý thuyết là đã giải quyết được lỗi.
+- Theo [quy trình engineering](docs/ENGINEERING_WORKFLOW.md); không biến research thành yêu cầu phải đọc thật nhiều trước mọi thay đổi nhỏ.
+
 ## Người học và nhịp trao đổi
 
 - Người học đã khá Python, quen toán đại học, đang học Deep Learning.
@@ -60,4 +69,4 @@ Không cần xin lại phép cho việc tiếp nhận này; ranh giới thực t
 Đọc [PROGRESS.md](PROGRESS.md) để tiếp tục công việc hiện tại.
 Trạng thái model và nhận định chất lượng được cập nhật ở đó cùng [MODELS.md](docs/MODELS.md).
 Dùng bằng chứng lưu trong project để chuyển chat.
-Lịch sử cách dạy và bài cũ tra tại [docs/history](docs/history/README.md).
+Lịch sử cách dạy và bài cũ tra tại [docs/history](archive/docs/history/README.md).

@@ -1,0 +1,23 @@
+{
+  "kind": "lesson24_div2k_data_only_v1",
+  "created_at_utc": "2026-11-19T18:28:55.190910+00:00",
+  "source_root": "data/DIV2K",
+  "scale": 4,
+  "degradation": "DIV2K provided Bicubic x4",
+  "hr_count": 800,
+  "lr_count": 800,
+  "train_count": 750,
+  "validation_count": 50,
+  "split_sha256": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48",
+  "catalog_sha256": "09c150946576608221c5f6fc970edbb576bec298e15abb3d8641cb05430aa12e",
+  "checkpoints_included": false,
+  "pixels_modified": false,
+  "image_checks": "PNG/RGB headers, dimensions x4, naming and bytes; no full image decode",
+  "archive_name": "lesson24_div2k_bicubic_x4_fresh_input.zip",
+  "archive_bytes": 3781149442,
+  "archive_sha256": "ab3efd250662883869e587942fdc5ec00fa7aa1c73e78f4a1dda577c128ebf7d",
+  "members": 1603,
+  "zip_crc_check": "passed",
+  "notebook_compatible_paths": true,
+  "model_or_notebook_execution": false
+}

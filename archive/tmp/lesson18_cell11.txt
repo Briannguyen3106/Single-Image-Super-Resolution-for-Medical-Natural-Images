@@ -1,0 +1,142 @@
+def sha256(path):
+    digest=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for block in iter(lambda:f.read(1024*1024),b''):digest.update(block)
+    return digest.hexdigest()
+
+def cpu_tree(v):
+    if torch.is_tensor(v):return v.detach().cpu()
+    if isinstance(v,dict):return {k:cpu_tree(x) for k,x in v.items()}
+    if isinstance(v,list):return [cpu_tree(x) for x in v]
+    if isinstance(v,tuple):return tuple(cpu_tree(x) for x in v)
+    return v
+
+def write_json_atomic(path,value):
+    def safe(x):
+        if isinstance(x,float) and x==float('inf'):return 'Infinity'
+        if isinstance(x,dict):return {k:safe(v) for k,v in x.items()}
+        if isinstance(x,list):return [safe(v) for v in x]
+        return x
+    path=Path(path); tmp=path.with_name(path.name+'.tmp')
+    tmp.write_text(json.dumps(safe(value),indent=2,allow_nan=False),encoding='utf-8')
+    tmp.replace(path)
+
+def rng_state():
+    state=np.random.get_state()
+    return {'cpu':torch.get_rng_state(),'cuda':torch.cuda.get_rng_state_all(),
+        'python':random.getstate(),'numpy':[state[0],state[1].tolist(),state[2],state[3],state[4]]}
+
+def restore_rng(s):
+    random.setstate(s['python'])
+    n=s['numpy'];np.random.set_state((n[0],np.array(n[1],dtype=np.uint32),n[2],n[3],n[4]))
+    torch.set_rng_state(s['cpu'])
+    if len(s['cuda'])==torch.cuda.device_count():torch.cuda.set_rng_state_all(s['cuda'])
+    else:
+        torch.cuda.manual_seed_all(42)
+        print('Số GPU khác nguồn: CUDA RNG reseed42, không cam kết tiếp tục bit-for-bit.')
+
+bundle_paths=sorted(STATE_ROOT.rglob('lesson18_bundle.json'))
+assert len(bundle_paths)==1, 'Gắn đúng ZIP best792/lesson18 hoặc chọn INPUT_STATE_PATH.'
+BUNDLE_ROOT=bundle_paths[0].parent
+bundle=json.loads(bundle_paths[0].read_text(encoding='utf8'))
+assert bundle['kind']=='srgan_best792_basicsr_input_v1'
+assert bundle['source_sha256']==SOURCE_SHA256 and bundle['source_epoch']==SOURCE_EPOCH
+assert bundle['reference_commit']==REFERENCE_COMMIT
+for name,expected in bundle['files_sha256'].items():
+    candidate=(BUNDLE_ROOT/name).resolve()
+    assert candidate.is_relative_to(BUNDLE_ROOT.resolve())
+    assert candidate.is_file() and sha256(candidate)==expected, name
+source_metadata=json.loads((BUNDLE_ROOT/'source_metadata.json').read_text(encoding='utf8'))
+expected_source_metrics=source_metadata['history_row'][0]
+reference_metadata=json.loads((BUNDLE_ROOT/'reference/reference.json').read_text())
+assert reference_metadata['commit']==REFERENCE_COMMIT
+config={'kind':'srgan_basicsr_loss_best_v4','batch_size':BATCH_SIZE,'lr_patch':24,'scale':4,
+    'channels':64,'num_blocks':16,'lr_G':1e-4,'lr_D':1e-4,'betas':list(ADAM_BETAS),
+    'lambda_pixel':LAMBDA_PIXEL,'lambda_content':LAMBDA_CONTENT,'lambda_adv':LAMBDA_ADV,
+    'pixel_criterion':'L1_mean_BCHW','content_criterion':'L1_mean_BCHW',
+    'gan_criterion':'BCEWithLogits_mean','D_reduction':'sum_real_fake_means',
+    'dtype':'float32','seed':42,'source_sha256':SOURCE_SHA256,'source_epoch':SOURCE_EPOCH,
+    'source_selection':'best internal validation PSNR',
+    'manifest_sha256':hashlib.sha256(manifest_bytes).hexdigest(),
+    'vgg':'VGG19_IMAGENET1K_V1_features[:35]_conv5_4_preReLU',
+    'vgg_input_norm':'ImageNet_mean_std_RGB_0_1;range_norm=False;raw_SR',
+    'bn_policy':'G.train,D.train in both phases;freeze D parameters for G;VGG.eval',
+    'update_order':'G_then_D_shared_SR','reference_commit':REFERENCE_COMMIT,
+    'reference_files':reference_metadata['files'],
+    'scheduler':{'kind':'MultiStepLR_per_optimizer_update','milestones':LR_MILESTONES,'gamma':LR_GAMMA},
+    'ema_decay':0.0,'revision_scope':'reference_loss_optimizer_loop_on_existing_G_BN_D96',
+    'patience':EARLY_PATIENCE,'min_delta':EARLY_MIN_DELTA,'best':'mean LPIPS minimum'}
+assert BATCH_SIZE==32 and EARLY_PATIENCE>0 and EARLY_MIN_DELTA>=0
+assert (LAMBDA_PIXEL,LAMBDA_CONTENT,LAMBDA_ADV)==(.01,1.,.005)
+assert source_metadata['config']['manifest_sha256']==config['manifest_sha256']
+random.seed(42);np.random.seed(42);torch.manual_seed(42)
+G=SRResNet().to(DEVICE);D=SRGANDiscriminator().to(DEVICE)
+VGG=VGG54().to(DEVICE).eval().requires_grad_(False)
+optimizer_G=torch.optim.Adam(G.parameters(),lr=1e-4,betas=ADAM_BETAS)
+optimizer_D=torch.optim.Adam(D.parameters(),lr=1e-4,betas=ADAM_BETAS)
+scheduler_G=torch.optim.lr_scheduler.MultiStepLR(optimizer_G,milestones=LR_MILESTONES,gamma=LR_GAMMA)
+scheduler_D=torch.optim.lr_scheduler.MultiStepLR(optimizer_D,milestones=LR_MILESTONES,gamma=LR_GAMMA)
+bce=nn.BCEWithLogitsLoss(reduction='mean')
+resume_path=None
+if RESUME_FROM:
+    resume_path=Path(RESUME_FROM)
+    if not resume_path.is_absolute():resume_path=STATE_ROOT/resume_path
+    saved=torch.load(resume_path,map_location='cpu',weights_only=True)
+    assert saved['kind']=='srgan_checkpoint' and saved['config']==config, 'Chỉ resume cùng config lesson18.'
+    G.load_state_dict(saved['G'],strict=True);D.load_state_dict(saved['D'],strict=True)
+    optimizer_G.load_state_dict(saved['optimizer_G']);optimizer_D.load_state_dict(saved['optimizer_D'])
+    scheduler_G.load_state_dict(saved['scheduler_G']);scheduler_D.load_state_dict(saved['scheduler_D'])
+    epoch=saved['epoch'];history=saved['history'];early=saved['early']
+    best_lpips=saved['best_lpips'];best_psnr=saved['best_psnr']
+    pending_validation=saved['pending_validation'];pending_train=saved['pending_train']
+    assert [r['epoch'] for r in history]==list(range(len(history)))
+    assert len(history)==epoch+(0 if pending_validation else 1)
+    assert scheduler_G.last_epoch==scheduler_D.last_epoch==24*epoch
+    checkpoint_rng=saved['rng'];del saved
+else:
+    gan_configs=[p for p in STATE_ROOT.rglob('config.json')
+        if json.loads(p.read_text(encoding='utf8')).get('kind','').startswith('srgan_')]
+    assert not gan_configs, 'Gói kết quả GAN: đặt RESUME_FROM tới last.pt lesson18.'
+    epoch=0;history=[];pending_validation=True;pending_train=None
+    early={'anchor':None,'bad_epochs':0,'stopped':False}
+    best_lpips=float('inf');best_psnr=-float('inf');checkpoint_rng=None
+source_path=Path(SOURCE_G_PATH) if SOURCE_G_PATH else BUNDLE_ROOT/'source_srresnet.pt'
+assert source_path.is_file() and sha256(source_path)==SOURCE_SHA256, 'Cần best792 đúng SHA256, không phải last800.'
+source=torch.load(source_path,map_location='cpu',weights_only=True)
+assert source['epoch']==SOURCE_EPOCH and source['config']['batch_size']==32
+assert source['config']['manifest_sha256']==config['manifest_sha256']
+assert len(source['model_state'])==225
+assert all(torch.isfinite(v).all().item() for v in source['model_state'].values())
+if not resume_path:
+    G.load_state_dict(source['model_state'],strict=True)
+    assert all(torch.equal(v.detach().cpu(),source['model_state'][k]) for k,v in G.state_dict().items())
+    assert not optimizer_G.state and not optimizer_D.state
+del source
+run_id='kaggle_srgan_basicsr_best_b32_'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'_'+uuid4().hex[:8]
+run_dir=ROOT/'outputs/lesson_18_srgan_basicsr_best'/run_id
+run_dir.mkdir(parents=True,exist_ok=False)
+# Bundle remains self-contained in every exported result.
+for name in list(bundle['files_sha256'])+['lesson18_bundle.json']:
+    destination=run_dir/name;destination.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(BUNDLE_ROOT/name,destination)
+if resume_path:
+    old_run=resume_path.parent
+    for folder in old_run.iterdir():
+        if folder.is_dir() and (folder.name.startswith('epoch_') or folder.name=='inference_checks'):
+            shutil.copytree(folder,run_dir/folder.name,dirs_exist_ok=True)
+    for name in ['best_lpips.pt','best_psnr.pt','source_preview.npz','source_epoch0_check.json']:
+        if (old_run/name).is_file():shutil.copy2(old_run/name,run_dir/name)
+    assert not history or all((run_dir/name).is_file() for name in ['best_lpips.pt','best_psnr.pt'])
+G.eval();D.eval();model=G
+runtime={'torch':str(torch.__version__),'torchvision':metadata.version('torchvision'),
+    'gpu':torch.cuda.get_device_name(0),'device_count':torch.cuda.device_count(),
+    'resume_from':str(RESUME_FROM),'reference_commit':REFERENCE_COMMIT,
+    'source_checkpoint_epoch':SOURCE_EPOCH,'precision':'FP32; no AMP'}
+write_json_atomic(run_dir/'config.json',config);write_json_atomic(run_dir/'runtime.json',runtime)
+if history:write_json_atomic(run_dir/'history.json',history)
+if checkpoint_rng is not None:restore_rng(checkpoint_rng)
+training_incomplete=False;preflight_ready=False
+print('Run:',run_dir,'| SRGAN epoch:',epoch,'| pending validation:',pending_validation)
+print('G nguồn: best PSNR epoch792 | SHA256:',SOURCE_SHA256)
+print('Loss weights pixel/VGG/adv:',LAMBDA_PIXEL,LAMBDA_CONTENT,LAMBDA_ADV,'| Adam betas:',ADAM_BETAS)
+print('Early stopping:',early)

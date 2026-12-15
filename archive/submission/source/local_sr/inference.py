@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+import gc
+import hashlib
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+from PIL import Image
+import torch
+
+from .model_arch import MSRResNet
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKPOINT = ROOT / "outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/payload/best.pt"
+CHECKPOINT_SHA256 = "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+REFERENCE_COMMIT = "b638e0e09efa150293423adab6f47a335fb8cd1a"
+SRGAN_CHECKPOINT = ROOT / "outputs/runs/srgan/d9b48f45ab3d4f64a938b5694b42e2f6/sessions/20261123T030650Z_u0169957/payload/best.pt"
+SRGAN_SHA256 = "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+MODEL_SPECS = {
+    "srresnet": {"label": "SRResNet best995k", "checkpoint": CHECKPOINT,
+                 "sha256": CHECKPOINT_SHA256, "step": 995000,
+                 "kind": "lesson24_G_inference", "config_kind": "lesson24_msrresnet_baseline_v1",
+                 "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7"},
+    "srgan": {"label": "SRGAN best145k", "checkpoint": SRGAN_CHECKPOINT,
+              "sha256": SRGAN_SHA256, "step": 145000,
+              "kind": "lesson25_G_inference", "config_kind": "lesson25_msrgan_v1",
+              "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6"},
+}
+
+
+class SRRunner:
+    def __init__(self, device: str | None = None, *, method: str = "srresnet"):
+        self.spec = MODEL_SPECS[method]
+        self.method = method
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.model = None
+
+    def load(self):
+        if self.model is not None:
+            return self.model
+        spec = self.spec
+        checkpoint_path = spec["checkpoint"]
+        if not checkpoint_path.is_file():
+            raise RuntimeError(f"Không tìm thấy checkpoint {spec['label']} trong project.")
+        digest = hashlib.sha256()
+        with checkpoint_path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != spec["sha256"]:
+            raise RuntimeError(f"Checkpoint không khớp SHA256 của {spec['label']} đã xác minh.")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        config = checkpoint.get("config", {})
+        expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
+                    "precision": "IEEE_FP32", "ema": False, "reference_commit": REFERENCE_COMMIT}
+        if self.method == "srgan":
+            expected.update(pretrain_sha256=CHECKPOINT_SHA256, best_metric="min_mean_LPIPS")
+        if (checkpoint.get("kind") != spec["kind"]
+                or checkpoint.get("step") != spec["step"]
+                or any(config.get(key) != value for key, value in expected.items())):
+            raise RuntimeError(f"Checkpoint không đúng cấu hình {spec['label']}.")
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        model = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
+        model.load_state_dict(checkpoint["model"], strict=True)
+        del checkpoint
+        try:
+            self.model = model.eval().requires_grad_(False).to(self.device)
+        except torch.cuda.OutOfMemoryError:
+            raise RuntimeError("GPU không đủ bộ nhớ để nạp model. Hãy đóng ứng dụng dùng GPU rồi thử lại.") from None
+        return self.model
+
+    @torch.inference_mode()
+    def predict_patch(self, pixels: np.ndarray) -> np.ndarray:
+        """Return float HWC on CPU; only this patch lives on the GPU."""
+        model = self.load()
+        normalized = np.asarray(pixels, dtype=np.float32) / 255.0
+        tensor = torch.from_numpy(np.ascontiguousarray(normalized.transpose(2, 0, 1)))
+        tensor = tensor.unsqueeze(0).to(device=self.device, dtype=torch.float32)
+        prediction = model(tensor)
+        return prediction[0].permute(1, 2, 0).cpu().numpy().copy()
+
+    def tiled(self, pixels: np.ndarray, core: int = 192, halo: int = 48,
+              progress: Callable[[float, str], None] | None = None,
+              float_output: bool = False) -> np.ndarray:
+        height, width = pixels.shape[:2]
+        output = np.empty((height * 4, width * 4, 3), dtype=np.float32 if float_output else np.uint8)
+        total = ((height + core - 1) // core) * ((width + core - 1) // core)
+        done = 0
+        for y in range(0, height, core):
+            for x in range(0, width, core):
+                y1, x1 = min(y + core, height), min(x + core, width)
+                top, left = max(0, y - halo), max(0, x - halo)
+                bottom, right = min(height, y1 + halo), min(width, x1 + halo)
+                patch = self.predict_patch(pixels[top:bottom, left:right])
+                result = patch[(y-top)*4:(y1-top)*4, (x-left)*4:(x1-left)*4]
+                if not float_output:
+                    result = np.rint(np.clip(result, 0, 1) * 255).astype(np.uint8)
+                output[y*4:y1*4, x*4:x1*4] = result
+                del patch, result
+                done += 1
+                if progress:
+                    progress(done / total, f"Đang xử lý {self.spec['label']} · vùng {done}/{total}")
+        return output
+
+    def run(self, image: Image.Image, progress: Callable[[float, str], None]) -> Image.Image:
+        progress(0, f"Đang nạp và kiểm tra model {self.spec['label']}…")
+        self.load()
+        pixels = np.asarray(image, dtype=np.uint8)
+        plans = [None, 192, 96, 48] if image.width * image.height <= 256 * 256 else [192, 96, 48]
+        for index, core in enumerate(plans):
+            try:
+                if core is None:
+                    prediction = self.predict_patch(pixels)
+                    result = np.rint(np.clip(prediction, 0, 1) * 255).astype(np.uint8)
+                    del prediction
+                else:
+                    result = self.tiled(pixels, core=core, progress=progress)
+                progress(1, f"Đã xử lý {self.spec['label']}")
+                return Image.fromarray(result)
+            except torch.cuda.OutOfMemoryError:
+                if self.device != "cuda" or index == len(plans) - 1:
+                    raise RuntimeError("GPU không đủ bộ nhớ. Hãy đóng ứng dụng dùng GPU hoặc thử ảnh nhỏ hơn.") from None
+            gc.collect()
+            torch.cuda.empty_cache()
+            progress(0, "GPU thiếu bộ nhớ, đang thử vùng xử lý nhỏ hơn…")
+        raise RuntimeError("Không thể xử lý ảnh.")

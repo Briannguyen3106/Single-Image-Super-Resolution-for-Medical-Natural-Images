@@ -1,0 +1,20 @@
+{
+  "notebook": "training/text_sr/finetune_srgan_text_kaggle.ipynb",
+  "notebook_sha256": "23e1eb1eee081f2c3cca46af66901d4406439577c4131a79e8f81c6f5648e688",
+  "source_sha256": {
+    "text_sr_runtime.py": "ff057d090427527d4e67b9afeb54c94e93ef22f05a0ab93d758f1775933c55e0",
+    "text_sr_model.py": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+    "LICENSE.BasicSR.txt": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415"
+  },
+  "code_cells_parsed": 3,
+  "checkpoint_package": "deliverables/kaggle/text_sr_srgan145k_input.zip",
+  "checkpoint_package_sha256": "e0a2df7b9dc4e05a820c9d3cdd663b2f63d33ae0cb10348ccf65cc9586d8a449",
+  "checkpoint_package_bytes": 6108429,
+  "checkpoint_original_bytes_verified": true,
+  "package_crc_check": "passed",
+  "notebook_cells_executed": false,
+  "model_inference_executed": false,
+  "training_executed": false,
+  "cpu_checks_file": "training/text_sr/finetune_checks.json",
+  "plain_div2k_nested_directory_support": true
+}

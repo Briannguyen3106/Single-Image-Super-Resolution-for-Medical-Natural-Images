@@ -1,0 +1,149 @@
+"""Audit local report dependencies and, when present, the compiled PDF.
+
+No notebook execution, model inference, training, or benchmarking is performed.
+"""
+from pathlib import Path
+import hashlib
+import csv
+import json
+import re
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+files = sorted(HERE.glob("*.tex")) + sorted((HERE / "sections").glob("*.tex"))
+text = "\n".join(p.read_text("utf-8") for p in files)
+official_title = "Single-Image Super-Resolution for Medical/Natural Images"
+assert f"pdftitle={{{official_title}}}" in text, "Incorrect official PDF title"
+assert "chapterlead" not in text, "Question-led chapter introduction remains"
+assert "Questions guiding the report" not in text, "Question-led outline remains"
+assert not re.search(r"\\(?:chapter|section|subsection)\{[^}]*\?", text), "Question-form heading remains"
+labels = re.findall(r"\\label\{([^}]+)\}", text)
+refs = re.findall(r"\\(?:eqref|ref)\{([^}]+)\}", text)
+cites = [c.strip() for group in re.findall(r"\\cite\{([^}]+)\}", text) for c in group.split(",")]
+bib = re.findall(r"\\bibitem\{([^}]+)\}", text)
+assert len(labels) == len(set(labels)), "Duplicate labels"
+assert set(refs) <= set(labels), f"Unresolved labels: {set(refs)-set(labels)}"
+assert set(cites) <= set(bib), f"Unresolved citations: {set(cites)-set(bib)}"
+for name in re.findall(r"\\input\{([^}]+)\}", text):
+    assert (HERE / (name + ".tex")).is_file(), name
+images = re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", text)
+for name in images:
+    assert (HERE / "figures" / name).is_file(), name
+
+manifest = json.loads((HERE / "evidence_manifest.json").read_text("utf-8"))
+for item in manifest["sources"]:
+    path = ROOT / item["path"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
+for item in manifest["assets"]:
+    path = HERE / "figures" / item["name"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
+
+from PIL import Image
+for layout in manifest.get("panel_layouts", []):
+    with Image.open(HERE / "figures" / layout["asset"]) as panel:
+        panel=panel.convert("RGB")
+        for col in range(layout["columns"]-1):
+            left=layout["outer_padding"]+col*(layout["cell_width"]+layout["gutter_width"])+layout["cell_width"]
+            top=layout["image_top"]
+            gutter=panel.crop((left,top,left+layout["gutter_width"],top+layout["image_height"]))
+            assert gutter.getextrema()==((255,255),(255,255),(255,255)), layout
+
+quality=json.loads((ROOT / "submission/results/evaluation/quality_summary.json").read_text("utf-8"))
+assert quality["n_images"] == 100
+for model in quality["models"]:
+    for metric in ("PSNR_dB", "SSIM", "LPIPS"):
+        assert f"{model[metric]:.4f}" in text, (model["method"], metric)
+selected = manifest["selected_face"]
+assert selected["display_name"] == "SRGAN-Face" and selected["step"] == 50000
+inference_manifest_path = ROOT / "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/manifest.json"
+inference_manifest = json.loads(inference_manifest_path.read_text("utf-8"))
+assert inference_manifest["step"] == selected["step"]
+assert inference_manifest["run_id"] == selected["run_id"]
+assert hashlib.sha256((ROOT/inference_manifest["checkpoint"]).read_bytes()).hexdigest() == selected["checkpoint_sha256"]
+final_path = ROOT / selected["test_report"]
+final = json.loads(final_path.read_text("utf-8"))
+assert final["best_step"] == 50000 and final["test_used_for_checkpoint_selection"] is False
+baseline, adapted = final["baseline"], final["selected"]
+for record, folder in [(baseline, "baseline_final_test"), (adapted, "best_final_test")]:
+    assert record["complete"] and record["coverage"] == {"faces": 5000, "natural": 100}
+    for group, filename, count, identifiers in [
+            ("face", "face_per_case.csv", 5000, set(range(65000, 70000))),
+            ("natural", "natural_per_image.csv", 100, set(range(801, 901)))]:
+        with (final_path.parent / "evaluation" / folder / filename).open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        assert len(rows) == count and {int(row["id"]) for row in rows} == identifiers
+        for metric in ["PSNR_dB", "SSIM", "LPIPS"] + (["face_nme", "nose_nme"] if group == "face" else []):
+            mean = sum(float(row[metric]) for row in rows) / count
+            assert abs(mean-record[group][metric]) < 1e-9, (folder, group, metric)
+        if group == "face":
+            assert all(sum(int(row["lr_size"]) == side for row in rows) == 1250 for side in [12,16,24,32])
+    for metric, decimals in [("face_nme",5),("nose_nme",5),("PSNR_dB",4),("SSIM",4),("LPIPS",5)]:
+        assert f"{record['face'][metric]:.{decimals}f}" in text, (folder, metric)
+for metric in ["PSNR_dB", "SSIM", "LPIPS"]:
+    assert f"{adapted['natural'][metric]:.4f}" in text, metric
+base_rows = list(csv.DictReader((final_path.parent / "evaluation/baseline_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
+face_rows = list(csv.DictReader((final_path.parent / "evaluation/best_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
+base_by_id = {row["id"]: row for row in base_rows}
+improved = sum(float(row["face_nme"]) < float(base_by_id[row["id"]]["face_nme"]) for row in face_rows)
+assert improved == 4239 and "4,239" in text
+initial_validation_path = next(s["path"] for s in manifest["sources"] if "/baseline_validation/complete.json" in s["path"])
+selected_validation_path = next(s["path"] for s in manifest["sources"] if "/update_0050000/complete.json" in s["path"])
+initial_validation = json.loads((ROOT/initial_validation_path).read_text("utf-8"))
+selected_validation = json.loads((ROOT/selected_validation_path).read_text("utf-8"))
+assert selected_validation["coverage"] == {"faces":5000,"natural":50}
+selection_score = sum(w*selected_validation[group][key]/initial_validation[group][key]
+                      for w,group,key in [(0.7,"face","face_nme"),(0.2,"face","LPIPS"),(0.1,"natural","LPIPS")])
+assert f"{selection_score:.6f}" in text
+assert "\\newcommand{\\Gbase}{\\model{SRGAN}}" in text
+assert "\\newcommand{\\Gface}{\\model{SRGAN-Face}}" in text
+for stale in ["Not yet reported", "no verified output", "has not yet completed a separate final test",
+              "reserved-test evaluation", "G20k", "G145k"]:
+    assert stale not in text, f"Stale report claim or display name: {stale}"
+changes = {"face_nme_percent": 100*(adapted["face"]["face_nme"]/baseline["face"]["face_nme"]-1),
+           "face_lpips_percent":100*(adapted["face"]["LPIPS"]/baseline["face"]["LPIPS"]-1),
+           "natural_lpips_percent":100*(adapted["natural"]["LPIPS"]/baseline["natural"]["LPIPS"]-1)}
+result = {"source_files": len(files), "labels": len(labels), "citations": len(set(cites)),
+          "latex_source_sha256": {p.relative_to(HERE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+          "figures_used": len(images), "source_and_asset_hashes_verified": True,
+          "white_gutter_regions_verified": len(manifest.get("panel_layouts", [])),
+          "adaptation_change_percent": changes, "training_executed": False,
+          "adaptation_metric_population": "FFHQ test5000 and DIV2K official100",
+          "selected_face_step": selected["step"],
+          "selected_face_name": selected["display_name"],
+          "final_CSV_means_and_partitions_verified": True,
+          "selected_checkpoint_hash_verified": True,
+          "validation_selection_score": selection_score,
+          "inference_executed": False, "benchmark_executed": False,
+          "pdf_checked": False}
+pdf = HERE / "report.pdf"
+if pdf.is_file():
+    from pypdf import PdfReader
+    reader=PdfReader(pdf)
+    pages=[page.extract_text() or "" for page in reader.pages]
+    joined="\n".join(pages)
+    assert reader.metadata.title == official_title, "Incorrect compiled PDF title"
+    cover_text = re.sub(r"\s+", " ", pages[0])
+    assert official_title in cover_text, "Official title missing from compiled cover"
+    for phrase in ["202400094", "202400111", "202400093", "202416739", "29.0144", "0.1254"]:
+        assert phrase in joined, phrase
+    assert not re.search(r"\?\?",joined), "Unresolved PDF references"
+    result.update({"pdf_checked":True, "pdf_pages":len(pages),
+                   "pdf_sha256":hashlib.sha256(pdf.read_bytes()).hexdigest(),
+                   "pdf_bytes":pdf.stat().st_size,
+                   "page_text_lengths":[len(p.strip()) for p in pages]})
+    review=HERE/"review";review.mkdir(exist_ok=True)
+    (review/"extracted_text.txt").write_text("\n\f\n".join(pages),encoding="utf-8")
+    log=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else HERE/"report.log"
+    if len(sys.argv)==1 and not log.is_file():
+        log=HERE/"build/pdftex/report.log"
+    if log.is_file():
+        contents=log.read_text("utf-8",errors="replace")
+        assert "Output written on" in contents and "Fatal error occurred" not in contents, "Compiler did not complete successfully"
+        assert not re.search(r"Overfull \\[hv]box",contents), "Layout overflow in final build"
+        assert "Missing character:" not in contents, "Missing glyphs in final build"
+        assert not re.search(r"(?:Reference|Citation).*undefined",contents), "Unresolved final references"
+        result["compiler_log_checked"]=True
+        result["compiler_log_path"]=str(log)
+(HERE / "validation.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+print(json.dumps(result,indent=2))

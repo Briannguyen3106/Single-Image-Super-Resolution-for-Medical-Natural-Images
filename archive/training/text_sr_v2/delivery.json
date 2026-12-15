@@ -1,0 +1,21 @@
+{
+  "SR_inference_executed": false,
+  "asset_identity": "117ec7dfd99570ba5e459371885d8a38d16609d9f1f6afc92031ca962b724500",
+  "code_cells_parsed": 3,
+  "default_action": "validate_existing",
+  "notebook": "training/text_sr_v2/srgan_text_v2_kaggle.ipynb",
+  "notebook_cells_executed": false,
+  "sha256": "505e94a42a066f126cb7a1fd9a837fe80942f9087e972916de6bef464afef89b",
+  "sources": {
+    "LICENSE.BasicSR.txt": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415",
+    "LICENSE.EasyOCR.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "discriminator_arch.py": "1979d9768a89a8b9fa6add4cacccc6679713e94c69347d13f353e6479948c6c4",
+    "easyocr_recognizer.py": "644ed0c6959d6ff1e45829263976f60d782ceca25569f6829452c51518f79a27",
+    "text_sr_components.py": "a15699e77c2573894d2eaa15db3cdcd8465007b49274600f8765a950dca9066c",
+    "text_sr_data.py": "ff057d090427527d4e67b9afeb54c94e93ef22f05a0ab93d758f1775933c55e0",
+    "text_sr_full_validation.py": "b3ce70fccc6dd5d4d3f49bf9d2e02cec8fae97c776d1433244cbe3b22e114a37",
+    "text_sr_model.py": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+    "text_sr_workflow.py": "f4f0800b9bdb19215a593dc1f0830ffdce6c3dad5206650b4989fba612f33635"
+  },
+  "training_executed": false
+}

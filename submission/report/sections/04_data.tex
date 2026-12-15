@@ -1,0 +1,44 @@
+% !TEX root = ../main.tex
+\chapter{Data Preparation}
+\label{ch:data}
+
+\section{DIV2K for natural-image super-resolution}
+DIV2K contains high-resolution natural images and standardized low-resolution counterparts for super-resolution research~\cite{div2k}. We use RGB HR images and their official Bicubic $\times4$ LR versions. The 800 official training images are split into 750 training images and 50 internal validation images using a fixed seed of 42. IDs 0801--0900, the 100 official validation images, are reserved for the final natural-image comparison, including SRGAN-Face.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Image-level splits and their distinct purposes. Counts refer to source images, not augmented patches.}
+\label{tab:data_splits}
+\begin{tabularx}{\textwidth}{@{}llrY@{}}
+\toprule
+Dataset & Partition & Images & Purpose \\
+\midrule
+DIV2K & Training & 750 & SRResNet/SRGAN learning; natural retention \\
+DIV2K & Internal validation & 50 & Baseline selection; adaptation monitoring \\
+DIV2K & Official validation & 100 & Final natural-image evaluation, including SRGAN-Face \\
+\midrule
+FFHQ128 & Training & 60,000 & Face adaptation \\
+FFHQ128 & Validation & 5,000 & Adaptation monitoring and analysis \\
+FFHQ128 & Test & 5,000 & Final face evaluation of SRGAN and SRGAN-Face \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Images are paired by identifier and checked for the expected size relation. A training example is a synchronized $32\times32$ LR crop and $128\times128$ HR crop. Horizontal flip, vertical flip, and transpose are each sampled with probability 0.5 and applied identically to both images. Pixel values are converted from uint8 RGB to float32 in $[0,1]$. A lossless uint8 cache reduces repeated decoding without introducing a new compression artifact.
+
+Paired cropping preserves spatial alignment and limits memory per update. Synchronized augmentation increases spatial variation while retaining LR--HR correspondence. Validation uses full images, with right/bottom HR cropping only where needed to match the $\times4$ dimensions. The split manifest is shared by both baseline stages.
+
+\section{FFHQ128 for the facial extension}
+FFHQ provides aligned face imagery~\cite{ffhq}. We use the 70,000-image, $128\times128$ mirror documented in the project inputs. IDs 00000--59999 are training images, 60000--64999 are validation images, and 65000--69999 are test images. Images are assigned to partitions before LR/HR variants are generated. The preparation code checks decoded-pixel hashes for cross-partition duplicates. This is an image-level split; we do not claim that identities are disjoint.
+
+For an LR side length $s\in\{12,16,24,32\}$, the source face is resized to an HR target of side $4s$, then downsampled to $s$ using Pillow Bicubic. Training samples face IDs with horizontal mirroring and cycles through the four size groups. The smaller HR targets are resized versions of the 128-pixel source, rather than independent higher-resolution captures.
+
+Each validation or test image has one fixed LR size. Each partition contains exactly 1,250 images in each size group, totaling 5,000 cases per partition. Keeping a fixed assignment makes checkpoint comparisons refer to the same examples. Since the faces are already aligned, this setup does not evaluate face detection or unconstrained alignment.
+
+\section{Natural-image retention during adaptation}
+Face-specific training can alter behavior away from the face domain. We therefore interleave face samples with LR patches from the 750-image natural training partition. A frozen copy of \Gbase\ generates retention targets for these patches. This term encourages the adapted generator to preserve its initial natural-image output; it is distinct from matching a natural HR target and does not guarantee that natural-image quality will be unchanged.
+
+\section{Data Validation}
+The preparation pipeline verifies pairing, dimensions, split membership, and asset identity before training. Visual inspection covers representative faces, textures, and small structures at the available LR scale. These checks establish data consistency; the ambiguity caused by information loss remains part of the reconstruction task.
+
+The natural-image comparison uses the 100-image official validation partition. FFHQ examples in the face comparison figure come from the held-out test partition; the adaptation curves use validation metrics. A separate recorded application check uses a DIV2K training-image crop and is identified as a functional illustration. Figure provenance and exact source paths are recorded with the report assets.

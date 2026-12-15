@@ -1,0 +1,480 @@
+{
+  "training_executed": false,
+  "inference_executed": false,
+  "selected_face": {
+    "display_name": "SRGAN-Face",
+    "step": 50000,
+    "run_id": "45341c03c2e84c50ca440e91",
+    "test_report": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/final_report.json",
+    "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+  },
+  "panel_layouts": [
+    {
+      "asset": "baseline_crops.png",
+      "columns": 5,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 44,
+      "image_height": 256
+    },
+    {
+      "asset": "baseline_crops.png",
+      "columns": 5,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 356,
+      "image_height": 256
+    },
+    {
+      "asset": "baseline_crops.png",
+      "columns": 5,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 668,
+      "image_height": 256
+    },
+    {
+      "asset": "face_examples.png",
+      "columns": 4,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 40,
+      "image_height": 256
+    },
+    {
+      "asset": "face_examples.png",
+      "columns": 4,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 376,
+      "image_height": 256
+    },
+    {
+      "asset": "application_example.png",
+      "columns": 3,
+      "cell_width": 768,
+      "gutter_width": 60,
+      "outer_padding": 24,
+      "image_top": 90,
+      "image_height": 512
+    }
+  ],
+  "external_illustrations": {
+    "source": "https://arxiv.org/pdf/1609.04802v5",
+    "authors": "Ledig et al.",
+    "figure": 4,
+    "pdf_page": 5,
+    "extraction": "Original embedded JPEG bytes; no redrawing or relabeling",
+    "use": "Reference architectures only; implementation changes documented in report table"
+  },
+  "sources": [
+    {
+      "path": "docs/research/sources/report_figures/ledig2017_generator.jpg",
+      "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
+      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 upper panel; original embedded JPEG"
+    },
+    {
+      "path": "docs/research/sources/report_figures/ledig2017_discriminator.jpg",
+      "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
+      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 lower panel; original embedded JPEG"
+    },
+    {
+      "path": "docs/research/sources/report_figures/srgan_1609.04802v5.pdf",
+      "sha256": "fb9d65733d75e8332672f06f994fa023082eac50622ec46f62cafcff14a8bc0a",
+      "role": "Downloaded original paper; embedded image source, PDF page 5"
+    },
+    {
+      "path": "local_sr/model_arch.py",
+      "sha256": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+      "role": "Actual Modified SRResNet architecture for comparison table"
+    },
+    {
+      "path": "submission/source/training_executed/srgan/source_models.py",
+      "sha256": "13fb936c4533f495e3a307d9942353d351f36c9858dcbbcd2f250c1e1188ba9b",
+      "role": "Executed discriminator/VGG architecture for comparison table"
+    },
+    {
+      "path": "submission/results/evaluation/quality_summary.json",
+      "sha256": "7164eda6faecc0c9bfc9df62a58b16bbe322da96b28332c5feac3fe169f75fba",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "submission/results/evaluation/benchmark_summary.json",
+      "sha256": "5cbe641d6e43455500d9765e0a02e7f6a1fcacbaa3eac97db26e2d9e00f2ec2e",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "submission/results/srresnet/config.json",
+      "sha256": "6d3767d25854a49f2b1e1f347003045306a07d871f416ffe7a78e9e92f96665d",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "submission/results/srgan/config.json",
+      "sha256": "50d9efd5452b5efcb19c06e255f3d490f7058b6b6c0751b072491a0be6dfd1e6",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/config.json",
+      "sha256": "c5c34efd24f1e278bbb88d4150e98d2e6cfe828d4ac28b6a55bc58bbfad34c32",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/face_workflow.py",
+      "sha256": "819449f4563f84d11cbff47239bd4b58cbd6a0cab1a299f8b6b64429cf3bf234",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/face_models.py",
+      "sha256": "022ca161c85f3c4396c90650a8849fd9d28ca2338ef33369f7acbfd93bb5fd9b",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/continue_50k/config.json",
+      "sha256": "fd21585e5749f13e4ff165a4fa2b841ae4a66a07d501c61a85fd80c55e6e8006",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/continue_50k/policy.py",
+      "sha256": "387db1ece5c6866af7b189898975e61c304b3626fa1058416f982f35d8c0c2c4",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "training/face_sr/continue_50k/continuation.py",
+      "sha256": "bc7b3e0623e851ff89c2fea87ccff740260621f62e89ceb3a27e7ee29791c71e",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/manifest.json",
+      "sha256": "f2603a4259319b1333be08df5094e46aa58a00dfb2a6e917a6d785fde7926735",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "outputs/local_web_checks/face50k_20261213T170406Z/summary.json",
+      "sha256": "87bfb5fd840b491c1e29e8fcc438b9534fa6983ce4abcb5fd11f086e09eae399",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "outputs/local_web_validation/face50k_default_20261214/browser.json",
+      "sha256": "bbccd7121f57c9b0484f51629e837b49b937e6e699e17e8f242294f57347a291",
+      "role": "Reported metric, configuration, or implementation evidence"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_quality_curves.png",
+      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb",
+      "role": "Recorded baseline internal-50 learning curves"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_loss_lr.png",
+      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238",
+      "role": "Recorded baseline internal-50 learning curves"
+    },
+    {
+      "path": "submission/results/srresnet/history.json",
+      "sha256": "d429483355dbce1d2988e10f6a4c2944bc66b54be33d578136fc525c4717802e",
+      "role": "Original recorded training/validation history; report chart layout only"
+    },
+    {
+      "path": "submission/results/srgan/history.json",
+      "sha256": "bfdf74575bc6794f26330c4ff6b28832cb2bf9d6e8b8964e8cb5cc95971bce08",
+      "role": "Original recorded training/validation history; report chart layout only"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/input.png",
+      "sha256": "ae82bc806780bd7b96454360c31284587a1b93cb3713763f521c8c0f7ca6177a",
+      "role": "Official validation 0801, stored input center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/bicubic.png",
+      "sha256": "6c042adf1688e7c1ebcdd07fa53aa94420a58245bdce045dcad4c44c6c684789",
+      "role": "Official validation 0801, stored bicubic center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/srresnet.png",
+      "sha256": "e0b891252f8ea4fae5e31636bf9299c3134bd8e876e47de9204a4367fcedf7c1",
+      "role": "Official validation 0801, stored srresnet center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/srgan.png",
+      "sha256": "1bbf0e2049abbd34e5e832db7d709ba78c8522b54eb49b19f5a9b3b0c916dffe",
+      "role": "Official validation 0801, stored srgan center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/hr.png",
+      "sha256": "5daf0de0a44ee75f91fd75368fbf40116ef27923af725f7e314d156627b694d2",
+      "role": "Official validation 0801, stored hr center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/input.png",
+      "sha256": "0dd9ff98d5f048566195e9c74170c1d7edeb704db9c40cf2372ee7f5b46d6c01",
+      "role": "Official validation 0860, stored input center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/bicubic.png",
+      "sha256": "6ef512c11a27f023cf137e2637b9af0511789f8adb07f68fa85dcc3779164e1f",
+      "role": "Official validation 0860, stored bicubic center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/srresnet.png",
+      "sha256": "3dce47cfdbce688c3f608e2cc70ed5ae753df7d83ac175b83788a5021ac1c9d4",
+      "role": "Official validation 0860, stored srresnet center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/srgan.png",
+      "sha256": "3b386a79921bf02a485b43dac2414003853f33962a8cd5066558430bc839e916",
+      "role": "Official validation 0860, stored srgan center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/hr.png",
+      "sha256": "4d826768b07a588c5685c5793fd487008a506dab9e00c8f1391c30005c103f6b",
+      "role": "Official validation 0860, stored hr center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/input.png",
+      "sha256": "6a2d39061da288bdbe9ff0e17b2cf4c658eb33cf271c61fd9083a6ee7605eae1",
+      "role": "Official validation 0900, stored input center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/bicubic.png",
+      "sha256": "c8adaabfa4368a41836c39e7ed0815af03da30c14b9ecbca995e90d99f4382eb",
+      "role": "Official validation 0900, stored bicubic center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/srresnet.png",
+      "sha256": "bfcaa537fe110ee46ea7a66c757323d01854ab27f05ad5e6c0e2922616205dd7",
+      "role": "Official validation 0900, stored srresnet center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/srgan.png",
+      "sha256": "48ece8018ed931d58e5d01f771292439643375366397772c25dac044360e1e99",
+      "role": "Official validation 0900, stored srgan center crop"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/hr.png",
+      "sha256": "52da8698a27e20cfaea2b3c3f526c0aa4dd772208f5a96445df2285482cb2bd4",
+      "role": "Official validation 0900, stored hr center crop"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65000_lr12.png",
+      "sha256": "8c4aa8844d74366ebd71fa46bbde4da542fe0cdc8f387ca79015062e19e06789",
+      "role": "Saved FFHQ test comparison 65000, selected50k; image-only crops, separate labels"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65003_lr32.png",
+      "sha256": "0db306fdde5f893ca3dd26dccbffc03db6a284adf16f1708e3b2ce85f4672406",
+      "role": "Saved FFHQ test comparison 65003, selected50k; image-only crops, separate labels"
+    },
+    {
+      "path": "outputs/local_web_validation/face50k_default_20261214/browser.png",
+      "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15",
+      "role": "Current functional UI screenshot with API fixtures; NOT quality evidence"
+    },
+    {
+      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/input.png",
+      "sha256": "16f325a737635a09eb6fe41dd74fcc18543d5a37aa8fa9158c998fb2e472b944",
+      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
+    },
+    {
+      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/srgan.png",
+      "sha256": "450c90c96c6a7a2e653ef28045b849a9afd201606e7e8e79f5640fcc2001fe34",
+      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
+    },
+    {
+      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/srgan_face50k.png",
+      "sha256": "de98ff4dd9a31c89f513ce5ea68bcbaffec354dd47575a43d97756e6c1facb25",
+      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
+    },
+    {
+      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/metadata.json",
+      "sha256": "12d8ec055da12b5501cc5227f6c422f84669e2b5d5a7ac8409dcc7d7781a188c",
+      "role": "Recorded real HTTP job provenance, not a new inference"
+    },
+    {
+      "path": "tools/check_face50k_web.py",
+      "sha256": "839f4dd901858862c18976f37fc768e8109f4aa43fe68137a06f2e2ffde3484e",
+      "role": "Application crop provenance; script not executed for report"
+    },
+    {
+      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/baseline_validation/complete.json",
+      "sha256": "828b8959b3927d5a35aad08ee6c183c24b3f6d59fd9dbc209228141bd843ddcd",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0005000/complete.json",
+      "sha256": "5caf8627a56487a291e47def3697362ceaf647da6571a5686a5f7ddceec72938",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0010000/complete.json",
+      "sha256": "8a4063e938704521e19f83454fe5c96a78a02b6f39f693b83d6a3c7e3606bd94",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0015000/complete.json",
+      "sha256": "1f001b778f46779adafb58f4d19dd4a44afd7a70ebcef835c96b1fa86b9ffcd3",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0020000/complete.json",
+      "sha256": "f8572ae8925167c209f6928af4597e4932a1a06c835cf4e82ed0fb222d27ca5a",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0025000/complete.json",
+      "sha256": "baa81bcee16678c5a0811d466235298d100555a2502d146a55164982d984eb2e",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0030000/complete.json",
+      "sha256": "fcc4f2a922e1de26d1ab6b4d6af64e41d581701388bbc0e5963bcc9fe675df21",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0035000/complete.json",
+      "sha256": "d74c597cef3459f920ff07659478e49c71183320b92a2057c9cb0874293d58ef",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0040000/complete.json",
+      "sha256": "a455e598398f9bcf703f96482f862274933cdd728749e046179052d40926575e",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0045000/complete.json",
+      "sha256": "952d80ddf9bd2bc99bcc947bd4d6eb4cc92390a0eb71089e1a9dd62068bfdb10",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0050000/complete.json",
+      "sha256": "f82ea166bb56b107436b5110b8ece0b31af7e414ba5c3bfd7731e7caa0844c75",
+      "role": "Recorded face/natural validation metrics; no re-evaluation"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/final_report.json",
+      "sha256": "b9c3c53ec9aa89064391cf4e6cf836864790ad592167f2f6e62d2b68c9457dcd",
+      "role": "Completed selected50k final test; selection uses validation only"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/analysis.json",
+      "sha256": "ba69be0c13ca0028b775a0bf3a507f8dd9cbc7026810363043000f6d8d24abf1",
+      "role": "Prior intake audit of CSV means, selection, hashes and checkpoints"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/complete.json",
+      "sha256": "2181052166a876af3b4d1b36416553d005965d6876294d850c669f23ca5c66a6",
+      "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/face_per_case.csv",
+      "sha256": "d7970760c9d91c904febd55f86f3b78ca82ac4ab9eb28809451fe92c4061d02e",
+      "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/natural_per_image.csv",
+      "sha256": "a24192cfa816b4e89acc915d8c0768323eaf5a63f19676ea69405ddac7510859",
+      "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/complete.json",
+      "sha256": "e9cf0d275cb20f7da2ec056436823c42c9d038c0054834b44bfd9ae3e40ca450",
+      "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/face_per_case.csv",
+      "sha256": "e9fbc368adf6907bb643fa28b3ad40d3dcf91648311692c4878b8ce2d7225b43",
+      "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/natural_per_image.csv",
+      "sha256": "e8c301f572dc37566c95d4137e642f0802066186854cf143818602f202ac18ea",
+      "role": "Existing final evaluation data; no model execution"
+    }
+  ],
+  "assets": [
+    {
+      "name": "application_example.png",
+      "sha256": "c4d30823bd9a8849ad3f495735b5f665e698f9eb062d3bfdfa212ab31a065322",
+      "bytes": 1246961
+    },
+    {
+      "name": "application_pipeline.pdf",
+      "sha256": "48f6609417f39a4750ce4ed799186247fd713d78e4148b463849ebe3168ae7c5",
+      "bytes": 13047
+    },
+    {
+      "name": "baseline_crops.png",
+      "sha256": "a856c9ea7af5f601b1210c269455c03723dd2d4661b46fbc010273045c7906ab",
+      "bytes": 1353988
+    },
+    {
+      "name": "face_examples.png",
+      "sha256": "e5de388aed0801ff17ffb5c4ad5666ca4808a0099d32189165bb535cf065b38a",
+      "bytes": 206888
+    },
+    {
+      "name": "face_tradeoff.pdf",
+      "sha256": "474725cb0f0f8afe189c9b2d9f318a69936d211adae83d40171bd560f5a4d285",
+      "bytes": 15249
+    },
+    {
+      "name": "generator_architecture.pdf",
+      "sha256": "a03dc6de9bc723f90156c5399cef39e3337db0fae960dd90de435155f31f1e72",
+      "bytes": 26431
+    },
+    {
+      "name": "hust_logo.png",
+      "sha256": "e34cc79011c2b2a3091aaaedc6525daef57ba7a94144f8474c6afd999ed23fae",
+      "bytes": 19399
+    },
+    {
+      "name": "srgan_reference_discriminator.jpg",
+      "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
+      "bytes": 179498
+    },
+    {
+      "name": "srgan_reference_generator.jpg",
+      "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
+      "bytes": 152579
+    },
+    {
+      "name": "training_loss_lr.png",
+      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238",
+      "bytes": 229012
+    },
+    {
+      "name": "training_loss_report.pdf",
+      "sha256": "b33557ba05381fd6ff06e4c29df4810397ae8385811b6b3d899d95ad42af0721",
+      "bytes": 18541
+    },
+    {
+      "name": "training_quality_curves.png",
+      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb",
+      "bytes": 281959
+    },
+    {
+      "name": "training_quality_report.pdf",
+      "sha256": "97d11aee632e597741d8d8b3666117bc2015abc46f4127678a47be94f9c6c58c",
+      "bytes": 23443
+    },
+    {
+      "name": "training_roles.pdf",
+      "sha256": "a4c9c62ca6d93d6e01d7f49d2ad3417ce7533b47cf1fda18a6d78ed33e7fd7ec",
+      "bytes": 27380
+    },
+    {
+      "name": "web_interface.png",
+      "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15",
+      "bytes": 104462
+    }
+  ],
+  "logo": {
+    "source": "https://hust.edu.vn/uploads/sys/logo-dhbk-1-02_130_191.png",
+    "publisher": "Hanoi University of Science and Technology",
+    "accessed": "2026-12-13",
+    "use": "Unmodified institutional cover emblem"
+  }
+}

@@ -1,0 +1,99 @@
+def grad_norm_finite(net):
+    values=[p.grad for p in net.parameters() if p.grad is not None]
+    assert values, 'Không có gradient.'
+    norm=torch.stack([v.detach().norm() for v in values]).norm()
+    finite=torch.stack([torch.isfinite(v).all() for v in values]).all()
+    norm_value,finite_value=torch.stack((norm,finite.to(norm.dtype))).detach().cpu().tolist()
+    assert finite_value==1 and math.isfinite(norm_value) and norm_value>0, 'Gradient NaN/Inf hoặc bằng0.'
+    return norm_value
+
+def train_pair(lr,hr):
+    # Loss and optimization semantics from the pinned BasicSR source.
+    # Existing G with BN and D96 are retained; no EMA.
+    # G/D stay train throughout; only D parameters are frozen in the G phase.
+    G.train();D.train();VGG.eval()
+    optimizer_G.zero_grad(set_to_none=True)
+    optimizer_D.zero_grad(set_to_none=True)
+    D.requires_grad_(False)
+    try:
+        sr=G(lr)  # Single G forward, shared with D after detach.
+        with torch.no_grad():features_hr=VGG(hr)
+        features_sr=VGG(sr)
+        content=F.l1_loss(features_sr,features_hr)
+        pixel=F.l1_loss(sr,hr)
+        fake_for_G=D(sr)
+        adv=bce(fake_for_G,torch.ones_like(fake_for_G))
+        total=LAMBDA_PIXEL*pixel+LAMBDA_CONTENT*content+LAMBDA_ADV*adv
+        assert torch.stack([torch.isfinite(v) for v in [pixel,content,adv,total]]).all().item()
+        total.backward();gn=grad_norm_finite(G)
+        assert all(p.grad is None for p in D.parameters())
+        assert all(p.grad is None for p in VGG.parameters())
+        optimizer_G.step()
+        pixel_value,content_value,adv_value,total_value=torch.stack((pixel,content,adv,total)).detach().cpu().tolist()
+        optimizer_G.zero_grad(set_to_none=True)
+        del features_sr,features_hr,fake_for_G,pixel,content,adv,total
+        # Use the same generated SR values, detached, as the reference does.
+        D.requires_grad_(True)
+        optimizer_D.zero_grad(set_to_none=True)
+        real=D(hr)
+        loss_real=bce(real,torch.ones_like(real))
+        assert torch.isfinite(loss_real)
+        loss_real.backward()
+        fake=D(sr.detach())
+        loss_fake=bce(fake,torch.zeros_like(fake))
+        assert torch.isfinite(loss_fake)
+        loss_fake.backward()
+        dn=grad_norm_finite(D)
+        assert all(p.grad is None for p in G.parameters())
+        optimizer_D.step()
+        scheduler_G.step();scheduler_D.step()
+        real_value,fake_value,real_probability,fake_probability=torch.stack((
+            loss_real.detach(),loss_fake.detach(),real.detach().sigmoid().mean(),
+            fake.detach().sigmoid().mean())).cpu().tolist()
+        result={'loss_D':real_value+fake_value,
+            'loss_D_real':real_value,'loss_D_fake':fake_value,
+            'loss_pixel':pixel_value,'loss_content':content_value,'loss_adv':adv_value,'loss_G':total_value,
+            'weighted_pixel':LAMBDA_PIXEL*pixel_value,'weighted_content':LAMBDA_CONTENT*content_value,
+            'weighted_adv':LAMBDA_ADV*adv_value,
+            'D_grad_norm':dn,'G_grad_norm':gn,
+            'D_train_real_probability':real_probability,
+            'D_train_fake_probability':fake_probability}
+    finally:
+        D.requires_grad_(True)
+        optimizer_G.zero_grad(set_to_none=True);optimizer_D.zero_grad(set_to_none=True)
+    return result
+
+def snapshot(net):return {k:v.detach().cpu().clone() for k,v in net.state_dict().items()}
+
+# Chạy1 cặp optimizer thật để kiểm tra cả allocation của Adam, rồi rollback.
+# Không được chạy cell này khi epoch training đang dở.
+assert not training_incomplete
+preflight_ready=False
+before_rng=rng_state()
+backup_G,backup_D=snapshot(G),snapshot(D)
+backup_og=copy.deepcopy(cpu_tree(optimizer_G.state_dict()))
+backup_od=copy.deepcopy(cpu_tree(optimizer_D.state_dict()))
+backup_sg=copy.deepcopy(scheduler_G.state_dict());backup_sd=copy.deepcopy(scheduler_D.state_dict())
+try:
+    torch.cuda.reset_peak_memory_stats()
+    test=next(iter(train_loader))
+    VGG.to(DEVICE)
+    values=train_pair(test['lr'].to(DEVICE),test['hr'].to(DEVICE))
+    assert math.isclose(values['loss_G'],sum(values[k] for k in ['weighted_pixel','weighted_content','weighted_adv']),rel_tol=1e-5,abs_tol=1e-6)
+    assert math.isclose(values['loss_D'],values['loss_D_real']+values['loss_D_fake'],rel_tol=1e-6)
+    peak=torch.cuda.max_memory_allocated()/2**30
+    print('Batch32 preflight:',values,'| peak allocated GiB:',round(peak,2))
+finally:
+    G.load_state_dict(backup_G);D.load_state_dict(backup_D)
+    optimizer_G.load_state_dict(backup_og);optimizer_D.load_state_dict(backup_od)
+    scheduler_G.load_state_dict(backup_sg);scheduler_D.load_state_dict(backup_sd)
+    optimizer_G.zero_grad(set_to_none=True);optimizer_D.zero_grad(set_to_none=True)
+    G.eval();D.eval();D.requires_grad_(True)
+    restore_rng(before_rng)
+    assert all(torch.equal(v.detach().cpu(),backup_G[k]) for k,v in G.state_dict().items())
+    assert all(torch.equal(v.detach().cpu(),backup_D[k]) for k,v in D.state_dict().items())
+    assert scheduler_G.state_dict()==backup_sg and scheduler_D.state_dict()==backup_sd
+    del backup_G,backup_D,backup_og,backup_od,backup_sg,backup_sd
+    torch.cuda.empty_cache()
+preflight_ready=True
+print('Preflight rollback xong, epoch/update của lượt train chưa tăng.')

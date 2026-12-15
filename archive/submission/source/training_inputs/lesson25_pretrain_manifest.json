@@ -1,0 +1,47 @@
+{
+  "archive": {
+    "bytes": 86228454,
+    "path": "deliverables/kaggle/lesson25_best995k_pretrain_input.zip",
+    "sha256": "1940711f0a77768c42e2c249b7dc6acb993874286f8658fa27044f8f25978d28"
+  },
+  "contains": "Generator weights, existing validation evidence and optional frozen VGG features. No dataset or GAN resume state.",
+  "files": {
+    "baseline_metrics.json": {
+      "bytes": 748,
+      "sha256": "a75b89808753d615fe1bf3760242cfc0902ad616c2cac478df87e8c08028c740"
+    },
+    "baseline_per_image.csv": {
+      "bytes": 4351,
+      "sha256": "3fdf35615c03d55d7c9ba920a53d7d1d7660fb51b8cc3c67d24adf4b8f5da0fe"
+    },
+    "best.pt": {
+      "bytes": 6093573,
+      "sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+    },
+    "bicubic.json": {
+      "bytes": 10098,
+      "sha256": "9cea7bdf78660c577c37f6862057ded6f5baf6ec5e58ec1a159132ed831fde9b"
+    },
+    "split.json": {
+      "bytes": 10462,
+      "sha256": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48"
+    },
+    "vgg19_conv5_4.pt": {
+      "bytes": 80106755,
+      "sha256": "89b9f3829dfc2d9ec1938a8c6f66f62f5b9f9e68cec903b4c3beb853d711f3b8"
+    }
+  },
+  "kind": "lesson25_pretrain_input_v1",
+  "manifest_sha256": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48",
+  "source_checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
+  "source_logical_run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7",
+  "source_step": 995000,
+  "vgg_reference": {
+    "conversion": "Keep features indices0..34 and remove the features. key prefix. Tensor values unchanged.",
+    "feature_tensor_count": 32,
+    "inference_or_training_executed": false,
+    "original_bytes": 574673361,
+    "original_sha256": "dcbb9e9dad569fff7a846263a77324fc34978fea2bfb039c012d710e1776ae44",
+    "url": "https://download.pytorch.org/models/vgg19-dcbb9e9d.pth"
+  }
+}

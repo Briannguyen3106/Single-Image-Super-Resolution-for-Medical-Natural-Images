@@ -1,0 +1,24 @@
+% !TEX root = ../main.tex
+\chapter{Conclusion}
+\label{ch:conclusion}
+The project implements $\times4$ natural-image super-resolution from paired data and training to evaluation and web deployment. On 100 DIV2K images, SRResNet has the highest PSNR/SSIM and SRGAN the lowest LPIPS. SRGAN-Face completes 50k fine-tuning updates and reduces NME by 40.1\% on 5,000 held-out faces, while face LPIPS increases by 55.1\%. These results support different priorities, summarized in Table~\ref{tab:selection_summary}, rather than a universally best model. The adapted default prioritizes facial structure; identity preservation and correct recovery of every detail are not established.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Strengths, limitations, and conditional uses supported by the available evidence. No image-class ranking or medical evaluation was performed.}
+\label{tab:selection_summary}
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+Method & Observed strength & Main limitation & Supported use \\
+\midrule
+Bicubic & Lowest measured latency; no learned weights & Soft output; weakest LPIPS & Fast resizing or a conventional reference \\
+SRResNet & Best DIV2K PSNR/SSIM & Smoother texture in examples & Bicubic-degraded natural images when paired fidelity is the priority \\
+SRGAN & Best DIV2K LPIPS; stronger illustrated texture & Generated detail may differ from HR & Natural-image viewing when the perceptual trade-off is acceptable \\
+\Gface & Better test-face NME and PSNR/SSIM & Worse face/natural LPIPS; smoother texture & Images with faces when structure is prioritized; tested on aligned FFHQ faces \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For fixed architecture and scale, generator arithmetic and full-image activation storage grow with input area. The learned checkpoints share the same theoretical inference cost, while SRGAN needs additional networks during training. Tiling controls the processed GPU region while keeping the full output in host memory. The recorded RTX 2050 measurements characterize baseline latency and memory; the application provides upload, comparison, and PNG export.
+
+The remaining delivery tasks are a standardized SRGAN-Face latency/memory benchmark and synchronization of the packaged source/checkpoints. Text, regular structures, unknown degradation, and medical images require their own evidence before suitability can be claimed. Controlled loss comparisons, broader degradation testing, and human assessment would extend the present conclusions.

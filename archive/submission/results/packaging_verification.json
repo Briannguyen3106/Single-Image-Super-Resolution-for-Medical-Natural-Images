@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-10",
+  "scope": "packaging on development machine; no new training or model inference",
+  "source_imported": "submission\\source\\local_sr\\app.py",
+  "default_methods": [
+    "srresnet",
+    "srgan",
+    "bicubic"
+  ],
+  "packaged_checkpoints_exist": true,
+  "face_modules_loaded": false,
+  "unittest": {
+    "command": "python -X utf8 -m unittest discover -s tests -p 'test_local_sr*.py' -v",
+    "cwd": "submission/source",
+    "total": 20,
+    "passed": 17,
+    "skipped": 3,
+    "failed": 0,
+    "process_exit_code": 0
+  },
+  "first_pass": {
+    "manifest_files_verified": 86,
+    "hash_failures": 0,
+    "broken_markdown_links": 0,
+    "python_and_notebook_ast": "pass",
+    "split_ids_equal_to_executed_runs": true
+  },
+  "not_checked": [
+    "clean machine installation",
+    "new real-model inference",
+    "latency/memory benchmark",
+    "final report/slides completeness"
+  ]
+}

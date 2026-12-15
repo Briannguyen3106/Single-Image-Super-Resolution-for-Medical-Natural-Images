@@ -1,0 +1,8 @@
+{
+  "input_zip": "deliverables\\kaggle\\face_sr_inputs.zip",
+  "bytes": 795854042,
+  "sha256": "d84bb1c78e9a1e99f7242e9bbe1134adca7f07faa13d512226519affa4247abd",
+  "strict_loads": true,
+  "training": false,
+  "inference": false
+}

@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "selectionsChecked": 7,
+  "methods": [
+    "srresnet",
+    "srgan",
+    "bicubic"
+  ],
+  "defaultSRGAN145k": true,
+  "textTrialAbsent": true,
+  "hrLast": true,
+  "downloads": 4,
+  "widths100": [
+    1024.000015258789,
+    1024.000015258789,
+    1024.000015258789,
+    1024.000015258789,
+    1024.000015258789
+  ],
+  "widths200": [
+    2048.000030517578,
+    2048.000030517578,
+    2048.000030517578,
+    2048.000030517578,
+    2048.000030517578
+  ],
+  "syncedScroll": true,
+  "faceUIAbsent": true,
+  "errors": [],
+  "scope": "Real Chrome, production HTML/JS/CSS, API fixtures; no model inference"
+}

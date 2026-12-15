@@ -1,0 +1,7 @@
+{
+  "hr": "/kaggle/input/datasets/briannguyen3106/lesson24-div2k-bicubic-x4-fresh-input/DIV2K_train_HR",
+  "lr": "/kaggle/input/datasets/briannguyen3106/lesson24-div2k-bicubic-x4-fresh-input/DIV2K_train_LR_bicubic/X4",
+  "catalog_sha256": "09c150946576608221c5f6fc970edbb576bec298e15abb3d8641cb05430aa12e",
+  "identity_basis": "trusted supplied DIV2K package; no runtime content/header audit",
+  "training_storage": "lossless_uint8_npy_mmap_on_demand"
+}

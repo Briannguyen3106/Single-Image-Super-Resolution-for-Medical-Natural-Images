@@ -1,0 +1,23 @@
+% !TEX root = ../main.tex
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation}
+Single-image super-resolution (SISR) estimates a high-resolution (HR) image from one low-resolution (LR) observation. Learning-based methods use paired LR--HR examples to estimate missing detail and produce a super-resolved (SR) image.
+
+SISR is ill-posed because multiple HR images can correspond to the same LR observation. A visually sharp reconstruction may contain inaccurate textures or distorted facial features. Reconstruction fidelity, perceptual similarity, and structural consistency therefore provide complementary evaluation criteria.
+
+For a user enlarging a small photo, these differences affect the choice of model. A texture-oriented result can be useful for viewing, while a portrait may call for greater consistency around the eyes, nose, and mouth. The local application lets the user compare these outputs before exporting one.
+
+\section{Objectives and Scope}
+This project implements $\times4$ single-image super-resolution for RGB natural images in the Application Track of IT3320E. Experiments use paired DIV2K images, with FFHQ128 for an additional face-specific adaptation. Medical images are outside the experimental scope.
+
+The objective is to examine how reconstruction, perceptual, and adversarial learning affect image quality and deployment performance.
+
+\section{Project Contributions}
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Model implementation and training.} We train Modified SRResNet with L1 loss, then initialize SRGAN from this generator. SRGAN training alternates generator and discriminator updates and combines pixel, VGG-feature, and adversarial objectives.
+\item \textbf{Experimental comparison.} We compare Bicubic, SRResNet, and SRGAN on DIV2K using PSNR, SSIM, LPIPS, and aligned examples to analyze the trade-off between reconstruction fidelity and perceptual similarity.
+\item \textbf{Face-structure adaptation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k cumulative updates and evaluate structural and perceptual trade-offs on held-out faces and natural images.
+\item \textbf{End-to-end application.} We deploy the trained generators in a local web application and measure inference latency and memory consumption on an RTX 2050, including the default SRGAN-Face checkpoint.
+\end{enumerate}

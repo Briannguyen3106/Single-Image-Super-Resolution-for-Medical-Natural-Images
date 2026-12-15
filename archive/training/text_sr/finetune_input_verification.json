@@ -1,0 +1,18 @@
+{
+  "actual_input_packages_verified": true,
+  "filtered_train": 37386,
+  "filtered_validation": 5429,
+  "validation_source_images": 512,
+  "div_train_images": 750,
+  "div_val_images": 50,
+  "generator_bytes": 6093893,
+  "fingerprints": {
+    "hiertext_signature": "a99214986291da8b13b5c05bae297deeb1247054ee5a524e19cd03bc96b9117a",
+    "g_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33",
+    "div2k_split_sha256": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48",
+    "div2k_inventory_sha256": "f06d25caed7eafb89b19f4060db8cc9f19fa1c7d72ada538513c33447efcff03",
+    "exclusions_sha256": "30b8dafd933257127e9124608b5913f86a1538293578b4a24c48e432d398ecf9"
+  },
+  "training_executed": false,
+  "model_inference_executed": false
+}

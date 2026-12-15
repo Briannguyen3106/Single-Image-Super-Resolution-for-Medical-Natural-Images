@@ -1,0 +1,38 @@
+{
+  "notebook": "training\\face_sr\\srgan_face_finetune_kaggle.ipynb",
+  "sha256": "8619105b1c113ea55bfb61167343189d6cacf3590a351ae344b44d8cbf432747",
+  "source_hashes": {
+    "face_data.py": "b747f1b18ef70b675479b361b530f9cf2652c677279ac74fc1be289c995fefa1",
+    "face_models.py": "022ca161c85f3c4396c90650a8849fd9d28ca2338ef33369f7acbfd93bb5fd9b",
+    "face_evaluation.py": "77e2da62376fca87e955beb40e66a378d792bbba8d4ad17609a6ffdbfd60f498",
+    "face_workflow.py": "819449f4563f84d11cbff47239bd4b58cbd6a0cab1a299f8b6b64429cf3bf234",
+    "model_arch.py": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+    "fan68_arch.py": "14ac257b0e3d82eae747ad2f4bdbd3d761b00ab0aaf6c11b1f25beeee331e5c0",
+    "fan98_arch.py": "bfac515218b46ca1b8be0a96cb573297f4d157c9bc07e1062857ce4963be12d9",
+    "LICENSE.BasicSR.txt": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415",
+    "LICENSE.FAN.txt": "cc001863f05fce94105ec8488ee55a273e1a85bffc788920705c63f2e7aeac0f",
+    "LICENSE.FaceXLib.txt": "db131d6ba4392941108e6adea4216475221b30accd1f59c20f69de619fd39fd8"
+  },
+  "code_cells_parsed": 4,
+  "notebook_executed": false,
+  "pretrained_forward_executed": false,
+  "training_executed": false,
+  "audit": {
+    "status": "passed",
+    "notebook": "training\\face_sr\\srgan_face_finetune_kaggle.ipynb",
+    "notebook_sha256": "8619105b1c113ea55bfb61167343189d6cacf3590a351ae344b44d8cbf432747",
+    "code_cells_parsed": 4,
+    "embedded_sources_match": true,
+    "offline_asset_members_sha256_checked": 214,
+    "input_zip_sha256": "d84bb1c78e9a1e99f7242e9bbe1134adca7f07faa13d512226519affa4247abd",
+    "input_zip_bytes": 795854042,
+    "official_validation_pairs": 100,
+    "FAN68_FAN98_strict_loaded": true,
+    "VGG_LPIPS_strict_loaded": true,
+    "tensor_contract_tests": 10,
+    "notebook_cells_executed": false,
+    "pretrained_model_forward_executed": false,
+    "training_executed": false,
+    "T4_runtime_verified": false
+  }
+}

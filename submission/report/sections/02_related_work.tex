@@ -1,0 +1,39 @@
+% !TEX root = ../main.tex
+\chapter{Related Work}
+\label{ch:related}
+
+\section{Interpolation and Reconstruction-Based Super-Resolution}
+Bicubic interpolation estimates output values from neighboring input pixels. It is fast, deterministic, and requires no training data. We include Pillow's Bicubic resize as a practical lower-cost reference. Its role is to establish whether a learned model adds value beyond a conventional resize; it does not estimate missing scene detail from a learned image distribution.
+
+Residual convolutional models provide a learnable alternative. SRResNet and SRGAN were introduced by Ledig et al.~\cite{ledig2017}. Residual connections allow a block to learn a correction to its input representation. For spatial enlargement, sub-pixel convolution, introduced by Shi et al.~\cite{shi2016}, rearranges feature channels into a higher-resolution grid. These ideas support a generator that performs most feature extraction at LR resolution before upsampling.
+
+We use BasicSR's Modified SRResNet implementation at a fixed source revision~\cite{basicsr}. It contains 16 residual blocks without batch normalization and uses a bilinearly upsampled image skip connection. This implementation differs from the original SRResNet architecture. The same generator topology is retained in the reconstruction, adversarial, and face-adapted models.
+
+\section{Perceptual and Adversarial Super-Resolution}
+A pixel objective rewards numerical agreement with a paired HR target. Where the LR observation is ambiguous, optimizing an average error can favor smoother estimates over a specific detailed texture. Feature-based perceptual losses compare learned representations rather than only corresponding pixels. Johnson et al.~\cite{johnson2016} showed how a fixed pretrained feature network can provide an objective for image transformation and super-resolution.
+
+SRGAN combines a content objective with an adversarial signal from a discriminator~\cite{ledig2017}. In our implementation, a frozen VGG19 feature extractor supplies the perceptual term, while a trainable discriminator distinguishes generated patches from HR patches. The generator is encouraged to reconstruct the paired image and produce locally plausible detail. This introduces competing objectives, so a lower pixel error is not assumed to accompany better perceptual scores.
+
+LPIPS compares images using calibrated deep features~\cite{zhang2018}. We use it alongside PSNR and SSIM, rather than treating any one measure as a complete description of quality. VGG-based training loss and LPIPS evaluation have different networks and roles: the former supplies gradients during training; the latter measures a difference after a checkpoint is produced.
+
+\section{Structure-Aware Face Super-Resolution}
+Small faces expose a limitation of texture-oriented reconstruction: additional apparent detail can coexist with displaced eyes, nose, or mouth. Super-FAN integrates facial alignment and super-resolution using heatmap supervision~\cite{bulat2018}. It motivates using the response of a landmark network as a structural learning signal.
+
+Our extension, named \Gface\ for presentation, adapts this idea to the existing $\times4$ generator. The name identifies a face-adapted checkpoint, not a new network architecture. We freeze a 68-point FAN and compare its SR and HR heatmaps during training; an independent 98-point network supplies the evaluation proxy. We do not reproduce Super-FAN's full architecture or joint optimization. Keeping the existing generator also avoids adding a separate face-restoration network to the deployed inference path.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Method choices and their roles in this project.}
+\label{tab:method_roles}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Approach & Main purpose & Project use \\
+\midrule
+Bicubic & Resize using a fixed interpolation rule & Non-learned reference \\
+SRResNet & Learn paired reconstruction & L1-trained baseline and GAN initialization \\
+SRGAN & Add perceptual and adversarial supervision & Perceptual baseline \\
+\Gface & Encourage facial structural consistency & Generator-only fine-tuning \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Table~\ref{tab:method_roles} summarizes the methods evaluated in this project. Their relative performance is assessed using reconstruction, perceptual, and facial-structure measures in Chapter~\ref{ch:results}.

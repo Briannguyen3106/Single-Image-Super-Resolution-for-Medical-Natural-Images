@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "notebook": "training\\face_sr\\continue_50k\\srgan_face_continue_20k_to50k_kaggle.ipynb",
+  "notebook_sha256": "f62cb874f7d978fa529ac10dd4846d06123cd636436f99ba14f0b1745a6a6d96",
+  "code_cells_parsed": 4,
+  "contract_tests": 8,
+  "parent_step": 20000,
+  "parent_cursor": 20002,
+  "parent_sha256": "dbff79d8613381ecc0db0f667f8c0581594ebc044203893366a91638d2c61657",
+  "Adam_state_count": 74,
+  "Adam_steps": [
+    20000
+  ],
+  "parent_model_strict_loaded": true,
+  "parent_start_score": 0.844504827156175,
+  "parent_20k_passes_new_selection": true,
+  "offline_assets_unchanged_sha256": "d84bb1c78e9a1e99f7242e9bbe1134adca7f07faa13d512226519affa4247abd",
+  "target_step": 50000,
+  "additional_updates": 30000,
+  "lr_start": 1e-06,
+  "lr_end": 5e-07,
+  "notebook_cells_executed": false,
+  "pretrained_forward_executed": false,
+  "optimizer_step_executed": false,
+  "training_executed": false,
+  "T4_continuation_runtime_verified": false
+}

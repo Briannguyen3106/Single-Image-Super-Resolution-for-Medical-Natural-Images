@@ -12,36 +12,70 @@ import torch
 from .model_arch import MSRResNet
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / "outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/payload/best.pt"
+
+
+def _checkpoint_path(filename: str, original: str) -> Path:
+    packaged = ROOT / "models" / filename
+    return packaged if packaged.is_file() else ROOT / original
+
+CHECKPOINT = _checkpoint_path("srresnet_best995k.pt", "outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/payload/best.pt")
 CHECKPOINT_SHA256 = "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
 REFERENCE_COMMIT = "b638e0e09efa150293423adab6f47a335fb8cd1a"
+SRGAN_CHECKPOINT = _checkpoint_path("srgan_best145k.pt", "outputs/runs/srgan/d9b48f45ab3d4f64a938b5694b42e2f6/sessions/20261123T030650Z_u0169957/payload/best.pt")
+SRGAN_SHA256 = "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+FACE50K_CHECKPOINT = _checkpoint_path("srgan_face50k.pt", "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/best50k.pt")
+FACE50K_SHA256 = "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+MODEL_SPECS = {
+    "srresnet": {"label": "SRResNet best995k", "checkpoint": CHECKPOINT,
+                 "sha256": CHECKPOINT_SHA256, "step": 995000,
+                 "kind": "lesson24_G_inference", "config_kind": "lesson24_msrresnet_baseline_v1",
+                 "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7"},
+    "srgan": {"label": "SRGAN best145k", "checkpoint": SRGAN_CHECKPOINT,
+              "sha256": SRGAN_SHA256, "step": 145000,
+              "kind": "lesson25_G_inference", "config_kind": "lesson25_msrgan_v1",
+              "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6"},
+    "srgan_face50k": {"label": "SRGAN-Face", "checkpoint": FACE50K_CHECKPOINT,
+                      "sha256": FACE50K_SHA256, "step": 50000,
+                      "kind": "face_sr_G_inference_v1", "config_kind": "face_sr_frozen_geometry_v1",
+                      "run_id": "45341c03c2e84c50ca440e91"},
+}
 
 
 class SRRunner:
-    def __init__(self, device: str | None = None):
+    def __init__(self, device: str | None = None, *, method: str = "srresnet"):
+        self.spec = MODEL_SPECS[method]
+        self.method = method
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model = None
 
     def load(self):
         if self.model is not None:
             return self.model
-        if not CHECKPOINT.is_file():
-            raise RuntimeError("Không tìm thấy checkpoint best995k trong project.")
+        spec = self.spec
+        checkpoint_path = spec["checkpoint"]
+        if not checkpoint_path.is_file():
+            raise RuntimeError(f"Không tìm thấy checkpoint {spec['label']} trong project.")
         digest = hashlib.sha256()
-        with CHECKPOINT.open("rb") as stream:
+        with checkpoint_path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
-        if digest.hexdigest() != CHECKPOINT_SHA256:
-            raise RuntimeError("Checkpoint không khớp SHA256 của best995k đã xác minh.")
-        checkpoint = torch.load(CHECKPOINT, map_location="cpu", weights_only=True)
+        if digest.hexdigest() != spec["sha256"]:
+            raise RuntimeError(f"Checkpoint không khớp SHA256 của {spec['label']} đã xác minh.")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         config = checkpoint.get("config", {})
-        expected = {"kind": "lesson24_msrresnet_baseline_v1", "scale": 4,
-                    "features": 64, "blocks": 16, "precision": "IEEE_FP32",
-                    "ema": False, "reference_commit": REFERENCE_COMMIT}
-        if (checkpoint.get("kind") != "lesson24_G_inference"
-                or checkpoint.get("step") != 995000
+        expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
+                    "precision": "IEEE_FP32", "ema": False, "reference_commit": REFERENCE_COMMIT}
+        if self.method == "srgan":
+            expected.update(pretrain_sha256=CHECKPOINT_SHA256, best_metric="min_mean_LPIPS")
+        elif self.method == "srgan_face50k":
+            expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16,
+                        "run_id": spec["run_id"], "source_G_sha256": SRGAN_SHA256,
+                        "phase": "continue_face20k_to50k_v1",
+                        "parent_checkpoint_sha256": "dbff79d8613381ecc0db0f667f8c0581594ebc044203893366a91638d2c61657"}
+        if (checkpoint.get("kind") != spec["kind"]
+                or checkpoint.get("step") != spec["step"]
                 or any(config.get(key) != value for key, value in expected.items())):
-            raise RuntimeError("Checkpoint không đúng cấu hình Modified SRResNet best995k.")
+            raise RuntimeError(f"Checkpoint không đúng cấu hình {spec['label']}.")
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -85,11 +119,11 @@ class SRRunner:
                 del patch, result
                 done += 1
                 if progress:
-                    progress(done / total, f"Đang xử lý SRResNet · vùng {done}/{total}")
+                    progress(done / total, f"Đang xử lý {self.spec['label']} · vùng {done}/{total}")
         return output
 
     def run(self, image: Image.Image, progress: Callable[[float, str], None]) -> Image.Image:
-        progress(0, "Đang nạp và kiểm tra model best995k…")
+        progress(0, f"Đang nạp và kiểm tra model {self.spec['label']}…")
         self.load()
         pixels = np.asarray(image, dtype=np.uint8)
         plans = [None, 192, 96, 48] if image.width * image.height <= 256 * 256 else [192, 96, 48]
@@ -101,7 +135,7 @@ class SRRunner:
                     del prediction
                 else:
                     result = self.tiled(pixels, core=core, progress=progress)
-                progress(1, "Đã xử lý SRResNet")
+                progress(1, f"Đã xử lý {self.spec['label']}")
                 return Image.fromarray(result)
             except torch.cuda.OutOfMemoryError:
                 if self.device != "cuda" or index == len(plans) - 1:

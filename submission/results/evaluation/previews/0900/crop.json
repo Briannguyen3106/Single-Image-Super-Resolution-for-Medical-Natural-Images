@@ -1,0 +1,10 @@
+{
+  "image_id": "0900",
+  "hr_xyxy": [
+    892,
+    448,
+    1148,
+    704
+  ],
+  "selection": "fixed center LR64x64, before model comparison"
+}

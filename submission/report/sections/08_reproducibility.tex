@@ -1,0 +1,65 @@
+% !TEX root = ../main.tex
+\chapter{Reproducibility and Supporting Material}
+\label{app:repro}
+\section{Report source and evidence}
+This report is organized as a main \LaTeX{} file, one source file per chapter, a bibliography, and a self-contained figure directory. The evidence manifest \texttt{evidence\_manifest.json} records the original paths and SHA256 hashes of copied and generated assets. The accompanying figure script reads stored JSON/CSV and PNG files; it does not train a model, execute notebook cells, or perform new SR inference.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
+\caption{Primary project evidence. Paths are relative to the project root unless noted.}\label{tab:evidence}\\
+\toprule
+Evidence & Location \\
+\midrule
+\endfirsthead
+\toprule Evidence & Location \\
+\midrule\endhead
+Baseline configurations & \sourcepath{submission/results/srresnet/config.json}; \sourcepath{submission/results/srgan/config.json} \\
+Baseline quality & \sourcepath{submission/results/evaluation/quality_summary.json}; \sourcepath{quality_per_image.csv} in the same directory \\
+Benchmark records & \sourcepath{submission/results/evaluation/benchmark_summary.json}; \sourcepath{benchmark_samples.csv} in the same directory \\
+Baseline histories & \sourcepath{submission/results/srresnet/history.json}; \sourcepath{submission/results/srgan/history.json} \\
+Generator implementation & \sourcepath{local_sr/model_arch.py} \\
+Face training implementation & \sourcepath{training/face_sr/face_workflow.py}; \sourcepath{training/face_sr/face_models.py} \\
+Face continuation configuration & \sourcepath{training/face_sr/continue_50k/config.json}; \sourcepath{training/face_sr/continue_50k/policy.py} \\
+Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
+Face test export & \sourcepath{final_report.json} in the run payload; CSVs in \sourcepath{evaluation/baseline_final_test/} and \sourcepath{evaluation/best_final_test/} \\
+Face inference checkpoint & \sourcepath{inference/best50k.pt} in the selected run directory \\
+Current serving source & \sourcepath{local_sr/}; the packaged source predates the updated default \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The selected run directory is \sourcepath{outputs/runs/face_sr/45341c03c2e84c50ca440e91/}. Its payload is under \sourcepath{sessions/intake_20261213T165547Z_a4d50d1e/payload/}. Exact file paths and hashes are also recorded in the evidence manifest.
+
+The baseline inference checkpoints are identified by SHA256 in the submission source manifest. Their digest prefixes are:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+SRResNet & \texttt{be330ce803477c74} \\
+SRGAN & \texttt{3f3902404cb7a366} \\
+SRGAN-Face & \texttt{9c6bdec28ae25b1e}
+\end{tabular}
+\end{center}
+Full digests and the face inference manifest are retained in the project records. Generator provenance must be kept separate from pretrained VGG and FAN asset provenance.
+
+\section{Running the application and building the report}
+The current application starts with the project-root launcher \texttt{start\_local\_web.cmd} and serves at \url{http://127.0.0.1:8765}. It requires the current model files and environment documented in the project setup instructions. The \texttt{submission/} source/checkpoint snapshot predates the updated default, so it must be synchronized before final packaging. Creating this report does not itself update that snapshot.
+
+Build the report from its own directory using pdfLaTeX. T5 encoding preserves the Vietnamese names on the cover, while standard Times-family fonts keep the document portable. XeLaTeX is also supported through a separate font branch. The accompanying \texttt{build.ps1} runs the required passes and preserves the source files. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
+
+\clearpage
+\section{Additional training curves}
+\label{app:training}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{training_loss_report.pdf}
+\caption{Recorded training loss and learning-rate curves. The original definitions and scales differ by stage; cross-stage loss magnitudes are not a model-quality ranking. This figure reproduces saved history only.}
+\label{fig:loss_lr}
+\end{figure}
+
+\clearpage
+\section{Saved application example}
+\label{app:interface}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{application_example.png}
+\caption{Saved real HTTP/CUDA outputs from the current 50k application check: enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K training image 0518; outputs are $768\times512$, and no HR reference was supplied. This illustrates successful end-to-end processing, not held-out quality or a standardized timing benchmark. No new inference was needed to prepare the figure.}
+\end{figure}

@@ -1,0 +1,51 @@
+{
+  "dataset": "DIV2K official validation",
+  "scale": 4,
+  "method": "srgan_face50k",
+  "checkpoint_step": 50000,
+  "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff",
+  "device": "cuda",
+  "tile_core": 192,
+  "halo_lr": 48,
+  "cases": [
+    {
+      "id": "0801",
+      "hr_xyxy": [
+        892,
+        548,
+        1148,
+        804
+      ],
+      "lr_sha256": "18af746fa8a2e1f7542f2ed9bb48a7ba687157407d2ed674948f47b1f5268bc9",
+      "hr_sha256": "ab5cf6a1cac2d1c2d0792dbd274fd2e53e42118ab6537771a825fd87aa28a60c",
+      "file": "0801.png",
+      "sha256": "a18a50e46f6e54c2607fcdc8992afbf1db8c267519b738eb941a5807e62127c1"
+    },
+    {
+      "id": "0860",
+      "hr_xyxy": [
+        892,
+        640,
+        1148,
+        896
+      ],
+      "lr_sha256": "d12aa7f589710ba96fda938514739f71cab9d08b6cb9c0640fd276dc9c358fe7",
+      "hr_sha256": "eac29d623ecfab9e2299c04b49e5da3f282a576eb7f9107d0b88076c972ac3ef",
+      "file": "0860.png",
+      "sha256": "6c63c21189c979cde595365310c7f8b1f4a26a39fe31c192fa49cafe0029e8e1"
+    },
+    {
+      "id": "0900",
+      "hr_xyxy": [
+        892,
+        448,
+        1148,
+        704
+      ],
+      "lr_sha256": "7a0d96bb1d64b1ba3b92a1760aa7a3791302c16824424bc63459b42c5eef567a",
+      "hr_sha256": "06717f2a8f5d21fcec9a9229a7ecaab44dec0343406a59464382f5c4fdea3023",
+      "file": "0900.png",
+      "sha256": "5dad80b2cfce37cc1d9b05b23870d182b32c7c54779527bd2a73116995a70c4c"
+    }
+  ]
+}

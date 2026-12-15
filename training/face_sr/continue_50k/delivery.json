@@ -1,0 +1,22 @@
+{
+  "notebook": "training\\face_sr\\continue_50k\\srgan_face_continue_20k_to50k_kaggle.ipynb",
+  "sha256": "f62cb874f7d978fa529ac10dd4846d06123cd636436f99ba14f0b1745a6a6d96",
+  "source_hashes": {
+    "face_data.py": "b747f1b18ef70b675479b361b530f9cf2652c677279ac74fc1be289c995fefa1",
+    "face_models.py": "022ca161c85f3c4396c90650a8849fd9d28ca2338ef33369f7acbfd93bb5fd9b",
+    "face_evaluation.py": "77e2da62376fca87e955beb40e66a378d792bbba8d4ad17609a6ffdbfd60f498",
+    "face_workflow.py": "819449f4563f84d11cbff47239bd4b58cbd6a0cab1a299f8b6b64429cf3bf234",
+    "model_arch.py": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+    "fan68_arch.py": "14ac257b0e3d82eae747ad2f4bdbd3d761b00ab0aaf6c11b1f25beeee331e5c0",
+    "fan98_arch.py": "bfac515218b46ca1b8be0a96cb573297f4d157c9bc07e1062857ce4963be12d9",
+    "LICENSE.BasicSR.txt": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415",
+    "LICENSE.FAN.txt": "cc001863f05fce94105ec8488ee55a273e1a85bffc788920705c63f2e7aeac0f",
+    "LICENSE.FaceXLib.txt": "db131d6ba4392941108e6adea4216475221b30accd1f59c20f69de619fd39fd8",
+    "continuation.py": "4a865d4d75c63a4d7c65e8dfd5ecfb7170e867cf6e2a895ce1d1f405a481b1a2",
+    "policy.py": "387db1ece5c6866af7b189898975e61c304b3626fa1058416f982f35d8c0c2c4"
+  },
+  "code_cells_parsed": 4,
+  "notebook_executed": false,
+  "pretrained_forward_executed": false,
+  "training_executed": false
+}

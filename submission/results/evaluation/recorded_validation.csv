@@ -1,0 +1,4 @@
+method,step,n,PSNR_dB,SSIM,LPIPS,PSNR_RGB_u8_crop4_dB,source
+bicubic,0,50,26.30961178397818,0.750020539626362,0.3911351525783539,26.298300409351057,recorded bicubic.json in GAN initialization archive
+srresnet,995000,50,28.36425814092643,0.819229483854466,0.2569567872583866,28.3514329166331,recorded best_per_image.csv; checked against history
+srgan,145000,50,26.028791153913804,0.7439777207087662,0.13110234946012497,26.020443826279703,recorded best_per_image.csv; checked against history

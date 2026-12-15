@@ -1,0 +1,7 @@
+ts	phase	decision	why	evidence	result
+2026-11-22T09:46:38.959362+00:00	frame	Soan Notebook25 MSRGAN400k tu best995k	Nguoi dung da dong y recipe va yeu cau toi uu	docs/decisions/2026-11-22-lesson25-msrgan.md	authored; training not run
+2026-11-22T09:46:38.959362+00:00	input	Dong goi best995k va VGG feature weights	Dung lai weights va tranh tai classifier VGG khong can thiet	deliverables/kaggle/lesson25_pretrain_manifest.json	package hashes verified
+2026-11-22T09:46:38.959362+00:00	pick	Chon ung vienB va lay cach dat ten metric cuaA	B co source snapshot day du va kiem resume som	docs/reviews/2026-11-22-lesson25-delivery.md	adopted
+2026-11-22T09:46:38.959362+00:00	fix	Dung baseline local cho record va proposed state	Khong thay STATE truoc khi checkpoint commit thanh cong	tools/build_lesson25.py	static checks passed
+2026-11-22T09:46:38.959362+00:00	verify	Kiem notebook that va fixture trang thai/file	Tach bang chung tinh va runtime T4 chua chay	outputs/code_audit/lesson25_static_audit.json	9 code cells compiled; 15 new fixtures and 8 reader fixtures passed
+2026-11-22T09:46:38.959362+00:00	limits	Khong chay model hoac training; khong commit	Nguoi dung chay cell; .git chi doc trong phien	docs/reviews/2026-11-22-lesson25-delivery.md	T4 runtime unverified; Git write blocked

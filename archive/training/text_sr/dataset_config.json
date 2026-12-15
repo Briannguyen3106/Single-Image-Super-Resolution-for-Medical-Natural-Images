@@ -1,0 +1,55 @@
+{
+  "kind": "hiertext_latin_printed_x4_v1",
+  "scale": 4,
+  "hr_patch": 128,
+  "seed": 20261210,
+  "max_candidates_per_image": 40,
+  "max_patches_per_image": {
+    "train": 6,
+    "validation": 4,
+    "test": 4
+  },
+  "minimum_word_width": 12,
+  "minimum_word_height": 20,
+  "maximum_word_width": 112,
+  "maximum_word_height": 96,
+  "minimum_text_characters": 2,
+  "minimum_contrast_p95_p05": 35.0,
+  "minimum_laplacian_variance": 35.0,
+  "maximum_patch_iou": 0.65,
+  "degraded_lr": {
+    "blur_radius_range": [
+      0.1,
+      0.4
+    ],
+    "jpeg_quality_range": [
+      70,
+      95
+    ],
+    "noise_sigma_range": [
+      0.0,
+      1.0
+    ]
+  },
+  "image_limit_per_split": 0,
+  "expected_source_images": {
+    "train": 8281,
+    "validation": 1724,
+    "test": 1634
+  },
+  "annotation_commit": "70b6620b2b112597d8219e11eee9773a1403827c",
+  "expected_annotation_sha256": {
+    "train": {
+      "gzip_sha256": "bf7a271c7a016e66ad87556078f0371f8fb12beaa2e2e60fc33458ad57c3e4fd",
+      "json_bytes_sha256": "9c583357030684d500484edb9902d3f97011b7b4c76648ae1a40af6530264e5a"
+    },
+    "validation": {
+      "gzip_sha256": "ce7085d8bf24c2f13df852715c34494e6748cafcabb4bfc7a6e2bb320f58d23a",
+      "json_bytes_sha256": "66d0e4122300e1f222c1b3918c62984ecef6e027ff802a0e9e4531c95d0e3290"
+    },
+    "test": {
+      "gzip_sha256": "8a8f6cb6dd706b457b822634e9f19b7f51cc9813729d57401a3bb6ea45abd438",
+      "json_bytes_sha256": "7977ec0cdd1f9406378924ecbf8f64908e96ddcd041b586decff00af3f5f460b"
+    }
+  }
+}

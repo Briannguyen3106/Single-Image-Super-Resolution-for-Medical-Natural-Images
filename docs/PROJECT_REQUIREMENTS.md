@@ -78,10 +78,12 @@ K1–K7 vẫn là tiêu chí làm việc hiện hành; xác minh PDF không tự
 
 ## 5. Cách tiếp tục sau khi xác minh đề
 
+Mục này ghi quyết định tại thời điểm16/11/2026. Trạng thái triển khai mới nhất ở [PROGRESS](../PROGRESS.md) và [bàn giao report](REPORT_HANDOFF.md): đã train xong SRResNet/SRGAN và tích hợp G fine-tune mặt20k.
+
 Người dùng muốn quay lại SRResNet để chọn nền có căn cứ, rồi cân nhắc cải tiến sau baseline.
-Khảo sát đã có ở [báo cáo cấu hình](research/2026-11-16-srresnet-div2k-x4-survey.md).
+Khảo sát đã có ở [báo cáo cấu hình](../archive/docs/research/2026-11-16-srresnet-div2k-x4-survey.md).
 Người dùng đã chốt baseline BasicSR Modified SRResNet noBN1Mupdate trên Kaggle T4 và đồng ý soạn notebook.
-[Quyết định triển khai](decisions/2026-11-16-srresnet-baseline-rebuild.md) ghi recipe/adaptation và ranh giới thực thi.
+[Quyết định triển khai](../archive/docs/decisions/2026-11-16-srresnet-baseline-rebuild.md) ghi recipe/adaptation và ranh giới thực thi.
 Đang xét lại cả hai mô hình; hiện chỉ triển khai baseline SRResNet mới, chưa chốt recipe SRGAN mới.
 Không bỏ kết quả best792/B260/B833, không tự mở training hoặc đổi sang bài toán khác.
 

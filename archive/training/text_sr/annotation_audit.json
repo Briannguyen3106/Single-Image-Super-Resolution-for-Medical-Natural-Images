@@ -1,0 +1,29 @@
+{
+  "status": "complete",
+  "splits": {
+    "train": {
+      "source_images": 8281,
+      "annotation_eligible_images": 7264,
+      "capped_candidate_words_before_pixel_quality_filter": 131921,
+      "source_sha256": "bf7a271c7a016e66ad87556078f0371f8fb12beaa2e2e60fc33458ad57c3e4fd"
+    },
+    "validation": {
+      "source_images": 1724,
+      "annotation_eligible_images": 1515,
+      "capped_candidate_words_before_pixel_quality_filter": 28028,
+      "source_sha256": "ce7085d8bf24c2f13df852715c34494e6748cafcabb4bfc7a6e2bb320f58d23a"
+    },
+    "test": {
+      "source_images": 1634,
+      "annotation_eligible_images": 1417,
+      "capped_candidate_words_before_pixel_quality_filter": 24832,
+      "source_sha256": "8a8f6cb6dd706b457b822634e9f19b7f51cc9813729d57401a3bb6ea45abd438"
+    }
+  },
+  "total_source_images": 11639,
+  "source_ids_disjoint": true,
+  "elapsed_seconds": 149.0,
+  "images_downloaded_by_this_audit": false,
+  "prepared_pairs_created": 0,
+  "scope": "annotation audit only; image sharpness and final crop counts require Kaggle preparation"
+}

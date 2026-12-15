@@ -84,7 +84,7 @@ def notebook_constants(path):
     return values
 
 
-def ingest(source, project):
+def ingest(source, project, *, kind='lesson24_msrresnet_baseline_v1', model_family='srresnet'):
     archive_sha = file_digest(source)
     with zipfile.ZipFile(source) as z:
         entries = z.infolist()
@@ -107,11 +107,13 @@ def ingest(source, project):
         bundle = json.loads(z.read('bundle_manifest.json'))
         runtime = json.loads(z.read('runtime.json'))
         run_id = bundle['logical_run_id']
-        if not re.fullmatch(r'[0-9a-f]{32}', run_id) or bundle['kind'] != 'lesson24_msrresnet_baseline_v1':
-            raise ValueError('Not an identified Lesson24 baseline bundle')
+        if not re.fullmatch(r'[0-9a-f]{32}', run_id) or bundle['kind'] != kind:
+            raise ValueError(f'Not an identified {kind} bundle')
+        if model_family not in {'srresnet', 'srgan'}:
+            raise ValueError('Unknown model family')
         start = datetime.fromisoformat(runtime['session_started_utc']).astimezone(timezone.utc)
         session_id = start.strftime('%Y%m%dT%H%M%SZ') + f"_u{bundle['step']:07d}"
-        run_root = project / 'outputs/runs/srresnet' / run_id
+        run_root = project / 'outputs/runs' / model_family / run_id
         session = run_root / 'sessions' / session_id
         if (session / 'intake.json').exists():
             previous = json.loads((session / 'intake.json').read_text(encoding='utf-8'))

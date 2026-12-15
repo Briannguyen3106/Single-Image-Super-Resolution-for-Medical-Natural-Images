@@ -1,0 +1,10 @@
+/build/
+/review/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fmt
+*.fls
+*.fdb_latexmk

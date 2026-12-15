@@ -1,0 +1,18 @@
+{
+  "dataset": "DIV2K",
+  "image": "0518",
+  "source": "data/DIV2K/DIV2K_train_LR_bicubic/X4/0518x4.png",
+  "source_size": [
+    510,
+    240
+  ],
+  "crop_lr_xywh": [
+    160,
+    80,
+    192,
+    128
+  ],
+  "output": "div2k_0518_crop.png",
+  "purpose": "Real LR Bicubic x4 crop for local app demo; no HR provided to inference",
+  "dataset_url": "https://data.vision.ee.ethz.ch/cvl/DIV2K/"
+}

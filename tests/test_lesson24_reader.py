@@ -17,8 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TrainingImageStoreTests(unittest.TestCase):
     def setUp(self):
-        fixture_root = (ROOT / "tmp").resolve()
-        fixture_root.relative_to(ROOT)
+        fixture_root = Path(tempfile.gettempdir()).resolve()
         fixture_root.mkdir(exist_ok=True)
         directory = tempfile.TemporaryDirectory(prefix="lesson24_reader_", dir=fixture_root)
         self.fixture = Path(directory.name).resolve()

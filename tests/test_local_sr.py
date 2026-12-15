@@ -1,4 +1,5 @@
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -34,7 +35,7 @@ class FixtureRunner:
 class LocalWebTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="local_sr_test_")
-        self.app = create_app(Path(self.temp.name), FixtureRunner())
+        self.app = create_app(Path(self.temp.name), FixtureRunner(), FixtureRunner())
         self.client = TestClient(self.app, base_url="http://127.0.0.1")
         self.client.__enter__()
 
@@ -59,7 +60,8 @@ class LocalWebTests(unittest.TestCase):
         pixels = np.arange(7 * 5 * 3, dtype=np.uint8).reshape(5, 7, 3)
         image = Image.fromarray(pixels)
         expected = np.asarray(image.resize((28, 20), Image.Resampling.BICUBIC))
-        for mode, methods in [("srresnet", ["srresnet"]), ("bicubic", ["bicubic"]),
+        for mode, methods in [("srresnet", ["srresnet"]), ("srgan", ["srgan"]), ("bicubic", ["bicubic"]),
+                              ("all", ["srresnet", "srgan", "bicubic"]),
                               ("both", ["srresnet", "bicubic"])]:
             response = self.post(encoded(image), mode)
             self.assertEqual(response.status_code, 202)
@@ -76,6 +78,11 @@ class LocalWebTests(unittest.TestCase):
                     self.assertEqual(output.size, (28, 20))
                     if result["method"] == "bicubic":
                         np.testing.assert_array_equal(np.asarray(output), expected)
+            self.app.state.jobs.executor.submit(lambda: None).result(timeout=5)
+            metadata = json.loads((self.app.state.jobs.jobs[job['id']].folder / 'metadata.json').read_text(encoding='utf-8'))
+            self.assertEqual(set(metadata['provenance']['models']), set(methods) - {'bicubic'})
+            if 'srgan' in methods:
+                self.assertEqual(metadata['provenance']['models']['srgan']['checkpoint_step'], 145000)
             self.assertEqual(job["input"]["width"], 7)
             self.assertEqual(job["input"]["height"], 5)
 
@@ -130,7 +137,7 @@ class LocalWebTests(unittest.TestCase):
                 entered.set()
                 release.wait(10)
                 return super().run(image, progress)
-        self.app.state.jobs.runner = SlowRunner()
+        self.app.state.jobs.runner = self.app.state.jobs.runners["srresnet"] = SlowRunner()
         image = encoded(Image.new("RGB", (2, 2)))
         first = self.post(image, "srresnet").json()
         self.assertTrue(entered.wait(5))
@@ -147,7 +154,7 @@ class LocalWebTests(unittest.TestCase):
         class FailedRunner(FixtureRunner):
             def run(self, image, progress):
                 raise RuntimeError("Lỗi model thử nghiệm")
-        self.app.state.jobs.runner = FailedRunner()
+        self.app.state.jobs.runner = self.app.state.jobs.runners["srresnet"] = FailedRunner()
         with self.assertLogs("local_sr", level="ERROR"):
             response = self.post(encoded(Image.new("RGB", (2, 3))))
             job = self.finish(response.json()["id"])
@@ -183,6 +190,40 @@ class LocalWebTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("LOCAL_SR_REAL") == "1", "Explicit bounded checkpoint inference opt-in")
 class RealCheckpointTests(unittest.TestCase):
+    def test_srgan_checkpoint_full_tiled_and_api(self):
+        runner = SRRunner(method="srgan")
+        pixels = np.random.default_rng(21).integers(0, 256, (101, 109, 3), dtype=np.uint8)
+        full = runner.predict_patch(pixels)
+        tiled = runner.tiled(pixels, core=48, halo=48, float_output=True)
+        difference = float(np.max(np.abs(full - tiled)))
+        print(f"SRGAN145k full/tile max_float={difference:.9g}, device={runner.device}")
+        self.assertTrue(np.isfinite(full).all())
+        self.assertLessEqual(difference, 3e-5)
+        self.assertLessEqual(int(np.max(np.abs(np.rint(full.clip(0,1)*255).astype(int)
+                                              - np.rint(tiled.clip(0,1)*255).astype(int)))), 1)
+        with tempfile.TemporaryDirectory(prefix="local_sr_gan_") as directory:
+            app = create_app(Path(directory), SRRunner(), runner)
+            with TestClient(app, base_url="http://127.0.0.1") as client:
+                image = Image.fromarray(pixels[:9,:11])
+                for mode, methods in [('srgan',['srgan']),('all',['srresnet','srgan','bicubic'])]:
+                    response = client.post(f"/api/jobs?mode={mode}", content=encoded(image),
+                                           headers={'content-type':'application/octet-stream'})
+                    self.assertEqual(response.status_code,202)
+                    deadline = time.monotonic()+30
+                    while time.monotonic()<deadline:
+                        job=client.get(f"/api/jobs/{response.json()['id']}").json()
+                        if job['status'] in {'done','error'}: break
+                        time.sleep(.05)
+                    self.assertEqual(job['status'],'done',job)
+                    self.assertEqual([r['method'] for r in job['results']],methods)
+                    for result in job['results']:
+                        with Image.open(BytesIO(client.get(result['download_url']).content)) as output:
+                            self.assertEqual(output.size,(44,36))
+                            self.assertEqual(output.mode,'RGB')
+                            if result['method']=='srgan':
+                                direct=runner.predict_patch(np.asarray(image))
+                                np.testing.assert_array_equal(np.asarray(output),np.rint(direct.clip(0,1)*255).astype(np.uint8))
+
     def test_real_full_tiled_odd_dimensions_and_api_modes(self):
         runner = SRRunner()
         pixels = np.random.default_rng(42).integers(0, 256, (101, 109, 3), dtype=np.uint8)

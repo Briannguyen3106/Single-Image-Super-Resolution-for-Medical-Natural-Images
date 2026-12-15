@@ -72,9 +72,9 @@ def load_definitions(source, namespace, names=None):
 
 class DataTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory(prefix='lesson24_fast_',dir=ROOT/'tmp')
+        self.temp=tempfile.TemporaryDirectory(prefix='lesson24_fast_')
         self.root=Path(self.temp.name).resolve()
-        assert self.root.is_relative_to((ROOT/'tmp').resolve())
+        assert self.root.is_relative_to(Path(tempfile.gettempdir()).resolve())
         self.source=self.root/'source';self.source.mkdir()
         self.cache=self.root/'cache';self.cache.mkdir()
         self.ns={'Path':Path,'os':os,'json':json,'hashlib':hashlib,'zipfile':zipfile,'shutil':shutil,

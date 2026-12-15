@@ -1,0 +1,9 @@
+% !TEX root = ../main.tex
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Single-image super-resolution estimates a high-resolution image from one low-resolution observation. At $\times4$ magnification, the missing detail makes pixel accuracy and perceptual similarity distinct objectives. This project studies that distinction through a complete learning and deployment pipeline. We train a Modified SRResNet without batch normalization on DIV2K using an L1 reconstruction objective, then initialize an SRGAN generator from that model and optimize pixel, VGG-feature, and adversarial losses. The selected checkpoints are update 995,000 for SRResNet and update 145,000 for SRGAN, chosen on a separate internal validation set.
+
+On 100 official DIV2K validation images, SRResNet achieves the highest PSNR and SSIM among the four evaluated methods: 29.0144\,dB and 0.8206. SRGAN obtains the lowest LPIPS, 0.1254. We further adapt its generator for 50,000 updates using paired reconstruction, VGG features, facial heatmaps, and natural-image retention. Relative to SRGAN, the resulting \Gface\ checkpoint reduces automatic landmark error by 40.1\% on 5,000 held-out FFHQ faces, while face LPIPS increases by 55.1\%. On DIV2K, it achieves 27.2634\,dB PSNR, 0.7666 SSIM, and 0.1364 LPIPS. These measurements describe the complete adaptation recipe.
+
+The local web application supports upload, tiled inference, synchronized comparison, and PNG download, with SRGAN-Face as the default. On an RTX 2050, its median warm-run latency is 194.30\,ms for a $256\times256$ input, with 598.5\,MiB peak CUDA allocation. This measurement covers the inference runner. The face metric measures landmark agreement with the reference and provides no direct measure of identity preservation.
+

@@ -1,0 +1,168 @@
+% !TEX root = ../main.tex
+\chapter{Experimental Results and Discussion}
+\label{ch:results}
+
+\section{Evaluation protocol}
+\subsection{Quality metrics}
+We compute metrics on clamped RGB float images in $[0,1]$, then average image-level values. For $N$ scalar values,
+\begin{equation}
+\operatorname{MSE}(y,\hat y)=\frac{1}{N}\sum_j(y_j-\hat y_j)^2,
+\qquad \operatorname{PSNR}=10\log_{10}\frac{1}{\operatorname{MSE}}.
+\end{equation}
+Higher PSNR indicates lower pixel error under this protocol. SSIM compares local luminance, contrast, and structure~\cite{wang2004}; the implementation uses an 11-pixel Gaussian window with $\sigma=1.5$, $K_1=0.01$, and $K_2=0.03$, averaged over the full RGB map. LPIPS uses AlexNet version 0.1 with inputs mapped to $[-1,1]$; lower values indicate closer learned features~\cite{zhang2018}.
+
+These results use full-image RGB measures rather than a benchmark protocol based on a cropped luminance channel. They should not be directly ranked against literature tables using a different degradation, color space, border exclusion, or image set. Learned baseline inference uses FP32, batch one, and the tile configuration in Section~\ref{sec:application}. All baseline methods are evaluated on the same 100 paired images.
+
+\subsection{Facial landmark proxy}
+\label{sec:landmark_metric}
+Face structure is evaluated using a frozen WFLW 98-point FAN with different weights and architecture from the 68-point guidance network~\cite{adaptivewing}. It extracts landmarks from HR and SR after identical resizing to a $256\times256$ input. Our face score uses 45 eye, nose, and mouth points; the contour estimates facial width for normalization.
+
+For each face, let $V$ be the confident, in-bounds HR reference points and let $w_{\mathrm{HR}}$ be the HR contour width, lower-bounded by one quarter of heatmap side length. The score is
+\begin{equation}
+\operatorname{NME}=\frac{1}{|V|}\sum_{i\in V}
+\min\!\left(\frac{\|p_i^{\mathrm{SR}}-p_i^{\mathrm{HR}}\|_2}{w_{\mathrm{HR}}},1\right).
+\end{equation}
+An invalid or low-confidence SR point receives error one rather than being dropped. Confidence threshold is 0.15. The final score averages over faces. This explicitly defined automatic proxy is not interchangeable with inter-ocular-normalized landmark benchmarks, manual annotation accuracy, face identification, or expression preservation.
+
+\section{Baseline Training Dynamics}
+Figure~\ref{fig:quality_curves} contains 201 SRResNet records and 81 SRGAN records, including the initial validation measurements. Every point is based on the 50 internal images. The two horizontal axes refer to updates within their respective stages; SRGAN update zero already inherits the trained reconstruction generator.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{training_quality_report.pdf}
+\caption{Recorded quality curves on the 50-image internal selection set. Columns distinguish the SRResNet and SRGAN stages; rows show PSNR, SSIM, and LPIPS with shared metric scales. Dashed lines and markers identify the selected updates: 995k for SRResNet and 145k for SRGAN. The official 100-image comparison is reported separately.}
+\label{fig:quality_curves}
+\end{figure}
+
+SRResNet is selected for reconstruction fidelity, while SRGAN is selected for perceptual similarity. The recorded curves and checkpoint positions support that distinction. Training beyond the selected step did not improve the corresponding recorded selection optimum. That observation alone does not diagnose overfitting: adversarial dynamics, learning-rate changes, and the selection metric can also influence the trajectory.
+
+The saved training loss and learning-rate curves are provided in Appendix~\ref{app:training}. Loss magnitudes from the two stages have different definitions and scales, so a smaller raw number across stages is not evidence of a better model. We also do not infer discriminator stability from a discriminator-loss curve that was not retained in the source history.
+
+\section{Quality comparison on 100 DIV2K images}
+\begin{table}[htbp]
+\centering
+\caption{Quality on official DIV2K validation IDs 0801--0900. Original baseline records are retained; SRGAN-Face results come from the completed 50k evaluation under the same RGB metric protocol. Arrows indicate preferred direction.}
+\label{tab:baseline_quality}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ \\
+\midrule
+Bicubic & 26.6952 & 0.7527 & 0.4089 \\
+SRResNet & \textbf{29.0144} & \textbf{0.8206} & 0.2705 \\
+SRGAN & 26.7370 & 0.7492 & \textbf{0.1254} \\
+SRGAN-Face & 27.2634 & 0.7666 & 0.1364 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SRResNet improves mean PSNR by 2.3192\,dB over Bicubic and has the highest SSIM. SRGAN reduces mean LPIPS by 53.7\% relative to SRResNet, while its mean PSNR is 2.2774\,dB lower. On the baseline per-image records, SRGAN has lower LPIPS than SRResNet in 99 of 100 images. SRGAN-Face improves PSNR by 0.5264\,dB and SSIM by 0.0174 over SRGAN, but increases LPIPS by 8.8\%. It remains below SRResNet in pixel fidelity and above it in perceptual similarity as measured by LPIPS. The evidence supports different strengths rather than a single universally best reconstruction.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{baseline_crops.png}
+\caption{Aligned center crops from DIV2K official validation images 0801, 0860, and 0900. Each row uses the same $64\times64$ LR region; SR and HR regions are $256\times256$. LR is enlarged with nearest-neighbor interpolation for visibility. All other panels are previously saved outputs, not newly generated reconstructions.}
+\label{fig:baseline_crops}
+\end{figure}
+
+Figure~\ref{fig:baseline_crops} makes the numerical trade-off inspectable. Bicubic retains a soft appearance, SRResNet provides a reconstruction-oriented estimate, and SRGAN introduces stronger local texture. The 0860 crop is especially useful for inspecting how apparent detail around people can differ from the HR reference. Three crops illustrate mechanisms and failure modes; the 100-image table provides the broader measured comparison. Neither a selected crop nor a low LPIPS score guarantees that every generated detail is correct.
+
+\section{SRGAN-Face Results}
+\label{sec:face_results}
+\subsection{Validation and checkpoint selection}
+Figure~\ref{fig:face_tradeoff} follows the recorded validation trajectory through 50k cumulative adaptation updates. Each point uses the same 5,000 FFHQ validation faces and 50 internal natural images. The selected weighted score is 0.836499; selection uses Equation~\ref{eq:selection_score} and the structural guards. Validation and test populations are kept separate throughout the report.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{face_tradeoff.pdf}
+\caption{Recorded validation metrics through 50k adaptation updates, normalized to the initial SRGAN. Lower is preferred for each measure. The selected 50k checkpoint improves landmark consistency while LPIPS remains above its initial value. The vertical line marks the learning-rate continuation boundary; no test values are plotted.}
+\label{fig:face_tradeoff}
+\end{figure}
+
+\subsection{Held-out face comparison}
+Table~\ref{tab:face_quality} compares SRGAN and the selected SRGAN-Face on the same 5,000 FFHQ test images, IDs 65000--69999. There are 1,250 cases for each LR side length 12, 16, 24, and 32. The natural-image results are reported separately in Table~\ref{tab:baseline_quality}. SRResNet has not been evaluated on this face test export, so its face scores are not inferred from DIV2K.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Held-out FFHQ face results for SRGAN-Face at 50k. Changes are relative to SRGAN on the same test cases. NME is an automatic landmark-consistency proxy.}
+\label{tab:face_quality}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Measure & \Gbase & \Gface & Change \\
+\midrule
+Face NME $\downarrow$ & 0.03062 & \textbf{0.01834} & $-40.1\%$ \\
+Nose NME $\downarrow$ & 0.03009 & \textbf{0.01899} & $-36.9\%$ \\
+Face PSNR (dB) $\uparrow$ & 23.6702 & \textbf{25.3652} & $+1.6950$ dB \\
+Face SSIM $\uparrow$ & 0.7190 & \textbf{0.7909} & $+0.0720$ \\
+Face LPIPS $\downarrow$ & \textbf{0.06971} & 0.10811 & $+55.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Automatic face NME decreases in 4,239 of 5,000 test cases (84.78\%), worsens in 756, and is unchanged in five. Face LPIPS increases in 4,634 cases. Landmark consistency and paired pixel fidelity therefore improve on average while perceptual distance worsens; the improvement does not cover every face or every quality criterion.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{face_examples.png}
+\caption{Saved FFHQ test examples, ID 65000 with LR side 12 and ID 65003 with LR side 32. Columns: enlarged LR, SRGAN, SRGAN-Face at 50k, and HR. Each row uses the same underlying image and scale. The adapted outputs are smoother, while texture and local appearance still differ from HR. These examples illustrate the measured trade-off rather than identity preservation.}
+\label{fig:face_examples}
+\end{figure}
+
+The previews in Figure~\ref{fig:face_examples} are consistent with the metric trade-off: smoother outputs can help an automatic landmark detector and pixel agreement while altering texture and local detail. This is an interpretation supported by these examples, not a proof that smoothing alone explains all 5,000 test cases.
+
+\subsection{Analysis and Limitations}
+The complete adaptation recipe improves the measured facial landmark consistency while increasing perceptual distance. The training domain, loss mixture, and optimization settings change together, and no loss-component ablation is available to isolate the effect of heatmap supervision. Natural-image LPIPS also increases despite the retention term.
+
+The completed 50k export contains separate test evaluations for SRGAN and the selected SRGAN-Face; these are distinct from the validation trajectory. Test data were not used to select the checkpoint. The structure-weighted selection policy accepts a perceptual trade-off, so deployment as the default does not establish overall superiority. A standardized latency/memory benchmark of SRGAN-Face remains outstanding.
+
+\section{Inference latency and memory}
+\label{sec:runtime_results}
+\subsection{Measurement scope}
+The recorded baseline benchmark uses an NVIDIA GeForce RTX 2050 with approximately 4\,GiB VRAM. The environment is Python 3.11.8 and PyTorch 2.9.1+cu128. Each input size has two warm-up calls and five measured repetitions at batch one. CUDA is synchronized before and after timing.
+
+Timing covers the already-loaded runner: input transfer, generator execution, postprocessing, and PIL-image construction. It excludes file decoding, checkpoint loading, PNG writing, HTTP transport, and browser rendering. These are warm-run measurements, not end-to-end response times. With five repetitions, P95 is descriptive and should not be treated as a robust production tail-latency estimate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Recorded baseline inference latency. Bicubic uses CPU; learned methods use CUDA. Times are milliseconds, and dimensions refer to square LR inputs.}
+\label{tab:latency}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Method & Statistic & $64\rightarrow256$ & $128\rightarrow512$ & $256\rightarrow1024$ \\
+\midrule
+Bicubic & Median / P95 & 0.65 / 0.94 & 2.59 / 2.77 & 10.94 / 17.66 \\
+SRResNet & Median / P95 & 11.47 / 12.48 & 43.21 / 47.19 & 175.15 / 183.82 \\
+SRGAN & Median / P95 & 10.49 / 11.87 & 44.84 / 45.51 & 172.98 / 181.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Baseline memory measurements in MiB. Allocated and reserved values are peak PyTorch CUDA memory; RSS is process resident memory sampled at 5\,ms intervals. These are different quantities.}
+\label{tab:memory}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+LR side & CUDA allocated & CUDA reserved & SRResNet RSS & SRGAN RSS \\
+\midrule
+64 & 42.8 & 64.0 & 773.7 & 789.4 \\
+128 & 154.0 & 208.0 & 781.3 & 786.8 \\
+256 & 598.5 & 784.0 & 817.8 & 815.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both learned baseline generators contain 1,517,571 parameters and about 5.8\,MiB of FP32 tensor weights. Their similar execution profiles are consistent with the shared architecture. The much larger activation-memory measurements show why weight-file size alone does not determine inference memory. Tiling is especially relevant for inputs larger than the benchmark cases. The small timing differences between checkpoints are not evidence that adversarial training systematically accelerates inference.
+
+\Gface\ shares the generator topology, but its latency and memory usage have not been benchmarked separately. The measurements in Tables~\ref{tab:latency} and~\ref{tab:memory} apply to the original baseline checkpoints.
+
+\section{Strengths, Limitations, and Image Suitability}
+The baseline results favor SRResNet when paired reconstruction fidelity is the priority and SRGAN when lower LPIPS and the illustrated texture appearance are preferred. Their similar inference costs follow from the shared generator, while their quality differences accompany different objectives and checkpoint-selection rules. Thus, selection depends on the required output behavior as well as the image content.
+
+The DIV2K aggregate comparison does not establish separate performance rankings for landscapes, buildings, text, or portraits. The selected crops illustrate behavior on particular regions, rather than a class-wise benchmark. SRGAN's texture signal should therefore not be interpreted as verified recovery of lettering or regular geometry. SRGAN-Face is intended for images containing people when facial structural consistency is prioritized. Its measured structural advantage is established on aligned FFHQ test faces, where lower NME and higher PSNR/SSIM accompany worse LPIPS. Preserving background sharpness while correcting every face in an arbitrary scene has not been established; the adapted generator processes the whole image and can change background texture.
+
+All learned methods were developed under synthetic downsampling assumptions. Their suitability for sensor noise, compression, unaligned faces, or medical interpretation remains unverified. Table~\ref{tab:selection_summary} summarizes the supported choices and their evidence boundaries.
+
+\section{Application outcome and remaining limitations}
+The implemented user workflow includes upload, default SRGAN-Face $\times4$ processing, PNG download, and advanced method comparison. Saved real HTTP/CUDA jobs verify the 50k checkpoint's source hash, default selection, and $768\times512$ PNG output from a $192\times128$ input. Browser checks cover 15 method combinations, matched-HR placement, zoom, scrolling, and downloads. These checks establish functionality; fixture-based interface tests and individual job times are not standardized quality or latency benchmarks. Saved 50k application outputs are illustrated in Appendix~\ref{app:interface}, with their training-image provenance explicitly identified.
+
+Several limits remain. Synthetic Bicubic evaluation does not establish robustness to arbitrary real degradation. No human preference study or identity-preservation evaluation is available. Small text, facial features, and regular man-made structures may be changed despite apparent sharpness. The study uses one completed recipe per baseline rather than repeated-seed uncertainty estimates. The face-specific test is complete, but a standardized SRGAN-Face latency/memory benchmark and synchronization of the packaged source/checkpoint snapshot remain unfinished.

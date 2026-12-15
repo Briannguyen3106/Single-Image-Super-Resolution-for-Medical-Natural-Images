@@ -1,0 +1,10 @@
+# Preserve exact bytes for source and model provenance hashes across platforms.
+* -text
+*.pt binary
+*.pth binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.docx binary

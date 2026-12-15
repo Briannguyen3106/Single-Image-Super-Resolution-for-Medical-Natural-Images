@@ -1,0 +1,38 @@
+% !TEX root = ../main.tex
+\chapter{Problem Formulation}
+\label{ch:problem}
+
+\section{Input, target, and degradation assumption}
+Let $x\in[0,1]^{3\times H\times W}$ be an LR RGB image and $y\in[0,1]^{3\times4H\times4W}$ its paired HR target. A generator $G_\theta$ predicts
+\begin{equation}
+\hat y = G_\theta(x),\qquad \hat y\in\mathbb{R}^{3\times4H\times4W}.
+\label{eq:mapping}
+\end{equation}
+The network output is unconstrained. Evaluation and image export clamp it to $[0,1]$. With a paired training set $\mathcal D_{\mathrm{train}}$, the reconstruction stage solves
+\begin{equation}
+\theta^* \approx \arg\min_\theta\;\mathbb E_{(x,y)\sim\mathcal D_{\mathrm{train}}}
+  [\mathcal L(G_\theta(x),y)].
+\label{eq:training_problem}
+\end{equation}
+The SRGAN stage adds feature and adversarial terms. Its generator objective holds the discriminator parameters fixed during the generator update, and the discriminator has a separate training objective (Section~\ref{sec:gan_losses}).
+
+In the main benchmark, the LR image is provided by DIV2K's Bicubic $\times4$ degradation:
+\begin{equation}
+x=\mathcal D_{\mathrm{bicubic},4}(y).
+\end{equation}
+This controlled setting isolates super-resolution under a specified degradation. A photograph with sensor noise, compression, motion blur, or an unknown resize history may follow a different mapping. Our benchmark conclusions are therefore conditional on the data-generation protocol.
+
+\section{Reconstruction Criteria}
+Reconstruction fidelity measures agreement with the paired HR target and is evaluated using PSNR and SSIM. Perceptual similarity is evaluated using LPIPS, which compares learned feature representations. Facial structural consistency is evaluated using normalized landmark discrepancies between SR and HR, with the NME protocol defined in Section~\ref{sec:landmark_metric}.
+
+These objectives are not interchangeable. A smooth face may have less landmark displacement but lack HR texture. A highly textured image may obtain a favorable perceptual score while containing incorrect local geometry. Accordingly, we report several measures and inspect spatially aligned examples.
+
+\section{Learning and model-selection protocol}
+Training updates use only training images. Internal validation measures learning behavior and determines which saved checkpoint to retain. The 100 official DIV2K validation images are used for final natural-image evaluation, including SRGAN-Face, after checkpoint selection. They are not the unpublished official DIV2K test set.
+
+We select SRResNet by maximum mean internal PSNR and SRGAN by minimum mean internal LPIPS. SRGAN-Face is selected by a weighted structural/perceptual validation score with structural guards, defined in Section~\ref{sec:face_method}. The comparison therefore includes different model-selection objectives. The face extension uses disjoint image-level training, validation, and test partitions. Validation tracks the adaptation trajectory; the separate 5,000-face test set evaluates the selected checkpoint without being used for selection.
+
+\section{System Input and Output}
+At inference time, the user supplies one PNG or JPEG. The application returns a $\times4$ PNG, provides before/after comparison, and optionally shows alternative methods and a matched HR reference. The current default is the face-adapted generator \Gface, initialized from \Gbase. This is a product choice that prioritizes the observed face behavior; it does not establish that \Gface\ dominates every baseline on all image classes.
+
+Only the selected generator is required for learned SR inference. Discriminator, VGG, and landmark guidance networks belong to training or evaluation and are not part of the default serving graph.

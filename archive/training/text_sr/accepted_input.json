@@ -1,0 +1,25 @@
+{
+  "kind": "hiertext_latin_x4_preparation_intake",
+  "status": "file_integrity_verified_use_with_exclusions",
+  "archive_sha256": "3a240b22d6d283ae5c8af0d506d22ff55725831451dab3d70297cf3c3f0b3fea",
+  "signature": "a99214986291da8b13b5c05bae297deeb1247054ee5a524e19cd03bc96b9117a",
+  "intake": "outputs/datasets/hiertext_latin_x4/a99214986291da8b13b5c05bae297deeb1247054ee5a524e19cd03bc96b9117a/intake.json",
+  "archive": "outputs/datasets/hiertext_latin_x4/a99214986291da8b13b5c05bae297deeb1247054ee5a524e19cd03bc96b9117a/archives/3a240b22d6d283ae5c8af0d506d22ff55725831451dab3d70297cf3c3f0b3fea.zip",
+  "original_counts": {
+    "train": 37389,
+    "validation": 5431,
+    "test": 5126
+  },
+  "effective_counts": {
+    "train": 37386,
+    "validation": 5429,
+    "test": 5126
+  },
+  "exclusions_file": "training/text_sr/training_exclusions.json",
+  "must_apply_exclusions_to_all_lr_variants": true,
+  "images_sha256_verified": 143838,
+  "full_decode_and_bicubic_checks_pairs": 18,
+  "original_hiertext_sources_in_bundle": false,
+  "model_or_training_executed": false,
+  "visual_review": "Viewed18evenly-spaced pairs across the three splits. Text scenes and fonts vary; some HR examples remain blurred. This is not a complete visual-quality approval."
+}

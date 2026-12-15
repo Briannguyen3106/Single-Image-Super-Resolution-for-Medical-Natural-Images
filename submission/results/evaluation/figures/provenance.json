@@ -1,0 +1,23 @@
+{
+  "inference_or_training_executed": false,
+  "histories": {
+    "srresnet": {
+      "records": 201,
+      "last_update": 1000000,
+      "selected_update": 995000,
+      "source_sha256": "d429483355dbce1d2988e10f6a4c2944bc66b54be33d578136fc525c4717802e"
+    },
+    "srgan": {
+      "records": 81,
+      "last_update": 400000,
+      "selected_update": 145000,
+      "source_sha256": "bfdf74575bc6794f26330c4ff6b28832cb2bf9d6e8b8964e8cb5cc95971bce08"
+    }
+  },
+  "scope": "internal50 checkpoint-selection validation; not official100",
+  "figures": [
+    "official_validation_comparison.png",
+    "training_loss_lr.png",
+    "training_quality_curves.png"
+  ]
+}

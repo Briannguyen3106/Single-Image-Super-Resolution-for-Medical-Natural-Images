@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/XPixelGroup/BasicSR",
+  "commit": "b638e0e09efa150293423adab6f47a335fb8cd1a",
+  "experiment": "004_MSRGAN_x4_f64b16_DIV2K_400k_B16G1_wandb",
+  "discriminator_commit": "8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a",
+  "adaptation": "project750_50_original_image_sampler_best995k_noEMA",
+  "source_files": {
+    "tools/lesson24_reader.py": "edcd8fd3cf65f61b110af984edfd429bd5a35591ce55c55c63362936e4105352",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/archs/srresnet_arch.py": "0bbdfad00039d01ad09be5705914f2be5c073083f18c076f76ef534f4dd0ae9f",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/archs/vgg_arch.py": "1069ee85af01635f2c57a355cbbcd876a524db3316930e65e14db1dbe0d4b5e0",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/losses.py": "5a6a766d074330de37898b3c9d37568a2091744278be1e090fbdee69d8ef4b10",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/srgan_model.py": "3b8c8049e05c86fd33afafbbded631cfb70daeb3f5dead471b0d7e82ff755170",
+    "outputs/srgan_reference_basicsr/train_004_MSRGAN_20200711_154512.log": "e0aa6afdc6e2dd1d899b6c11d0752704f5a69fbbedc8e660a343fcf190a826d2",
+    "outputs/code_audit/lesson18_reference/basicsr/archs/discriminator_arch.py": "e7d403d3c21edc4e3ff40dd0bae5a204fc0a40d4ac04e67635fed87ff2ed4445"
+  },
+  "vgg_weights": {
+    "id": "VGG19_IMAGENET1K_V1",
+    "original_url": "https://download.pytorch.org/models/vgg19-dcbb9e9d.pth",
+    "original_sha256": "dcbb9e9dad569fff7a846263a77324fc34978fea2bfb039c012d710e1776ae44",
+    "feature_sha256": "89b9f3829dfc2d9ec1938a8c6f66f62f5b9f9e68cec903b4c3beb853d711f3b8"
+  }
+}

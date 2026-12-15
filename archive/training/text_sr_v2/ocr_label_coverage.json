@@ -1,0 +1,46 @@
+{
+  "recognizer": "latin_g2",
+  "alphabet_size": 351,
+  "coverage": {
+    "train": {
+      "total": 37386,
+      "OCR_supported": 37177,
+      "unsupported_count": 209,
+      "unsupported_examples": [
+        "¿Donde",
+        "¿Cómo",
+        "ⓁLEXUS",
+        "£1.49",
+        "Independent·AtlargeCityCarosi",
+        "-20°C.",
+        "-70°C",
+        "N°."
+      ],
+      "source_images": 7182
+    },
+    "validation": {
+      "total": 5429,
+      "OCR_supported": 5395,
+      "unsupported_count": 34,
+      "unsupported_examples": [
+        "11°",
+        "24°",
+        "23°",
+        "11°",
+        "WILLKŰR",
+        "¿tienes",
+        "H·",
+        "S´"
+      ],
+      "source_images": 1503
+    }
+  },
+  "role": "evaluation_only; Latin-g2 uses distinct pretrained weights from the English-g2 loss teacher",
+  "training_loss_recognizer": {
+    "recognizer": "english_g2",
+    "alphabet_size": 96,
+    "train_total": 37386,
+    "train_supported": 36443,
+    "train_outside_alphabet": 943
+  }
+}

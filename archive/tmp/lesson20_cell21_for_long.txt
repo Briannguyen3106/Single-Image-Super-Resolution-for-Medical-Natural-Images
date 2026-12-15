@@ -1,0 +1,34 @@
+VIEW_EPOCH=30
+VIEW_IMAGE_ID='0518'  # '0007', '0518', '0575'
+data={}
+for name in ARM_ORDER:
+    p=PAIR_DIR/'arms'/name/'history.json'
+    if p.is_file():data[name]=json.loads(p.read_text())
+assert data,'Chưa có validation hoàn tất.'
+fig,axes=plt.subplots(1,3,figsize=(14,4))
+for ax,key in zip(axes,['PSNR_dB','SSIM','LPIPS']):
+    for name,records in data.items():
+        ax.plot([r['epoch'] for r in records],[r[key] for r in records],marker='o',label=name+(': pixel+VGG' if name=='A' else ': +GAN'))
+    ax.axhline(expected_source_metrics[key],ls=':',label='SRResNet best792')
+    ax.axhline(baseline_mean[key],ls='--',label='Bicubic')
+    ax.set(xlabel='Epoch (24Gupdates/epoch)',ylabel=key);ax.legend(fontsize=8)
+fig.tight_layout();fig.savefig(PAIR_DIR/'paired_curves.png',dpi=150);plt.show()
+if set(data)=={'A','B'}:
+    common=sorted(set(r['epoch'] for r in data['A']) & set(r['epoch'] for r in data['B']))
+    paired=[]
+    for e in common:
+        a=next(r for r in data['A'] if r['epoch']==e);b=next(r for r in data['B'] if r['epoch']==e)
+        if e:assert a['training']['crop_trace_sha256']==b['training']['crop_trace_sha256']
+        paired.append({'epoch':e,**{name+'_'+key:row[key] for name,row in [('A',a),('B',b)] for key in ['PSNR_dB','SSIM','LPIPS']}})
+    with (PAIR_DIR/'paired_metrics.csv').open('w',newline='',encoding='utf8') as f:
+        w=csv.DictWriter(f,fieldnames=list(paired[0]));w.writeheader();w.writerows(paired)
+    print('Cùng epoch/update và trace dữ liệu:',json.dumps(paired,indent=2))
+from IPython.display import display,FileLink
+assert VIEW_IMAGE_ID in PREVIEW_IDS
+for name,records in data.items():
+    record=next((r for r in records if r['epoch']==VIEW_EPOCH),None)
+    if record is None:print(name,'chưa có epoch',VIEW_EPOCH);continue
+    p=PAIR_DIR/'arms'/name/record['validation_dir']/f'comparison_{VIEW_IMAGE_ID}.png'
+    print('Nhánh',name,'epoch',VIEW_EPOCH,'ảnh',VIEW_IMAGE_ID)
+    if p.is_file():display(Image.open(p))
+print('Đánh giá cả màu/cấu trúc/ô lưới, PSNR/SSIM/LPIPS; không tự tuyên bố nhánh thắng từmột seed/30epoch.')

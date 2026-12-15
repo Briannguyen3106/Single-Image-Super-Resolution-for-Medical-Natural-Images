@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Chi tiết · SRResNet / SRGAN ×4</title>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/x-icon">
+  <link rel="stylesheet" href="/static/style.css?v=model-guidance-20261214">
+  <script src="/static/before_after.js?v=model-guidance-20261214" defer></script>
+  <script src="/static/app.js?v=model-guidance-20261214" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/" aria-label="Trang chủ"><span class="brand-mark">×4</span> Chi tiết <span class="brand-sub">/ Image workbench</span></a><span class="local-badge"><i></i> Chạy trên máy của bạn</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">PHÓNG LỚN ẢNH ×4</p><h1>Làm rõ từng chi tiết.</h1><p>Tải ảnh lên, phóng lớn và kéo thanh để xem thay đổi trước – sau.</p></section>
+    <div class="workbench">
+      <aside class="controls panel">
+        <div class="section-label"><span>01</span><h2>Chọn ảnh nguồn</h2></div>
+        <label class="dropzone" id="dropzone" for="file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Chọn hoặc thả ảnh vào đây</strong><span>PNG, JPG · tối đa 25 MiB và 4 MP</span><input id="file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"></label>
+        <div id="file-info" class="file-info">Chưa chọn ảnh</div>
+        <p id="reference-info" class="reference-info" aria-live="polite">Ảnh LR từ data sẽ được tìm HR tương ứng tự động.</p>
+        <button class="sample-button" id="sample" type="button">Thử ảnh mẫu</button>
+        <p class="sample-note">Crop thật từ DIV2K 0518 · 192 × 128 px</p>
+        <details class="advanced-methods"><summary>So sánh phương pháp · nâng cao</summary>
+        <fieldset><legend><span class="section-number">02</span> Phương pháp phóng lớn</legend><div class="mode-options">
+          <label><input type="checkbox" name="methods" value="srresnet"><span>SRResNet<small>Ảnh tự nhiên; ưu tiên giữ gần bản gốc.</small></span></label>
+          <label><input type="checkbox" name="methods" value="srgan"><span>SRGAN<small>Ảnh tự nhiên; ưu tiên chi tiết và chất liệu bề mặt.</small></span></label>
+          <label id="face50k-option"><input type="checkbox" name="methods" value="srgan_face50k" checked><span>SRGAN-Face<small>Mặc định · Ảnh có người; ưu tiên đường nét khuôn mặt.</small></span></label>
+          <label><input type="checkbox" name="methods" value="bicubic"><span>Bicubic<small>Phóng lớn nhanh để xem hoặc so sánh.</small></span></label>
+        </div><p class="selection-note">Chọn một hoặc nhiều phương pháp để so sánh.</p></fieldset>
+        </details>
+        <button id="process" class="primary" type="button" disabled>Phóng lớn ảnh ×4</button>
+        <div class="status-box" aria-live="polite" aria-atomic="true"><p id="status">Chọn ảnh để bắt đầu.</p><progress id="progress" max="1" value="0" hidden></progress></div>
+        <div class="privacy-note"><span>Ở lại trên máy của bạn</span><p>Ảnh được xử lý và lưu trong project local. PNG có vùng trong suốt được đặt trên nền trắng. Ảnh JPEG được xoay theo EXIF.</p></div>
+      </aside>
+      <section class="results panel" aria-label="So sánh ảnh">
+        <div class="results-heading"><div><p class="eyebrow">KHÔNG GIAN SO SÁNH</p><h2>Cùng ảnh. Cùng góc nhìn.</h2></div><span class="scale-badge">Đầu ra ×4</span></div>
+        <div class="view-switch zoom-controls" role="group" aria-label="Cách xem kết quả"><button id="view-wipe" type="button" disabled aria-pressed="false" title="Có sau khi xử lý bằng SRGAN">Kéo trước / sau</button><button id="view-grid" type="button" disabled aria-pressed="true">Nhiều ảnh</button></div>
+        <div class="viewer-toolbar"><span id="view-hint">Chọn ảnh để xem trước</span><div class="zoom-controls" role="group" aria-label="Tỷ lệ hiển thị"><button id="fit" type="button" class="active" disabled>Vừa khung</button><button id="zoom100" type="button" disabled>100%</button><button id="zoom200" type="button" disabled>200%</button><span id="zoom-level" class="zoom-level" aria-label="Mức phóng ảnh hiện tại"></span></div></div>
+        <p class="viewer-note">100%: 1 pixel ảnh kết quả hoặc HR = 1 pixel màn hình. 200%: phóng đôi để xem chi tiết. Ảnh đầu vào được phóng 4 lần để so cùng vùng.</p>
+        <div class="empty-state" id="empty"><div class="empty-art" aria-hidden="true"><div></div><div></div><div></div><span>×4</span></div><h3>Một góc nhìn gần hơn.</h3><p>Tải ảnh của bạn hoặc thử ảnh mẫu.<br>Kết quả thật sẽ xuất hiện tại đây.</p></div>
+        <div id="before-after" class="before-after" hidden>
+          <div class="wipe-toolbar"><span>Kéo thanh: trái là ảnh gốc, phải là ảnh sau làm nét</span><button class="wipe-reset" type="button">Đặt giữa</button></div>
+          <div class="wipe-viewport" tabindex="0" aria-label="Ảnh trước và sau; cuộn để xem vùng khác khi phóng to">
+            <div class="wipe-canvas"><div class="wipe-stage" style="--split:50%">
+              <div class="wipe-layer wipe-after"><img alt="Ảnh sau làm nét bằng SRGAN" draggable="false"><span class="wipe-label wipe-label-after">Sau làm nét</span></div>
+              <div class="wipe-layer wipe-before"><img alt="Ảnh gốc phóng cùng khung để đối chiếu" draggable="false"><span class="wipe-label wipe-label-before">Ảnh gốc</span></div>
+              <div class="wipe-divider" aria-hidden="true"><span>‹ ›</span></div>
+              <input class="wipe-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Kéo phân chia ảnh gốc bên trái và ảnh sau làm nét bên phải" title="Kéo sang trái hoặc phải; dùng phím mũi tên, Home hoặc End">
+            </div></div>
+          </div>
+          <div class="wipe-footer"><span class="wipe-info"></span><a class="wipe-download">Tải ảnh kết quả</a></div>
+        </div>
+        <div class="comparison" id="comparison" hidden></div>
+        <div class="result-footer"><span class="sync-indicator"><i></i> Thu phóng và cuộn đồng bộ</span><span>PNG · RGB · ×4 mỗi chiều</span></div>
+      </section>
+    </div>
+    <footer><span>SRGAN-Face · SRGAN best145k · SRResNet best995k · Bicubic</span><p>HR từ data dùng để đối chiếu hình ảnh. Web chưa tính PSNR/SSIM.</p></footer>
+  </main>
+</body>
+</html>

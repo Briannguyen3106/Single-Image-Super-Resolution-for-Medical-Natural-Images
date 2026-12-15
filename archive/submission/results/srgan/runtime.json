@@ -1,0 +1,41 @@
+{
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "gpu": "Tesla T4",
+  "device_count": 2,
+  "session_started_utc": "2026-11-25T17:12:08.424745+00:00",
+  "precision": "IEEE_FP32",
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true,
+  "reader": "lossless_uint8_npy_mmap_on_demand",
+  "num_workers": 2,
+  "prefetch_factor": 2,
+  "packages": {
+    "numpy": "2.1.3",
+    "Pillow": "13.0.0",
+    "scikit-image": "0.25.2",
+    "lpips": "0.1.4"
+  },
+  "vgg_source": "/kaggle/input/datasets/bonguyndanh/lesson25-best995k/vgg19_conv5_4.pt",
+  "vgg_weights_id": "torchvision_VGG19_IMAGENET1K_V1_dcbb9e9d",
+  "vgg_feature_sha256": "89b9f3829dfc2d9ec1938a8c6f66f62f5b9f9e68cec903b4c3beb853d711f3b8",
+  "pretrain_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
+  "pretrain_step": 995000,
+  "reader_source_sha256": "ee0f7c3e9643e619f42e0a2c57e951ca4229a451de0bd87d1ea56401769c1a52",
+  "model_source_sha256": "13fb936c4533f495e3a307d9942353d351f36c9858dcbbcd2f250c1e1188ba9b",
+  "execution_source_sha256": "03b0d21ffc1d2f085c68a447f0291deeee05167f9b3249559dc02e5689237956",
+  "source_snapshot_sha256": {
+    "source_dependencies.py": "4fa47d4fcb391bb8c55a1c8cd8c85d4a3130a92f148b6702c8c7225a8f18a2b2",
+    "source_setup.py": "8a334481ddbdd899d24f8f8bc5dcc9a9e5a04b5b46b0947e1f5eab475e1c3c1a",
+    "source_data.py": "e9d1667db3ac607a4876392d72ecf1c148257836cf48cc1789a7c472b7dc62bd",
+    "source_model_cell.py": "0b05862c317de8c6f9dd32aa23fae5145db512df8ec3c6782f54b9e33444a568",
+    "source_state.py": "b6e78baeb52a1b983499d9680c408010a47023570f3ae1e81b3cd59fe2642e66",
+    "source_metrics.py": "84d3c74bea25b1cbff8d6fd375310c2c00acf30af9a0141f33219de70fa10686",
+    "source_validation.py": "917019b9e1b7934a89864d5d88f25c5a1fdd1ce54c54c1cb5103c44f364669ef",
+    "source_training.py": "7ea4c273103b8a176cc36f32f9b08b6bbde32a656c3e46a3c7c541e05151c508",
+    "source_export.py": "fa2c9c326b6104f6ce3cb75ea18272220f074c98b88f93f7881f4aaafad8ba89"
+  },
+  "source_snapshot_scope": "Complete semantic cell bodies. Only source-carrying string assignments omitted from state cell.",
+  "cuda_peak_allocated_bytes": 1613148672,
+  "cuda_peak_reserved_bytes": 1824522240
+}

@@ -1,0 +1,210 @@
+% !TEX root = ../main.tex
+\chapter{Methods and Implementation}
+\label{ch:methods}
+
+\section{SRResNet Generator Architecture}
+All learned variants use Modified SRResNet noBN with 64 feature channels and 16 residual blocks, adapted from BasicSR revision \texttt{b638e0e}~\cite{basicsr}. Figure~\ref{fig:generator} reproduces the original SRResNet generator as a reference for the residual and sub-pixel design~\cite{ledig2017}. The project's implementation changes are specified in Table~\ref{tab:architecture_changes}. Reconstruction training produces the SRResNet checkpoint; the SRGAN stage initializes the same generator from that checkpoint and adds a discriminator and fixed VGG19 supervision. The implemented residual block is
+\begin{equation}
+z_{k+1}=z_k+W_{k,2}*\operatorname{ReLU}(W_{k,1}*z_k+b_{k,1})+b_{k,2},
+\end{equation}
+where $*$ denotes convolution and both convolutions are $3\times3$ with 64 channels. The skip connection provides an identity path through each block. All evaluated generator variants retain the same residual design without batch normalization.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{srgan_reference_generator.jpg}
+\caption{Original SRResNet generator, reproduced from the upper panel of Figure~4 in Ledig et al.~\cite{ledig2017}. Labels $k$, $n$, and $s$ denote kernel size, output channels, and stride. This is the reference architecture; the Modified SRResNet used in our experiments follows the changes in Table~\ref{tab:architecture_changes}.}
+\label{fig:generator}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Architecture changes from the original SRGAN reference~\cite{ledig2017} to the executed BasicSR-derived implementation~\cite{basicsr}. The project generator is shared by all learned checkpoints.}
+\label{tab:architecture_changes}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Component & Original reference & Project implementation \\
+\midrule
+G: first/last kernels & $9\times9$ & $3\times3$ \\
+G: residual block & Conv--BN--PReLU--Conv--BN & Conv--ReLU--Conv; no BN \\
+G: global shortcut & Feature-space addition after the residual body & Bilinear $\times4$ input added to the final RGB residual \\
+G: upsampling & Two PixelShuffle $\times2$ stages with PReLU & Two PixelShuffle $\times2$ stages with LeakyReLU (0.1) \\
+D: convolutional body & Eight $3\times3$ convolutions & Five pairs: $3\times3$, stride 1; $4\times4$, stride 2 \\
+D: classifier & FC 1024, FC 1, sigmoid & FC 100, FC 1; raw logit for BCEWithLogits \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first convolution maps three input channels to 64 features, followed by LeakyReLU with slope 0.1. After the residual body, two upsampling stages each apply a $3\times3$ convolution from 64 to 256 channels, PixelShuffle with factor two, and LeakyReLU. PixelShuffle rearranges a tensor of shape $B\times(4C)\times h\times w$ into $B\times C\times2h\times2w$. Two such stages produce the required factor of four. A 64-channel convolution and LeakyReLU are followed by a final 3-channel convolution.
+
+The generator predicts a correction to an inexpensive base image:
+\begin{equation}
+G_\theta(x)=R_\theta(x)+\operatorname{Bilinear}_{\times4}(x).
+\label{eq:global_skip}
+\end{equation}
+This internal bilinear skip is part of the learned network. It is different from the external Bicubic method used as a baseline. The generator has 1,517,571 parameters; changing the training objective does not change this parameter count.
+
+\subsection{Architectural strengths and limitations}
+Residual blocks refine LR features without requiring every block to relearn an identity mapping. Processing the residual body before spatial enlargement keeps these convolutions on smaller feature maps. PixelShuffle then converts learned channels into spatial detail, while the image skip lets the network predict a correction to a bilinear reconstruction. These mechanisms explain the design's role; the present experiments do not separately measure the benefit of each component.
+
+The architecture accepts variable image sizes at inference, but has a finite receptive field and learns its image prior from the training distribution. It cannot uniquely recover information removed by downsampling. The 16-block, 64-channel configuration is inherited from the BasicSR-derived implementation, rather than established as optimal by a depth or width search. The choice of loss and training data determines which reconstruction the shared architecture learns to favor.
+
+\section{Stage I: reconstruction learning with SRResNet}
+\subsection{Objective and optimization}
+The first stage establishes a paired reconstruction model. For a target containing $N$ scalar RGB values, we minimize mean absolute error:
+\begin{equation}
+\mathcal L_{\mathrm{pix}}(\theta)=\frac{1}{N}\sum_{j=1}^N
+\left|G_\theta(x)_j-y_j\right|.
+\label{eq:l1}
+\end{equation}
+Gradient-based updates minimize the mean L1 reconstruction error. PSNR is used for validation and checkpoint selection.
+
+We train from random initialization for 1,000,000 optimizer updates on a Kaggle T4. Adam uses $(\beta_1,\beta_2)=(0.9,0.99)$, batch size 16, and FP32. The initial learning rate is $2\times10^{-4}$, with four cosine periods of 250,000 updates and minimum $10^{-7}$. Full-image validation runs every 5,000 updates. Maximum mean PSNR on the 50 internal images selects update 995,000.
+
+\subsection{Generator Pretraining}
+A reconstruction-trained initialization already maps LR content into the correct output geometry and approximate color structure. The second stage can start from that mapping while adding new objectives. This is the implemented training strategy; without a separate from-scratch GAN experiment, we do not quantify how much initialization alone contributes to quality or convergence.
+
+\subsection{Expected strengths and limitations}
+Paired L1 learning directly penalizes differences from the target and requires only G to be optimized. It is appropriate when numerical reconstruction fidelity is the priority. However, a low pixel error does not require a specific plausible high-frequency texture to be reconstructed, so outputs can appear smooth~\cite{ledig2017}. In this project, suitability is assessed on natural images with Bicubic $\times4$ degradation; it is not established for medical images, text recognition, or unknown real-world degradation.
+
+\section{Stage II: perceptual and adversarial learning with SRGAN}
+\subsection{Generator, Discriminator, and Feature Extractor}
+The generator starts from SRResNet995k. A newly initialized discriminator receives $128\times128$ HR or generated patches and outputs a real/fake logit. Figure~\ref{fig:training_roles} shows the original discriminator as a reference. Our BasicSR VGG-style discriminator uses five convolution pairs with output channels 64, 128, 256, 512, and 512, reducing spatial size from 128 to 4. Each pair contains a $3\times3$ stride-1 convolution and a $4\times4$ stride-2 convolution. Batch normalization follows every convolution except the first, with LeakyReLU slope 0.2. The flattened features pass through FC 100, LeakyReLU, and FC 1. A separate pretrained VGG19 supplies fixed features from \textsf{conv5\_4} before ReLU.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{srgan_reference_discriminator.jpg}
+\caption{Original SRGAN discriminator, reproduced from the lower panel of Figure~4 in Ledig et al.~\cite{ledig2017}. It illustrates real HR versus generated SR classification and progressive convolutional feature extraction. The project uses the VGG-style variant specified in Table~\ref{tab:architecture_changes}, with ten convolutions, FC 100, and a raw output logit.}
+\label{fig:training_roles}
+\end{figure}
+
+\subsection{Losses and gradient flow}
+\label{sec:gan_losses}
+Let $\phi$ denote the frozen VGG feature extractor, after ImageNet input normalization. The feature loss is
+\begin{equation}
+\mathcal L_{\mathrm{VGG}}=\frac{1}{M}\left\|\phi(G_\theta(x))-\phi(y)\right\|_1,
+\end{equation}
+where $M$ is the number of feature values. Let $D_\psi$ be the discriminator logit and $\sigma$ the sigmoid. The non-saturating generator objective and discriminator objective are
+\begin{align}
+\mathcal L_{\mathrm{adv},G}&=-\mathbb E_x\log\sigma(D_\psi(G_\theta(x))),\\
+\mathcal L_D&=-\mathbb E_y\log\sigma(D_\psi(y))
+             -\mathbb E_x\log(1-\sigma(D_\psi(G_\theta(x)))).
+\end{align}
+They are implemented using numerically stable BCEWithLogits losses. The complete generator objective is
+\begin{equation}
+\mathcal L_G=0.01\mathcal L_{\mathrm{pix}}+
+1.0\mathcal L_{\mathrm{VGG}}+0.005\mathcal L_{\mathrm{adv},G}.
+\label{eq:gan_loss}
+\end{equation}
+These coefficients belong to the implementation recipe, not to a universal scale of importance: each term's magnitude and gradients also depend on its definition and reduction.
+
+During a G update, D's trainable parameters are fixed while its operations remain differentiable with respect to SR. D stays in training mode, so its batch-normalization running statistics update during this forward pass. The following D update uses the detached SR tensor from the same forward pass. VGG parameters remain fixed throughout training, and gradients from the SR feature branch propagate to G. HR features require no gradient graph.
+
+\subsection{Training configuration and checkpoint selection}
+G and D are trained for 400,000 updates using Adam, batch 16, FP32, and the same paired crop and internal split as Stage I. The initial learning rate is $10^{-4}$ and is halved at 50k, 100k, 200k, and 300k updates. The selected generator is update 145k, denoted \Gbase, with minimum mean internal LPIPS. No exponential moving average is used in either baseline stage.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Implemented baseline training recipe. An update is an optimizer step, not an epoch.}
+\label{tab:training_recipe}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Setting & SRResNet & SRGAN \\
+\midrule
+G initialization & Random & SRResNet995k \\
+Trainable networks & G & G and D \\
+Training budget & 1,000,000 updates & 400,000 updates \\
+Batch; LR/HR crop & 16; $32/128$ & 16; $32/128$ \\
+Adam betas & $(0.9,0.99)$ & $(0.9,0.99)$ \\
+Initial learning rate & $2\times10^{-4}$ & $10^{-4}$ \\
+Schedule & Four 250k cosine periods & $\times0.5$ at 50/100/200/300k \\
+Arithmetic & FP32 & FP32 \\
+Validation interval & 5,000 updates & 5,000 updates \\
+Selection criterion & Maximum mean PSNR & Minimum mean LPIPS \\
+Selected checkpoint & 995k & 145k \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Expected strengths and limitations}
+The three generator losses provide complementary signals: L1 constrains paired pixel agreement, VGG constrains learned feature agreement, and D rewards outputs that resemble HR training patches. This supports texture-oriented natural-image reconstruction~\cite{ledig2017}, but realistic appearance does not establish that a synthesized detail matches the source scene. Perceptual quality and reconstruction distortion can conflict~\cite{blau2018}. Adversarial training also adds an evolving objective and an extra network to optimize. Whether a particular configuration behaves well must be judged from validation and outputs, rather than architecture alone.
+
+\section{Extension: SRGAN-Face adaptation}
+\label{sec:face_method}
+\subsection{Motivation and training signals}
+The extension targets displaced or unstable facial features observed during application inspection. We initialize a student generator from the SRGAN checkpoint selected at update 145k and update only its weights. The topology and $\times4$ input/output interface stay unchanged. A frozen 68-point FAN~\cite{fan} supplies HR and SR heatmaps; unlike a detection wrapper with NumPy processing or detached outputs, the native tensor network preserves the SR-to-G gradient path. The idea is inspired by Super-FAN~\cite{bulat2018}, while the particular frozen guidance and loss normalization are our adaptation.
+
+Let $F_c(u)$ be the guidance heatmap for landmark channel $c$. The HR peak defines the mask $m_{ic}$ for sample $i$ and channel $c$, with threshold 0.15. The structural objective averages accepted relative errors over the face microbatch:
+\begin{equation}
+\mathcal L_{\mathrm{hm}}=
+\frac{\displaystyle\sum_{i,c} m_{ic}\,
+\frac{\|F_c(\hat y_i)-F_c(y_i)\|_2^2}{\max(\|F_c(y_i)\|_2^2,10^{-6})}}
+{\displaystyle\sum_{i,c} m_{ic}}.
+\label{eq:heatmap}
+\end{equation}
+Normalization expresses discrepancy relative to target heatmap energy. The HR mask keeps the set of targets independent of SR confidence. The training code rejects a microbatch with no accepted target. Guidance inputs are clamped RGB images resized to $256\times256$ using bilinear interpolation.
+
+The face objective combines reconstruction, multi-level VGG features, and heatmaps:
+\begin{equation}
+\mathcal L_{\mathrm{face}}=\mathcal L_{\mathrm{pix}}+
+0.01\mathcal L_{\mathrm{VGG,multi}}+0.05\mathcal L_{\mathrm{hm}}.
+\end{equation}
+The VGG term averages L1 discrepancies at three pre-ReLU outputs: \textsf{conv1\_2}, \textsf{conv2\_2}, and \textsf{conv3\_4}. A frozen copy $G_0$ of \Gbase\ supplies a retention objective on natural LR patches:
+\begin{equation}
+\mathcal L_{\mathrm{keep}}=\frac{1}{N}\|G_\theta(x_{\mathrm{nat}})-G_0(x_{\mathrm{nat}})\|_1.
+\end{equation}
+Each update accumulates six face microbatches and two natural microbatches, each of size two. Accordingly, the accumulated objective is the mean over eight microbatch losses, with expected weighting $\tfrac{6}{8}\mathcal L_{\mathrm{face}}+\tfrac{2}{8}\mathcal L_{\mathrm{keep}}$. There is no discriminator update or adversarial term in this adaptation stage.
+
+\subsection{Training Configuration and Checkpoint Selection}
+The completed adaptation contains 50,000 cumulative optimizer updates on T4: an initial 20k phase followed by 30k continuation updates. These counts refer only to face fine-tuning, separately from SRResNet and SRGAN training. Both phases use Adam betas $(0.9,0.999)$ and gradient-norm clipping at 1.0. The initial cosine learning-rate schedule is $10^{-5}\rightarrow10^{-6}$; continuation resumes the 20k model, optimizer, scaler, random state, and data cursor, with a new cosine schedule $10^{-6}\rightarrow5\times10^{-7}$. Losses and data mixing remain unchanged. G uses FP16 autocast with FP32 parameters; guidance, feature losses, and metrics use FP32. Validation covers 5,000 fixed faces and 50 internal natural images every 5k updates.
+
+The checkpoint-selection policy, fixed before continuation, prioritizes facial structure. Let $n_t$, $p_t^{\mathrm{face}}$, and $p_t^{\mathrm{nat}}$ denote face NME, face LPIPS, and natural-image LPIPS at adaptation step $t$, with subscript zero referring to the initial SRGAN. The score to minimize is
+\begin{equation}
+S_t=0.70\frac{n_t}{n_0}
++0.20\frac{p_t^{\mathrm{face}}}{p_0^{\mathrm{face}}}
++0.10\frac{p_t^{\mathrm{nat}}}{p_0^{\mathrm{nat}}}.
+\label{eq:selection_score}
+\end{equation}
+These are checkpoint-selection weights, not training-loss coefficients or a paper-established optimum. Acceptance also requires complete matching cases and guards on landmark coverage, failures, facial parts, and each LR-size group relative to SRGAN.
+
+The lowest validation score, 0.836499, selects \texttt{best.pt} at 50k; best and last contain equal generator tensors. Selection minimizes the combined score rather than any single metric. Only after selection are SRGAN and the selected SRGAN-Face evaluated on 5,000 held-out faces and 100 DIV2K images. Test results do not determine the selected checkpoint. The name \Gface\ denotes this selected 50k model used as the web default.
+
+The extension supplies a task-specific structural signal without changing the serving architecture. Its intended domain is low-resolution faces close to the aligned FFHQ preparation protocol. A landmark objective does not directly enforce identity, expression, or texture preservation, and adaptation can change performance on natural images. These limitations motivate reporting structural and perceptual measures together in Section~\ref{sec:face_results}.
+
+\section{Computational Cost}
+\label{sec:complexity}
+\subsection{Forward computation and input size}
+We derive operation-count scaling from the implemented dense convolutions; this is an analytical estimate, not a new runtime measurement. For batch size $B$, a convolution with output size $H_\ell\times W_\ell$, square kernel $k_\ell$, and input/output channel counts $C_{\ell,\mathrm{in}}$ and $C_{\ell,\mathrm{out}}$ requires work proportional to their product. Summing over the generator's $L$ convolutional layers gives
+\begin{equation}
+T_G=O\!\left(B\sum_{\ell=1}^{L}H_\ell W_\ell k_\ell^2
+C_{\ell,\mathrm{in}}C_{\ell,\mathrm{out}}\right).
+\label{eq:time_complexity}
+\end{equation}
+Activations, additions, interpolation, and PixelShuffle contribute additional work linear in the affected tensor sizes. With batch one, fixed architecture, and fixed $\times4$ scale, the expression reduces to $O(HW)$ in LR input area. Doubling both input dimensions therefore multiplies the nominal arithmetic by approximately four; actual latency also depends on hardware, kernels, transfers, and tiling. The layer-wise expression remains important because channel counts, kernel sizes, and the location of upsampling determine large constant factors. Fixed-support Bicubic interpolation similarly costs $O(r^2HW)$ for scale $r$, without learned convolutions.
+
+\subsection{Space complexity and tiling}
+The convolutional weight count scales as $\sum_\ell k_\ell^2 C_{\ell,\mathrm{in}}C_{\ell,\mathrm{out}}$, plus biases, independently of image size. Let $P_G$ be the generator parameter count, $A_{\mathrm{peak}}$ the peak number of simultaneously live activation elements, and $W_{\mathrm{tmp}}$ backend workspace measured in equivalent storage elements. Inference storage is approximately
+\begin{equation}
+S_{\mathrm{infer}}=O(P_G+A_{\mathrm{peak}}+W_{\mathrm{tmp}}).
+\label{eq:space_complexity}
+\end{equation}
+Precision determines bytes per element. For full-image inference at fixed architecture and precision, activation and output storage grow with image area. Parameter count alone therefore does not predict peak VRAM. Fixed-size tiles with a fixed halo bound the spatial extent processed on the GPU, at the cost of repeated context computation. The assembled $3\times4H\times4W$ output still requires $O(HW)$ host storage in our implementation.
+
+\subsection{Training versus inference}
+SRResNet training adds backward computation, parameter gradients, and Adam states to the generator forward pass. SRGAN training additionally runs D on real/generated patches, updates D, and propagates VGG and D input gradients to G. Frozen VGG weights save parameter updates but do not remove the feature computations or the SR branch's backward path. The face extension instead adds frozen FAN/VGG guidance and a frozen teacher for retention, with only G optimized. Saved activations, trainable/frozen weights, gradients, and optimizer states all contribute to training memory; their lifetimes and precision affect the peak.
+
+All three learned checkpoints use the same G at inference. For identical input size, precision, and execution settings, they therefore have the same theoretical operation count and parameter storage. Section~\ref{sec:runtime_results} compares their measured latency and memory on the same inputs.
+
+\section{Application and inference implementation}
+\label{sec:application}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{application_pipeline.pdf}
+\caption{Local application pipeline. HR is optional comparison material; it is not required by G and is never an inference input. The current default runs the adapted generator directly on the uploaded LR image.}
+\label{fig:application}
+\end{figure}
+
+The web application uses FastAPI and a single inference worker. It validates the uploaded image, handles orientation and RGB conversion, loads the selected generator on demand, and runs on CUDA when available or CPU otherwise. The default selection is \Gface; SRResNet, \Gbase, and Bicubic are available in advanced comparison. The serving implementation identifies the adapted checkpoint by method key \texttt{srgan\_face50k}, step, run ID, and SHA256. No second restoration network is applied after SR.
+
+For large images, inference is divided into LR tiles with surrounding context. The recorded evaluation uses a core side of 192 LR pixels and a 48-pixel halo. After each tile is processed, only its core output is copied into the corresponding CPU output region. Context reduces boundary effects while limiting peak GPU activation memory. It does not eliminate output memory: the final RGB image still contains sixteen times as many pixels as LR. We do not claim exact equality between tiled and full-image inference for every possible tile configuration.
+
+The result is clamped, rounded to uint8, and saved as PNG. The interface supports a before/after slider, synchronized zoom and scrolling, and side-by-side methods. A correctly matched HR reference, when available, appears at the right. This helps users inspect both apparent sharpness and discrepancies against a reference instead of relying on a thumbnail alone.

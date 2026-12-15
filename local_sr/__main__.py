@@ -6,7 +6,7 @@ import webbrowser
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SRResNet x4 chạy local")
+    parser = argparse.ArgumentParser(description="SRResNet / SRGAN x4 chạy local")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     try:

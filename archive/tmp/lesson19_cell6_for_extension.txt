@@ -1,0 +1,44 @@
+for package in ['lpips','scikit-image']:
+    wanted = BASELINE_PROTOCOL['versions'][package]
+    try: current = metadata.version(package)
+    except metadata.PackageNotFoundError: current = None
+    if current != wanted:
+        subprocess.check_call([sys.executable,'-m','pip','install',f'{package}=={wanted}'])
+
+import numpy as np
+import matplotlib.pyplot as plt
+from PIL import Image
+import torch
+from torch import nn
+import torch.nn.functional as F
+from torch.utils.data import Dataset,DataLoader
+from skimage.metrics import peak_signal_noise_ratio,structural_similarity
+import lpips
+DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+assert DEVICE.type=='cuda','Bật GPU trong Session options trước khi tiếp tục.'
+print('PyTorch:',torch.__version__,'| GPU:',torch.cuda.get_device_name(0))
+
+BATCH_SIZE = 32  # Nơi duy nhất đổi batch cho một lượt mới.
+
+from torchvision.models import vgg19,VGG19_Weights
+import math,copy,random
+EARLY_PATIENCE=30
+EARLY_MIN_DELTA=1e-4
+SESSION_BUDGET_HOURS=10.0
+SOURCE_SHA256='6cf2b7b67509ae730aa975e3b6e91701b0724e94e5b451072ed77a189b292219'
+RESUME_PAIR=False  # Đặt True khi gắn ZIP kết quả lesson19 để chạy tiếp pilot.
+SOURCE_G_PATH=None # Tùy chọn file nguồn; None tìm đúng SHA256 trong STATE_ROOT.
+session_started=time.monotonic()
+
+SOURCE_EPOCH=792
+REFERENCE_COMMIT='8d56e3a045f9fb3e1d8872f92ee4a4f07f886b0a'
+LAMBDA_PIXEL=None  # Mục5 nạp số cố định từ pixel_calibration.json.
+LAMBDA_CONTENT=1.0
+LAMBDA_ADV=0.005
+ADAM_BETAS=(0.9,0.99)
+LR_MILESTONES=[50000,100000,200000,300000]
+LR_GAMMA=0.5
+
+PILOT_EPOCHS=10
+ARM_ORDER=['A','B']
+PREVIEW_IDS=['0007','0518','0575']

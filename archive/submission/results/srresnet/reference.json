@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/XPixelGroup/BasicSR",
+  "commit": "b638e0e09efa150293423adab6f47a335fb8cd1a",
+  "experiment": "001_MSRResNet_x4_f64b16_DIV2K_1000k_B16G1_wandb",
+  "loss_reduction_authority": "published run log says mean; historical example YAML says sum",
+  "files": {
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/archs/arch_util.py": "49ef09e845f2e97f45dca6ef4c980e6a51c6ce54a4698d0875015b40a0ef71af",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/archs/srresnet_arch.py": "0bbdfad00039d01ad09be5705914f2be5c073083f18c076f76ef534f4dd0ae9f",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/data/paired_image_dataset.py": "01aa71dc10bdecf0a07776bc813aca54cff730ef273e74a029510fa747ea6f1c",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/sr_model.py": "77a3c0e8104382da4a174f61bdf3050c9c1c7651fea60307e21cc5be0905223e",
+    "outputs/srgan_reference_basicsr/source_b638e0e/basicsr/models/losses.py": "5a6a766d074330de37898b3c9d37568a2091744278be1e090fbdee69d8ef4b10",
+    "outputs/research/srresnet_survey_20261116/basicsr_historical_lr_scheduler.py": "113cd1b435afb43d3622b610840d27b96e5ecee6e28d7ae62e3d9906697cf561",
+    "outputs/research/srresnet_survey_20261116/basicsr_001_train.log": "3abe25bbdd80fc3dd3792cf50b1e3c217043a75c3995b895e3f8d28741bac820"
+  }
+}

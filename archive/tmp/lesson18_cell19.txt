@@ -1,0 +1,139 @@
+def early_next(previous,value,patience,min_delta):
+    assert math.isfinite(value)
+    state=dict(previous)
+    if state['anchor'] is None or value<state['anchor']-min_delta:
+        state['anchor']=value;state['bad_epochs']=0
+    else:state['bad_epochs']+=1
+    state['stopped']=state['bad_epochs']>=patience
+    return state
+
+def make_gan_payload(records=None,early_state=None,lp=None,ps=None,pending=None):
+    state={'kind':'srgan_checkpoint','config':config,'runtime':runtime,
+        'G':G.state_dict(),'D':D.state_dict(),
+        'optimizer_G':optimizer_G.state_dict(),'optimizer_D':optimizer_D.state_dict(),
+        'scheduler_G':scheduler_G.state_dict(),'scheduler_D':scheduler_D.state_dict(),
+        'epoch':epoch,'history':history if records is None else records,
+        'early':early if early_state is None else early_state,
+        'best_lpips':best_lpips if lp is None else lp,
+        'best_psnr':best_psnr if ps is None else ps,
+        'pending_validation':pending_validation if pending is None else pending,
+        'pending_train':pending_train,'rng':rng_state()}
+    return cpu_tree(state)
+
+def save_gan(name,records=None,early_state=None,lp=None,ps=None,pending=None,payload=None):
+    if payload is None:payload=make_gan_payload(records,early_state,lp,ps,pending)
+    target=run_dir/name;tmp=target.with_name(target.name+'.tmp')
+    torch.save(payload,tmp);tmp.replace(target)
+
+def train_epoch():
+    global epoch,pending_train,pending_validation,training_incomplete
+    assert not pending_validation and not training_incomplete
+    training_incomplete=True
+    VGG.to(DEVICE)
+    started=time.perf_counter();totals={};count=0
+    for idx,batch in enumerate(train_loader,start=1):
+        lr,hr=batch['lr'].to(DEVICE,non_blocking=True),batch['hr'].to(DEVICE,non_blocking=True)
+        values=train_pair(lr,hr);n=lr.shape[0];count+=n
+        for k,v in values.items():totals[k]=totals.get(k,0.)+v*n
+        if idx==1 or idx%5==0 or idx==len(train_loader):
+            print(f'Epoch {epoch+1} batch {idx}/24 | '+
+                ' | '.join(f'{k}={totals[k]/count:.5f}' for k in ['loss_D','weighted_pixel','weighted_content','weighted_adv']),flush=True)
+        del lr,hr
+    assert count==750
+    torch.cuda.synchronize()
+    assert scheduler_G.last_epoch==scheduler_D.last_epoch==24*(epoch+1)
+    epoch+=1;pending_train={k:v/count for k,v in totals.items()}
+    pending_train.update({'train_seconds':time.perf_counter()-started,'images':count,'D_steps':24,'G_steps':24,
+        'optimizer_updates_total':24*epoch,'next_lr_G':optimizer_G.param_groups[0]['lr'],
+        'next_lr_D':optimizer_D.param_groups[0]['lr']})
+    pending_validation=True
+    save_gan('last.pt')
+    training_incomplete=False
+
+def validate_epoch():
+    global history,early,best_lpips,best_psnr,pending_validation
+    assert pending_validation
+    G.eval();D.eval();VGG.cpu();torch.cuda.empty_cache()
+    verify_tiling(G)
+    val_dir=run_dir/f'epoch_{epoch:04d}_val_{uuid4().hex[:8]}'
+    val_dir.mkdir()
+    started=time.perf_counter();rows=[]
+    lp_fallback_start=lpips_oom_fallbacks;sr_fallback_start=sr_oom_fallbacks
+    for i,image_id in enumerate(val_ids):
+        lr_array=read_cached_eval_rgb(LR_DIR/f'{image_id}x4.png')
+        hr_array=read_cached_eval_rgb(HR_DIR/f'{image_id}.png')
+        lr_cpu=torch.from_numpy(lr_array).permute(2,0,1)[None]
+        assert hr_array.shape[:2]==(lr_array.shape[0]*4,lr_array.shape[1]*4)
+        sr=(verify_validation_core(G,lr_cpu) if i==0 else infer_validation(G,lr_cpu)).clamp(0,1)
+        if i==0:scores,sr_cpu=measure_rgb_full(hr_array,sr,return_prediction=True)
+        else:scores=measure_rgb_full(hr_array,sr)
+        assert not np.isnan(scores['PSNR_dB']) and scores['PSNR_dB']!=-np.inf
+        assert math.isfinite(scores['LPIPS']) and math.isfinite(scores['SSIM'])
+        rows.append({'image_id':image_id,**scores,'clamp_mse':last_clamp_mse})
+        if i==0:
+            hh,ww=hr_array.shape[:2];cy,cx=(hh-192)//2,(ww-192)//2
+            crop=sr_cpu[cy:cy+192,cx:cx+192].copy()
+            hrcrop=hr_array[cy:cy+192,cx:cx+192].copy()
+            if epoch==0:np.savez(run_dir/'source_preview.npz',sr=crop,hr=hrcrop,image_id=image_id)
+            source_file=run_dir/'source_preview.npz'
+            images=[(crop,'G epoch'+str(epoch)),(hrcrop,'HR')]
+            if source_file.is_file():
+                with np.load(source_file) as source:images.insert(0,(source['sr'].copy(),'SRResNet best792 (G epoch0)'))
+            fig,axes=plt.subplots(1,len(images),figsize=(4*len(images),4))
+            for ax,(image,title) in zip(axes,images):ax.imshow(image);ax.set_title(title);ax.axis('off')
+            fig.tight_layout();fig.savefig(val_dir/'comparison.png',dpi=150);plt.close(fig)
+        if (i+1)%10==0:print(f'Validation epoch{epoch}: {i+1}/50',flush=True)
+        del lr_array,hr_array,lr_cpu,sr
+        if i==0:del sr_cpu,crop,hrcrop,images
+    assert [r['image_id'] for r in rows]==val_ids
+    with (val_dir/'per_image.csv').open('w',newline='',encoding='utf-8') as f:
+        writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    means={k:float(np.mean([r[k] for r in rows])) for k in ['PSNR_dB','SSIM','LPIPS','clamp_mse']}
+
+    if epoch==0:
+        tolerances={'PSNR_dB':1e-3,'SSIM':1e-5,'LPIPS':1e-4}
+        check={'source_epoch':SOURCE_EPOCH,'source_sha256':SOURCE_SHA256,'images':len(rows),
+            'actual':{k:means[k] for k in tolerances},
+            'expected':{k:expected_source_metrics[k] for k in tolerances},'absolute_tolerances':tolerances}
+        check['passed']=all(abs(means[k]-expected_source_metrics[k])<=tol for k,tol in tolerances.items())
+        write_json_atomic(run_dir/'source_epoch0_check.json',check)
+        assert check['passed'], 'Epoch0 không khớp SRResNet best. Dừng trước training; xem source_epoch0_check.json.'
+        print('Epoch0 khớp SRResNet best792 trên đủ50ảnh; đã lưu nguồn baseline.')
+    record={'epoch':epoch,**means,'training':pending_train,
+        'validation_seconds':time.perf_counter()-started,'validation_dir':val_dir.name,
+        'validation_core_lr':val_core_in_use,'validation_assembly_device':str(val_output_device),'lpips_cpu_fallbacks':lpips_oom_fallbacks-lp_fallback_start,
+        'sr_oom_fallbacks':sr_oom_fallbacks-sr_fallback_start}
+    assert [r['epoch'] for r in history]==list(range(epoch))
+    next_history=history+[record]
+    next_early=early_next(early,means['LPIPS'],EARLY_PATIENCE,EARLY_MIN_DELTA)
+    next_lp=min(best_lpips,means['LPIPS']);next_ps=max(best_psnr,means['PSNR_dB'])
+    write_json_atomic(val_dir/'summary.json',record)
+    payload=make_gan_payload(next_history,next_early,next_lp,next_ps,False)
+    if means['LPIPS']<best_lpips:save_gan('best_lpips.pt',payload=payload)
+    if means['PSNR_dB']>best_psnr:save_gan('best_psnr.pt',payload=payload)
+    save_gan('last.pt',payload=payload)
+    del payload
+    # last.pt là nguồn commit. Sau khi lưu thành công mới đổi state trong RAM.
+    history=next_history;early=next_early;best_lpips=next_lp;best_psnr=next_ps;pending_validation=False
+    write_json_atomic(run_dir/'history.json',history)
+    print('Epoch',epoch,means,'| early stopping',early,flush=True)
+    print('Bicubic:',baseline_mean,'| Saved:',val_dir)
+
+assert preflight_ready and metrics_setup_ready and inference_setup_ready
+assert not training_incomplete, 'RAM đang có epoch dở. Nạp lại last.pt rồi chạy setup6–7.'
+if not (run_dir/'last.pt').is_file():save_gan('last.pt')
+try:
+    if pending_validation:validate_epoch()
+    while not early['stopped']:
+        elapsed=(time.monotonic()-session_started)/3600
+        estimate=(history[-1].get('validation_seconds',0)+
+            ((history[-1].get('training') or {}).get('train_seconds',600)))/3600
+        if elapsed+estimate+.1>=SESSION_BUDGET_HOURS:
+            print('Tạm dừng theo ngân sách phiên. Tải ZIP mục10; resume last.pt ở phiên sau.');break
+        train_epoch();validate_epoch()
+    if early['stopped']:print('EARLY STOP: validation LPIPS không cải thiện đáng kể',EARLY_PATIENCE,'epoch.')
+except BaseException:
+    if training_incomplete:print('Training dở: phục hồi last.pt ranh giới epoch; không retry RAM hiện tại.')
+    elif pending_validation:print('Validation pending: có thể chạy lại8 cùng kernel; không init5.')
+    raise
+print('Epoch hiện tại:',epoch,'| best LPIPS:',best_lpips,'| run:',run_dir)
