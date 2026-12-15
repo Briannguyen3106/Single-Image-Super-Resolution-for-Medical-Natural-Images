@@ -57,12 +57,13 @@ def run_validation(
     metric_engine: MRIComputeMetrics,
     step: int,
     eval_batch_size: int = 32,
+    in_ch: int = 3,
 ) -> dict:
     ema_model.eval()
     t0 = time.perf_counter()
     res = evaluate_predictor_on_dataset(
         val_ds,
-        lambda lr_b: infer_float_batch(ema_model, lr_b, scale=4, use_bf16=True),
+        lambda lr_b: infer_float_batch(ema_model, lr_b[:, 1:2] if in_ch == 1 else lr_b, scale=4, use_bf16=True),
         metric_engine,
         batch_size=eval_batch_size,
     )
@@ -92,6 +93,7 @@ def main() -> None:
     parser.add_argument("--h5-path", type=Path, default=Path("Super/data/IXI/prepared/ixi_t1_x4.h5"))
     parser.add_argument("--run-dir", type=Path, default=Path("Super/outputs/runs/srresnet_mri/kspace_v1"))
     parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="kspace")
+    parser.add_argument("--in-ch", type=int, choices=(1, 3), default=3, help="3 for 2.5D [z-1,z,z+1], 1 for 2D single-slice [z].")
     parser.add_argument("--total-updates", type=int, default=60000)
     parser.add_argument("--val-every", type=int, default=5000)
     parser.add_argument("--save-every", type=int, default=1000)
@@ -103,6 +105,7 @@ def main() -> None:
 
     cfg = MRISrResNetConfig(
         degradation=args.degradation,
+        in_ch=args.in_ch,
         total_updates=args.total_updates,
         val_every=args.val_every,
         save_every=args.save_every,
@@ -214,7 +217,7 @@ def main() -> None:
             print(f"[best] New best.pt at step={val_row['step']:,} (PSNR_roi={roi_psnr:.3f})", flush=True)
 
     if state["step"] == 0 and not args.no_step0_val and not state["history"]:
-        val0 = run_validation(ema.ema, val_ds, metric_engine, step=0, eval_batch_size=max(16, cfg.batch_size))
+        val0 = run_validation(ema.ema, val_ds, metric_engine, step=0, eval_batch_size=max(16, cfg.batch_size), in_ch=cfg.in_ch)
         record_validation(val0)
         save_last()
 
@@ -244,6 +247,8 @@ def main() -> None:
     for batch in loader:
         t0 = time.perf_counter()
         lr = batch["lr"].to(device, non_blocking=True)
+        if cfg.in_ch == 1:
+            lr = lr[:, 1:2]
         hr = batch["hr"].to(device, non_blocking=True)
 
         optimizer.zero_grad(set_to_none=True)
@@ -284,7 +289,7 @@ def main() -> None:
             win_loss = 0.0
 
         if step % cfg.val_every == 0 or step == cfg.total_updates:
-            val_row = run_validation(ema.ema, val_ds, metric_engine, step=step, eval_batch_size=max(16, cfg.batch_size))
+            val_row = run_validation(ema.ema, val_ds, metric_engine, step=step, eval_batch_size=max(16, cfg.batch_size), in_ch=cfg.in_ch)
             record_validation(val_row)
             save_last()
             model.train()
