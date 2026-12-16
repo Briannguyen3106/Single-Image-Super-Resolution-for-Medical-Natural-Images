@@ -7,36 +7,33 @@ Bicubic interpolation estimates output values from neighboring input pixels. It 
 
 Residual convolutional models provide a learnable alternative. SRResNet and SRGAN were introduced by Ledig et al.~\cite{ledig2017}. Residual connections allow a block to learn a correction to its input representation. For spatial enlargement, sub-pixel convolution, introduced by Shi et al.~\cite{shi2016}, rearranges feature channels into a higher-resolution grid. These ideas support a generator that performs most feature extraction at LR resolution before upsampling.
 
-We use BasicSR's Modified SRResNet implementation at a fixed source revision~\cite{basicsr}. Inspired by EDSR~\cite{lim2017} and ESRGAN~\cite{wang2018esrgan}, it contains 16 residual blocks without batch normalization and uses a bilinearly upsampled image skip connection. This implementation differs from the original SRResNet architecture. The same generator topology is retained in the reconstruction, adversarial, and face-adapted models, and is extended to 2.5D multi-slice input for the medical MRI track.
+EDSR removes batch normalization from its residual blocks~\cite{lim2017}. BasicSR provides a compact Modified SRResNet with no-BN blocks and an image-space skip~\cite{basicsr}. Other residual GAN models, such as ESRGAN, use different building blocks and training objectives~\cite{wang2018esrgan}. Chapter~\ref{ch:natural} describes the generator used in this project.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{srgan_reference_generator.jpg}
+\caption{Original SRResNet generator from Ledig et al.~\cite{ledig2017}. The label $k$ denotes kernel size, $n$ the output channels, and $s$ the stride. Figure~\ref{fig:implemented_generator} shows the implemented variant.}
+\label{fig:generator}
+\end{figure}
 
 \section{Perceptual and Adversarial Super-Resolution}
 A pixel objective rewards numerical agreement with a paired HR target. Where the LR observation is ambiguous, optimizing pixelwise $L_2$ loss targets the conditional mean while $L_1$ targets the conditional median of plausible HR reconstructions; both tend to favor smoother estimates over a specific high-frequency texture. Feature-based perceptual losses compare learned representations rather than only corresponding pixels. Johnson et al.~\cite{johnson2016} showed how a fixed pretrained VGG network~\cite{simonyan2015} can provide an objective for image transformation and super-resolution.
 
-SRGAN combines a content objective with an adversarial signal from a discriminator~\cite{goodfellow2014,ledig2017}. In our natural-image implementation, a frozen VGG19 feature extractor~\cite{simonyan2015} supplies the perceptual term, while a trainable VGG-style discriminator with a fully connected classification head distinguishes generated $128\times128$ crops from HR crops (distinct from a PatchGAN grid classifier). For the medical MRI track, we adopt the U-Net discriminator with spectral normalization from Real-ESRGAN~\cite{wang2021realesrgan} to predict a dense map of real/fake logits.
+SRGAN adds a discriminator that supplies an adversarial learning signal~\cite{goodfellow2014,ledig2017}. Ledig et al.\ use a VGG-style classifier for image crops. Real-ESRGAN uses a spectral-normalized U-Net discriminator with spatial outputs~\cite{wang2021realesrgan}. The natural and MRI chapters explain how we use these design options.
 
-LPIPS compares images using calibrated deep features~\cite{zhang2018}. We use LPIPS as a full-reference proxy alongside PSNR and SSIM. Blau and Michaeli~\cite{blau2018} study a distributional measure of perceptual quality. MRI image quality studies have compared feature distances with radiologist ratings of reconstructed images under specific distortions and tasks~\cite{kastryulin2023,adamson2025}. We use DISTS~\cite{ding2020dists} and LPIPS as full-reference feature distances alongside pixel and structural metrics. Clinical quality requires evaluation for the intended clinical task.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{srgan_reference_discriminator.jpg}
+\caption{Original SRGAN discriminator from Ledig et al.~\cite{ledig2017}. The implemented natural-image discriminator and training paths appear in Figure~\ref{fig:training_roles}.}
+\label{fig:original_discriminator}
+\end{figure}
+
+LPIPS uses learned features to assess paired image similarity~\cite{zhang2018}. The perception--distortion trade-off motivates reporting complementary criteria~\cite{blau2018}. MRI image-quality studies assess feature-based metrics against reader ratings for specific tasks and distortions~\cite{kastryulin2023,adamson2025}.
 
 \section{Structure-Aware Face Super-Resolution}
 Small faces expose a limitation of texture-oriented reconstruction: additional apparent detail can coexist with displaced eyes, nose, or mouth. Super-FAN integrates facial alignment and super-resolution using heatmap supervision~\cite{bulat2018}. It motivates using the response of a landmark network as a structural learning signal.
 
-Our extension, named \Gface\ for presentation, adapts this idea to the existing $\times4$ generator. The name identifies a face-adapted checkpoint, not a new network architecture. We freeze a 68-point FAN and compare its SR and HR heatmaps during training; an independent 98-point network supplies the evaluation proxy. We do not reproduce Super-FAN's full architecture or joint optimization. Keeping the existing generator also avoids adding a separate face-restoration network to the deployed inference path.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Natural-image methods and their roles in the project.}
-\label{tab:method_roles}
-\begin{tabularx}{\textwidth}{@{}lYY@{}}
-\toprule
-Approach & Main purpose & Project use \\
-\midrule
-Bicubic & Resize using a fixed interpolation rule & Non-learned reference \\
-SRResNet & Learn paired reconstruction & L1-trained baseline and GAN initialization \\
-SRGAN & Add perceptual and adversarial supervision & Perceptual baseline \\
-\Gface & Encourage facial structural consistency & Generator-only fine-tuning \\
-\bottomrule
-\end{tabularx}
-\end{table}
-Table~\ref{tab:method_roles} summarizes the natural-image methods. Their relative performance is assessed using reconstruction, perceptual, and facial-structure measures in Chapter~\ref{ch:results}.
+Our extension uses frozen landmark guidance with the existing generator. Chapter~\ref{ch:natural} describes how guidance and evaluation use separate landmark networks.
 
 \section{Brain MRI super-resolution}
 Three-dimensional approaches such as DCSRN process volumetric brain MRI inputs with 3D convolutions~\cite{chen2018dcsrn}. The 2.5D model in this project stacks neighboring slices as channels for 2D convolutions and reconstructs the central slice. SynthSR evaluates tasks such as segmentation and morphometry on reconstructed brain volumes~\cite{iglesias2023synthsr}. Our IXI T1 benchmark evaluates paired reconstruction of slices with simulated in-plane downsampling. Learned reconstruction priors can introduce details unsupported by the measurements~\cite{bhadra2021hallucinations}. We interpret crop appearance separately from quantitative similarity to the paired reference.

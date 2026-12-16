@@ -22,6 +22,7 @@ Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tool
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
 Face test \& ablation & \sourcepath{submission/results/face50k/final_report.json} and \sourcepath{submission/results/face_ablation/summary.json} \\
 MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, and \sourcepath{submission/results/mri/ablation_2d_vs_25d.json} \\
+MRI Stage II loss ablation & \sourcepath{submission/results/mri/ablation_vgg_vs_gan.json} and \sourcepath{training/mri_sr/train_srgan.py} \\
 Serving source & \sourcepath{local_sr/} (Natural and Brain MRI tabs) \\
 \bottomrule
 \end{longtable}
@@ -60,13 +61,12 @@ Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \
 \clearpage
 \section{Saved application example}
 \label{app:interface}
-\begin{figure}[htbp]
+\noindent\begin{minipage}{\textwidth}
 \centering
 \includegraphics[width=\textwidth]{application_example.png}
-\caption{Saved outputs from an HTTP test of the CUDA application, shown as enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K image 0518; outputs are $768\times512$ with no HR reference supplied. The example illustrates the upload-to-output workflow.}
-\end{figure}
+\captionof{figure}{Saved outputs from an HTTP test of the CUDA application, shown as enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K image 0518; outputs are $768\times512$ with no HR reference supplied. The example illustrates the upload-to-output workflow.}
+\end{minipage}\par
 
-\clearpage
 \section{Pooled MRI confidence intervals}
 \label{app:mri_uncertainty}
 Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation. The Fourier zero-fill reference has a separate degradation protocol.

@@ -1,0 +1,400 @@
+% !TEX root = ../main.tex
+\chapter{Super-Resolution for Natural Images}
+\label{ch:natural}
+\label{ch:methods}
+\label{ch:results}
+\section{Task and design requirements}
+The Natural RGB workflow enlarges low-resolution photographs by $\times4$. Reconstructing edges, shapes, and colors calls for fidelity to a paired HR image. Texture is also important for viewing, especially in regions where the LR image gives weak evidence about the original fine detail. We therefore compare a reconstruction-oriented training stage with a feature- and texture-oriented stage. The face extension addresses a narrower case in which landmark alignment is important.
+
+\section{DIV2K for natural-image super-resolution}
+DIV2K contains high-resolution natural images and standardized low-resolution counterparts for super-resolution research~\cite{div2k}. We use RGB HR images and their official Bicubic $\times4$ LR versions. The 800 official training images are split into 750 training images and 50 internal validation images using a fixed seed of 42. IDs 0801--0900, the 100 official validation images, are reserved for final natural-image evaluation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{DIV2K source splits. Training samples are augmented patches.}
+\label{tab:data_splits}
+
+\begin{tabularx}{\textwidth}{@{}lrY@{}}
+\toprule
+Partition & Source images & Purpose \\
+\midrule
+
+Training & 750 & SRResNet/SRGAN learning; natural retention \\
+Internal validation & 50 & Baseline selection; adaptation monitoring \\
+Official validation & 100 & Final natural-image evaluation \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Images are paired by identifier and checked for the expected size relation. A training example is a synchronized $32\times32$ LR crop and $128\times128$ HR crop. Horizontal flip, vertical flip, and transpose are each sampled with probability 0.5 and applied identically to both images. Pixel values are converted from uint8 RGB to float32 in $[0,1]$. A lossless uint8 cache reduces repeated decoding without introducing a new compression artifact.
+
+Paired cropping preserves spatial alignment and limits memory per update. Synchronized augmentation increases spatial variation while retaining LR--HR correspondence. Validation uses full images, with right/bottom HR cropping only where needed to match the $\times4$ dimensions. The split manifest is shared by both baseline stages.
+
+The final DIV2K set is held out from training and checkpoint selection. Images 0801 and 0860 were previously viewed in demonstrations, and the architecture illustration uses a crop from 0900.
+
+\section{Generator choice and reconstruction training}
+\subsection{Modified SRResNet}
+For paired RGB reconstruction, we adopt BasicSR's Modified SRResNet (revision \texttt{b638e0e})~\cite{basicsr}. The residual trunk applies its 16 blocks on the smaller LR grid, and the bilinear shortcut gives the network a coarse image to refine. This supports the service's fixed $\times4$ output while keeping the expensive residual trunk off the enlarged grid. The 16-block, 64-channel configuration follows BasicSR. We use the same generator for SRResNet, SRGAN, and SRGAN-Face so that all three training recipes produce models with the same inference topology.
+
+Each residual block applies
+\begin{equation}
+z_{k+1}=z_k+W_{k,2}*\operatorname{ReLU}(W_{k,1}*z_k+b_{k,1})+b_{k,2},
+\end{equation}
+where $*$ denotes convolution and both convolutions are $3\times3$ with 64 channels. The skip connection provides an identity path through each block. The generator follows the EDSR design choice of omitting batch normalization to preserve flexibility in feature ranges for reconstruction~\cite{lim2017}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Architecture changes from the original SRGAN reference~\cite{ledig2017} to the executed BasicSR-derived implementation~\cite{basicsr}. The RGB generator is shared by the three natural-image checkpoints.}
+\label{tab:architecture_changes}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Component & Original reference & Project implementation \\
+\midrule
+G: first/last kernels & $9\times9$ & $3\times3$ \\
+G: residual block & Conv--BN--PReLU--Conv--BN & Conv--ReLU--Conv; no BN \\
+G: global shortcut & Feature-space addition after the residual body & Bilinear $\times4$ input added to the final RGB residual \\
+G: upsampling & Two PixelShuffle $\times2$ stages with PReLU & Two PixelShuffle $\times2$ stages with LeakyReLU (0.1) \\
+D: convolutional body & Eight $3\times3$ convolutions & Five pairs: $3\times3$, stride 1; $4\times4$, stride 2 \\
+D: classifier & FC 1024, FC 1, sigmoid & FC 100, FC 1; raw logit for BCEWithLogits \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first convolution maps three input channels to 64 features, followed by LeakyReLU with slope 0.1. After the residual body, two upsampling stages each apply a $3\times3$ convolution from 64 to 256 channels, PixelShuffle with factor two, and LeakyReLU. PixelShuffle rearranges a tensor of shape $B\times(4C)\times h\times w$ into $B\times C\times2h\times2w$. Two such stages produce the required factor of four. PixelShuffle lets each preceding convolution predict the channels for a finer grid and then rearranges those values without trainable weights~\cite{shi2016}. The final 64-channel convolution, LeakyReLU, and RGB projection refine the enlarged features.
+
+The generator predicts a correction to an inexpensive base image:
+\begin{equation}
+G_\theta(x)=R_\theta(x)+\operatorname{Bilinear}_{\times4}(x).
+\label{eq:global_skip}
+\end{equation}
+This internal bilinear skip is part of the learned network. It is different from the external Bicubic method used as a baseline. The generator has 1,517,571 parameters; changing the training objective does not change this parameter count.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{modified_srresnet_architecture.pdf}
+\caption{Implemented BasicSR Modified SRResNet for RGB $\times4$ reconstruction. The trunk contains 16 residual blocks. The enlarged comparison uses the same DIV2K 0900 region in the recorded LR input and SRResNet output.}
+\label{fig:implemented_generator}
+\end{figure}
+
+\subsection{Stage I: SRResNet optimization}
+
+The first stage establishes a paired reconstruction model. For a target containing $N$ scalar RGB values, we minimize mean absolute error:
+\begin{equation}
+\mathcal L_{\mathrm{pix}}(\theta)=\frac{1}{N}\sum_{j=1}^N
+\left|G_\theta(x)_j-y_j\right|.
+\label{eq:l1}
+\end{equation}
+Gradient-based updates minimize the mean L1 reconstruction error. PSNR is used for validation and checkpoint selection.
+
+We train from random initialization for 1,000,000 optimizer updates on a Kaggle T4. Adam~\cite{kingma2015} uses $(\beta_1,\beta_2)=(0.9,0.99)$, batch size 16, and FP32. The initial learning rate is $2\times10^{-4}$, with four SGDR cosine-restart periods~\cite{loshchilov2017} of 250,000 updates and minimum $10^{-7}$. Full-image validation runs every 5,000 updates. Maximum mean PSNR on the 50 internal images selects update 995,000.
+
+\section{Perceptual training with SRGAN}
+When several HR textures fit an LR patch, pixel loss tends toward a representative reconstruction~\cite{ledig2017}. We include SRGAN for users who prioritize visible texture. Initializing it from the paired reconstruction checkpoint gives it an existing LR-to-HR mapping that the feature and adversarial losses can refine. Pixel supervision remains active. Table~\ref{tab:baseline_quality} reports the resulting trade-off between pixel fidelity and LPIPS.
+
+\subsection{Generator, Discriminator, and Feature Extractor}
+BasicSR's VGG-style discriminator (\texttt{VGGStyleDiscriminator128}) fits the fixed $128\times128$ DIV2K training crop. Its fully connected head aggregates features into one real/fake logit per HR or generated crop, supplying a crop-level texture signal. The discriminator has 14.50M parameters and uses 4.45\,GFLOPs per crop. Batch normalization follows every discriminator convolution except the first. Figure~\ref{fig:training_roles} shows this architecture and the training paths.
+
+A separate pretrained VGG19~\cite{simonyan2015} supplies fixed \textsf{conv5\_4} features before ReLU. These features compare a paired SR and HR crop in a learned representation, complementing pixel error and the discriminator's real/fake score. Both networks are used only in training.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{srgan_natural_training.pdf}
+\caption{Natural-image SRGAN training. The RGB generator starts from SRResNet at 995k. Paired SR and HR crops supply pixel and VGG losses. The VGG-style discriminator additionally produces one real/fake logit per crop.}
+\label{fig:training_roles}
+\end{figure}
+
+\subsection{Losses and gradient flow}
+\label{sec:gan_losses}
+Let $\phi$ denote the frozen VGG feature extractor, after ImageNet input normalization. The feature loss is
+\begin{equation}
+\mathcal L_{\mathrm{VGG}}=\frac{1}{M}\left\|\phi(G_\theta(x))-\phi(y)\right\|_1,
+\end{equation}
+where $M$ is the number of feature values. Let $D_\psi$ be the discriminator logit and $\sigma$ the sigmoid. The non-saturating generator objective and discriminator objective are
+\begin{align}
+\mathcal L_{\mathrm{adv},G}&=-\mathbb E_x\log\sigma(D_\psi(G_\theta(x))),\\
+\mathcal L_D&=-\mathbb E_y\log\sigma(D_\psi(y))
+             -\mathbb E_x\log(1-\sigma(D_\psi(G_\theta(x)))).
+\end{align}
+The objectives use numerically stable BCEWithLogits losses. For one generated crop with logit $z=D_\psi(G_\theta(x))$, the derivative of $-\log\sigma(z)$ with respect to $z$ is $\sigma(z)-1$. When D assigns a low probability to the crop being real, this derivative stays near $-1$ and supplies a learning signal at the discriminator logit~\cite{goodfellow2014}. The complete generator objective is
+\begin{equation}
+\mathcal L_G=0.01\mathcal L_{\mathrm{pix}}+
+1.0\mathcal L_{\mathrm{VGG}}+0.005\mathcal L_{\mathrm{adv},G}.
+\label{eq:gan_loss}
+\end{equation}
+The reported runs use the configured adversarial weight 0.005. The contribution of each term also depends on its reduction and gradient magnitude.
+
+During a G update, D's trainable parameters are fixed while its operations remain differentiable with respect to SR. D stays in training mode, so its batch-normalization running statistics update during this forward pass. The following D update uses the detached SR tensor from the same forward pass. VGG parameters remain fixed throughout training, and gradients from the SR feature branch propagate to G. HR features require no gradient graph.
+
+\subsection{Training configuration and checkpoint selection}
+G and D are trained for 400,000 updates using Adam, batch 16, FP32, and the same paired crop and internal split as Stage I. The initial learning rate is $10^{-4}$ and is halved at 50k, 100k, 200k, and 300k updates. The selected generator is update 145k, denoted \Gbase, with minimum mean internal LPIPS. No exponential moving average is used in either baseline stage.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Implemented baseline training recipe. An update is an optimizer step, not an epoch.}
+\label{tab:training_recipe}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Setting & SRResNet & SRGAN \\
+\midrule
+G initialization & Random & SRResNet995k \\
+Trainable networks & G & G and D \\
+Training budget & 1,000,000 updates & 400,000 updates \\
+Batch; LR/HR crop & 16; $32/128$ & 16; $32/128$ \\
+Adam betas & $(0.9,0.99)$ & $(0.9,0.99)$ \\
+Initial learning rate & $2\times10^{-4}$ & $10^{-4}$ \\
+Schedule & Four 250k cosine periods & $\times0.5$ at 50/100/200/300k \\
+Arithmetic & FP32 & FP32 \\
+Validation interval & 5,000 updates & 5,000 updates \\
+Selection criterion & Maximum mean PSNR & Minimum mean LPIPS \\
+Selected checkpoint & 995k & 145k \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Natural-image evaluation}
+
+\subsection{RGB evaluation protocol}
+For Natural and FFHQ, we compute image metrics on clamped RGB floats in $[0,1]$ and average over images. For $N$ scalar values,
+\begin{equation}
+\operatorname{MSE}(y,\hat y)=\frac{1}{N}\sum_j(y_j-\hat y_j)^2,
+\qquad \operatorname{PSNR}=10\log_{10}\frac{1}{\operatorname{MSE}}.
+\end{equation}
+Higher PSNR indicates lower pixel error under this protocol. SSIM compares local luminance, contrast, and structure~\cite{wang2004}; the implementation uses an 11-pixel Gaussian window with $\sigma=1.5$, $K_1=0.01$, and $K_2=0.03$, averaged over the full RGB map. LPIPS uses AlexNet version 0.1 with inputs mapped to $[-1,1]$; lower values indicate closer learned features~\cite{zhang2018}.
+
+The protocol uses full-image RGB measurements. Comparisons to literature require matching the degradation, color space, border exclusion, and image set. Learned baseline inference uses FP32, batch one, and the tile configuration in Section~\ref{sec:application}. All baseline methods are evaluated on the same 100 paired images.
+
+\subsection{Baseline Training Dynamics}
+Figure~\ref{fig:quality_curves} contains 201 SRResNet records and 81 SRGAN records, including the initial validation measurements. Every point is based on the 50 internal images. The two horizontal axes refer to updates within their respective stages; SRGAN update zero already inherits the trained reconstruction generator.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{training_quality_report.pdf}
+\caption{Recorded quality curves on the 50-image internal selection set. Columns distinguish the SRResNet and SRGAN stages; rows show PSNR, SSIM, and LPIPS with shared metric scales. Dashed lines and markers identify the selected updates: 995k for SRResNet and 145k for SRGAN. The official 100-image comparison is reported separately.}
+\label{fig:quality_curves}
+\end{figure}
+
+At 990k, 995k, and 1000k updates, the recorded SRResNet validation PSNR was 28.3638, 28.3643, and 28.3631\,dB. SRGAN validation LPIPS was 0.13121, 0.13480, 0.13110, and 0.13425 at 135k, 140k, 145k, and 150k. The selected checkpoints are the recorded optima under their respective validation criteria and learning-rate schedules.
+
+The saved training loss and learning-rate curves are provided in Appendix~\ref{app:training}. Loss magnitudes from the two stages have different definitions and scales, so a smaller raw number across stages is not evidence of a better model. We also do not infer discriminator stability from a discriminator-loss curve that was not retained in the source history.
+
+\subsection{Quality comparison on 100 DIV2K images}
+\begin{table}[htbp]
+\centering
+\caption{Baseline results on official DIV2K validation IDs 0801--0900. Arrows indicate preferred direction.}
+\label{tab:baseline_quality}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ \\
+\midrule
+Bicubic & 26.6952 & 0.7527 & 0.4089 \\
+SRResNet & \textbf{29.0144} & \textbf{0.8206} & 0.2705 \\
+SRGAN & 26.7370 & 0.7492 & \textbf{0.1254} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On these DIV2K pairs, SRResNet improves mean PSNR by 2.3192\,dB over Bicubic (paired image-bootstrap 95\% CI $[2.05, 2.60]$\,dB, 10,000 resamples, seed 42). SRGAN records LPIPS of 0.1254 against 0.2705 for SRResNet and 0.4089 for Bicubic. SRGAN has lower LPIPS than SRResNet on 99 of 100 images. The results reflect the trained recipes and their distinct checkpoint-selection criteria.
+
+\section{Face adaptation on aligned portraits}
+\label{sec:face_method}
+\label{sec:face_results}
+Texture-oriented reconstruction can move a facial feature by several pixels in a small portrait. We fine-tune the existing RGB generator to improve landmark agreement under this condition.
+
+\subsection{FFHQ128 and natural-image retention}
+
+FFHQ provides aligned face imagery~\cite{ffhq}. We use the 70,000-image, $128\times128$ mirror documented in the project inputs. IDs 00000--59999 are training images, 60000--64999 are validation images, and 65000--69999 are test images. Images are assigned to partitions before LR/HR variants are generated. The preparation code checks decoded-pixel hashes for cross-partition duplicates. This is an image-level split; we do not claim that identities are disjoint.
+
+For an LR side length $s\in\{12,16,24,32\}$, the source face is resized to an HR target of side $4s$, then downsampled to $s$ using Pillow Bicubic. Training samples face IDs with horizontal mirroring and cycles through the four size groups. The smaller HR targets are resized versions of the 128-pixel source, rather than independent higher-resolution captures.
+
+Each validation or test image has one fixed LR size. Each partition contains exactly 1,250 images in each size group, totaling 5,000 cases per partition. Keeping a fixed assignment makes checkpoint comparisons refer to the same examples. Since the faces are already aligned, this setup does not evaluate face detection or unconstrained alignment.
+
+Face-specific training can alter behavior away from the face domain. We therefore interleave face samples with LR patches from the 750-image natural training partition. A frozen copy of \Gbase\ generates retention targets for these patches. This term encourages the adapted generator to preserve its initial natural-image output; it is distinct from matching a natural HR target and does not guarantee that natural-image quality will be unchanged.
+
+\subsection{Training signals}
+To target displaced facial features, we fine-tune the existing SRGAN generator from its 145k checkpoint. Reusing its topology carries over the learned RGB reconstruction and lets the service use the same $\times4$ inference path for portraits.
+
+We use a frozen 68-point FAN~\cite{fan} because its landmark heatmaps provide spatial targets for where features such as the eyes and mouth should appear. The native tensor network lets gradients propagate from SR heatmaps to the generator. The approach is inspired by Super-FAN~\cite{bulat2018}. The frozen FAN and the natural-image retention teacher are needed only during training.
+
+Let $F_c(u)$ be the guidance heatmap for landmark channel $c$. The HR peak defines the mask $m_{ic}$ for sample $i$ and channel $c$, with threshold 0.15. The structural objective averages accepted relative errors over the face microbatch:
+\begin{equation}
+\mathcal L_{\mathrm{hm}}=
+\frac{\displaystyle\sum_{i,c} m_{ic}\,
+\frac{\|F_c(\hat y_i)-F_c(y_i)\|_2^2}{\max(\|F_c(y_i)\|_2^2,10^{-6})}}
+{\displaystyle\sum_{i,c} m_{ic}}.
+\label{eq:heatmap}
+\end{equation}
+Normalization expresses discrepancy relative to target heatmap energy. The HR mask keeps the set of targets independent of SR confidence. The training code rejects a microbatch with no accepted target. Guidance inputs are clamped RGB images resized to $256\times256$ using bilinear interpolation.
+
+The face objective combines reconstruction, multi-level VGG features, and heatmaps:
+\begin{equation}
+\mathcal L_{\mathrm{face}}=\mathcal L_{\mathrm{pix}}+
+0.01\mathcal L_{\mathrm{VGG,multi}}+0.05\mathcal L_{\mathrm{hm}}.
+\end{equation}
+The VGG term averages L1 discrepancies at \textsf{conv1\_2}, \textsf{conv2\_2}, and \textsf{conv3\_4} before ReLU to supply appearance supervision at several feature scales. A frozen copy $G_0$ of \Gbase\ supplies a retention objective on natural LR patches:
+\begin{equation}
+\mathcal L_{\mathrm{keep}}=\frac{1}{N}\|G_\theta(x_{\mathrm{nat}})-G_0(x_{\mathrm{nat}})\|_1.
+\end{equation}
+Each update accumulates six face microbatches and two natural microbatches, each of size two. Accordingly, the accumulated objective is the mean over eight microbatch losses, with expected weighting $\tfrac{6}{8}\mathcal L_{\mathrm{face}}+\tfrac{2}{8}\mathcal L_{\mathrm{keep}}$. There is no discriminator update or adversarial term in this adaptation stage.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{srgan_face_training.pdf}
+\caption{SRGAN-Face uses two training paths. Paired FFHQ LR and HR crops supervise appearance and landmark location. The retention path compares two outputs from the same DIV2K LR patch. Only the shared RGB generator is updated.}
+\label{fig:face_training}
+\end{figure}
+
+\subsection{Training configuration and checkpoint selection}
+The completed adaptation contains 50,000 cumulative optimizer updates on T4: an initial 20k phase followed by 30k continuation updates. These counts refer only to face fine-tuning, separately from SRResNet and SRGAN training. Both phases use Adam betas $(0.9,0.999)$ and gradient-norm clipping at 1.0. The initial cosine learning-rate schedule is $10^{-5}\rightarrow10^{-6}$; continuation resumes the 20k model, optimizer, scaler, random state, and data cursor, with a new cosine schedule $10^{-6}\rightarrow5\times10^{-7}$. Losses and data mixing remain unchanged. G uses FP16 autocast with FP32 parameters; guidance, feature losses, and metrics use FP32. Validation covers 5,000 fixed faces and 50 internal natural images every 5k updates.
+
+The checkpoint-selection policy, fixed before continuation, prioritizes facial structure. Let $n_t$, $p_t^{\mathrm{face}}$, and $p_t^{\mathrm{nat}}$ denote face NME, face LPIPS, and natural-image LPIPS at adaptation step $t$, with subscript zero referring to the initial SRGAN. The score to minimize is
+\begin{equation}
+S_t=0.70\frac{n_t}{n_0}
++0.20\frac{p_t^{\mathrm{face}}}{p_0^{\mathrm{face}}}
++0.10\frac{p_t^{\mathrm{nat}}}{p_0^{\mathrm{nat}}}.
+\label{eq:selection_score}
+\end{equation}
+These are checkpoint-selection weights, not training-loss coefficients or a paper-established optimum. Acceptance also requires complete matching cases and guards on landmark coverage, failures, facial parts, and each LR-size group relative to SRGAN.
+
+The lowest validation score, 0.836499, selects \texttt{best.pt} at 50k; best and last contain equal generator tensors. Selection minimizes the combined score rather than any single metric. Only after selection are SRGAN and the selected SRGAN-Face evaluated on 5,000 held-out faces and 100 DIV2K images. Test results do not determine the selected checkpoint. The name \Gface\ denotes this selected 50k model used as the web default.
+
+The evaluation uses aligned FFHQ128 faces and detector-derived NME. Section~\ref{sec:face_ablation} also compares SRResNet995k and a 20k fine-tune from \Gbase\ with $\lambda_{\mathrm{hm}}=0$. The 50k face-adapted checkpoint differs from this comparator in heatmap supervision, update count, learning-rate schedule, and forward arithmetic (FP16 versus BF16).
+
+\subsection{Facial landmark proxy}
+\label{sec:landmark_metric}
+Face structure is evaluated using a frozen WFLW 98-point FAN with different weights and architecture from the 68-point guidance network~\cite{adaptivewing}. It extracts landmarks from HR and SR after identical resizing to a $256\times256$ input. Our face score uses 45 eye, nose, and mouth points; the contour estimates facial width for normalization.
+
+For each face, let $V$ be the confident, in-bounds HR reference points and let $w_{\mathrm{HR}}$ be the HR contour width, lower-bounded by one quarter of heatmap side length. The score is
+\begin{equation}
+\operatorname{NME}=\frac{1}{|V|}\sum_{i\in V}
+\min\!\left(\frac{\|p_i^{\mathrm{SR}}-p_i^{\mathrm{HR}}\|_2}{w_{\mathrm{HR}}},1\right).
+\end{equation}
+An invalid or low-confidence SR point receives error one rather than being dropped. Confidence threshold is 0.15. The final score averages over faces. This explicitly defined automatic proxy is not interchangeable with inter-ocular-normalized landmark benchmarks, manual annotation accuracy, face identification, or expression preservation.
+
+\subsection{Validation trajectory}
+Figure~\ref{fig:face_tradeoff} follows the recorded validation trajectory through 50k cumulative adaptation updates. Each point uses the same 5,000 FFHQ validation faces and 50 internal natural images. The selected weighted score is 0.836499; selection uses Equation~\ref{eq:selection_score} and the structural guards. Validation and test populations are kept separate throughout the report.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{face_tradeoff.pdf}
+\caption{Recorded validation metrics through 50k adaptation updates, normalized to the initial SRGAN. Lower is preferred for each measure. The selected 50k checkpoint improves landmark consistency while LPIPS remains above its initial value. The vertical line marks the learning-rate continuation boundary; no test values are plotted.}
+\label{fig:face_tradeoff}
+\end{figure}
+
+\subsection{Held-out face comparison}
+Table~\ref{tab:face_quality} compares SRGAN and SRGAN-Face on the same 5,000 FFHQ test images (IDs 65000--69999). Section~\ref{sec:face_ablation} extends this comparison to four configurations. Section~\ref{sec:face_div2k} reports the effect on general natural images.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Held-out FFHQ face results for SRGAN-Face at 50k. Changes are relative to SRGAN on the same test cases. NME is an automatic landmark-consistency proxy.}
+\label{tab:face_quality}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Measure & \Gbase & \Gface & Change \\
+\midrule
+Face NME $\downarrow$ & 0.03062 & \textbf{0.01834} & $-40.1\%$ \\
+Nose NME $\downarrow$ & 0.03009 & \textbf{0.01899} & $-36.9\%$ \\
+Face PSNR (dB) $\uparrow$ & 23.6702 & \textbf{25.3652} & $+1.6950$ dB \\
+Face SSIM $\uparrow$ & 0.7190 & \textbf{0.7909} & $+0.0720$ \\
+Face LPIPS $\downarrow$ & \textbf{0.06971} & 0.10811 & $+55.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to \Gbase, detector-derived NME decreases in 4,239 of 5,000 test cases (84.78\%), increases in 756, and is unchanged in five. Face LPIPS increases in 4,634 cases. The mean paired reduction in face NME is 0.01229 (95\% CI \([0.01133, 0.01333]\), 10,000 bootstrap resamples of the 5,000 image pairs).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Mean face NME by LR size on aligned FFHQ test images. Each group has 1,250 paired cases and an HR side four times the LR side.}
+\label{tab:face_sizes}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+LR side (px) & \Gbase & \Gface & Relative NME reduction \\
+\midrule
+12 & 0.05958 & 0.02767 & 53.6\% \\
+16 & 0.03286 & 0.02077 & 36.8\% \\
+24 & 0.01784 & 0.01446 & 19.0\% \\
+32 & 0.01221 & 0.01044 & 14.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:face_sizes} shows that all four groups improve on mean NME, with the largest reduction at LR side 12. The groups use different target resolutions, so the comparison describes performance across the four prepared conditions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{face_examples.png}
+\caption{Selected FFHQ test portraits at LR side 12 (65000) and LR side 16 (65005 and 65017). Each row compares the same aligned face region at equal display size. The methods use the same LR input, shown enlarged with nearest-neighbor interpolation.}
+\label{fig:face_examples}
+\end{figure}
+
+In Figure~\ref{fig:face_examples}, the SRGAN-Face output for 65005 has smoother cheek texture and a more coherent mouth outline. In case 65017, the \Gface\ output has less pronounced texture around the glasses and nose. Its detector landmarks are closer to the HR reference than those on the SRGAN output (Figure~\ref{fig:face_landmark_overlay}). \Gface\ scores lower on NME for this case, with higher LPIPS (0.0986 versus 0.0556).
+
+\subsection{Comparison of fine-tuning configurations}
+\label{sec:face_ablation}
+Table~\ref{tab:face_ablation} uses the final test results for SRGAN and SRGAN-Face, as in Tables~\ref{tab:face_quality} and \ref{tab:face_sizes}. SRResNet (995k) and a 20k fine-tune from \Gbase{} with $\lambda_{\mathrm{hm}}=0$ were evaluated on the same FFHQ test cases. The last column reports LPIPS on the 100 official DIV2K validation images.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Results for four configurations on aligned FFHQ test faces. The LR columns report mean face NME by input size. F-LPIPS and D-LPIPS refer to face and DIV2K LPIPS.}
+\label{tab:face_ablation}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Method & NME $\downarrow$ & LR~12 & LR~16 & LR~24 & LR~32 & PSNR & SSIM & F-LPIPS $\downarrow$ & D-LPIPS \\
+\midrule
+SRGAN (145k, base) & 0.03062 & 0.05958 & 0.03286 & 0.01784 & 0.01221 & 23.67 & 0.7190 & \textbf{0.06971} & \textbf{0.1254} \\
+SRResNet (995k, L1) & 0.02288 & 0.03982 & 0.02516 & 0.01541 & 0.01113 & \textbf{25.66} & \textbf{0.8015} & 0.14865 & 0.2705 \\
+Control ($\lambda_{\mathrm{hm}}{=}0$, 20k) & 0.01921 & 0.03060 & 0.02177 & \textbf{0.01417} & \textbf{0.01028} & 25.58 & 0.7986 & 0.10345 & 0.1335 \\
+\Gface\ ($\lambda_{\mathrm{hm}}{=}0.05$, 50k) & \textbf{0.01834} & \textbf{0.02767} & \textbf{0.02077} & 0.01446 & 0.01044 & 25.37 & 0.7909 & 0.10811 & 0.1364 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the 5,000 FFHQ test faces, mean NME is 0.03062 for SRGAN, 0.02288 for SRResNet, 0.01921 for the 20k run with $\lambda_{\mathrm{hm}}=0$, and 0.01834 for \Gface. Compared with the 20k run, \Gface\ has 9.6\% lower NME at LR 12 and 4.6\% lower NME at LR 16. The 20k run has lower NME at LR 24 and LR 32, lower face and DIV2K LPIPS overall, and higher mean face PSNR and SSIM.
+
+These are differences between complete configurations. The two fine-tunes differ in heatmap supervision, update count, learning-rate schedule, and forward precision. The Natural RGB default reflects the product's emphasis on the lower mean NME observed for aligned faces.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{face_ablation_chart.pdf}
+\caption{FFHQ128 test comparison ($n=5{,}000$). Panel (a) shows mean NME at each LR side length. Panel (b) shows overall face NME and face LPIPS for the four configurations. Lower values are preferred on both axes.}
+\label{fig:face_ablation_chart}
+\end{figure}
+
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\includegraphics[width=\linewidth]{face_landmark_overlay.png}
+\captionof{figure}{Detector overlays for cases 65000 and 65017 from Figure~\ref{fig:face_examples}. Green shows the HR reference positions and red shows positions found in each SR output. Markers show the nose, eye, and mouth landmarks used in face NME. Case 65017 was selected to illustrate a large reduction in landmark error. Table~\ref{tab:face_ablation} reports the aggregate comparison, including SRResNet and the 20k control.}
+\label{fig:face_landmark_overlay}
+\end{minipage}
+\par\medskip
+
+\subsection{Effect of face adaptation on DIV2K}
+\label{sec:face_div2k}
+To check how portrait fine-tuning affects general photographs, we compare the 50k adapted model with its SRGAN starting point on the same 100 DIV2K images and with the same RGB metric protocol. Table~\ref{tab:face_div2k} shows higher mean PSNR and SSIM after adaptation, along with higher LPIPS. Relative to SRGAN, \Gface\ scores higher in PSNR on 98 images and in SSIM on all 100, and has higher LPIPS on 89.
+
+\begin{table}[htbp]
+\centering
+\caption{General natural-image results before and after face adaptation on official DIV2K validation IDs 0801--0900.}
+\label{tab:face_div2k}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ \\
+\midrule
+SRGAN & 26.7370 & 0.7492 & 0.1254 \\
+SRGAN-Face & 27.2634 & 0.7666 & 0.1364 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and limitations}
+\paragraph{Shared generator.}
+All natural-image checkpoints inherit a convolutional generator with a finite receptive field. Each output region depends on local LR context, which limits access to distant cues for long repeating patterns or small text. Information lost by downsampling can leave several HR reconstructions consistent with the observation. Additional training can improve the learned prior within this design; the input ambiguity remains.
+
+\paragraph{Training objectives and observed trade-offs.}
+The L1-trained SRResNet favors fidelity to the paired HR reference and gives the highest PSNR and SSIM in our DIV2K comparison. Where fine detail is ambiguous, a pixel objective can produce a smoother estimate~\cite{ledig2017}. The SRGAN discriminator supplies a signal for plausible HR texture alongside the pixel and VGG objectives. Plausible texture can still differ from the source scene, as the exaggerated fine texture in some SRGAN portraits illustrates (Figure~\ref{fig:face_examples}). The SRGAN checkpoint attains the lowest LPIPS among the evaluated methods under this protocol. Training also requires a discriminator, frozen feature computations, and alternating updates. Our comparisons cover the recorded training and checkpoint-selection recipes.
+
+\paragraph{Evaluation scope.}
+The DIV2K benchmark uses Bicubic $\times4$ LR. Uploads with unknown resizing, real blur, noise, or stronger compression can follow a different degradation. The FFHQ test uses aligned portraits and an automatic landmark score. Lower face NME with \Gface\ comes with higher face LPIPS relative to SRGAN. Identity preservation, human preference, and the isolated effect of the heatmap term remain outside the confirmed comparisons. The 20k control and 50k adaptation have different update counts, schedules, and forward precision.

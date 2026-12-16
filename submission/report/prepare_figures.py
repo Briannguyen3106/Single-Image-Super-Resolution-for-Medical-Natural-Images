@@ -14,6 +14,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 from PIL import Image, ImageDraw, ImageFont
 
+from draw_domain_architectures import application as draw_application_pipeline
+
 REPORT = Path(__file__).resolve().parent
 ROOT = REPORT.parent.parent
 FIG = REPORT / "figures"
@@ -120,17 +122,6 @@ arrow(ax, (.805,.285), (.805,.752))
 ax.text(.805,.785,"+",ha="center",va="center",fontsize=12,color=BLUE,
         bbox={"facecolor":"white","edgecolor":"none","pad":1})
 save(fig,"implemented_generator")
-
-fig, ax = canvas(4.2)
-for x, text in [(0.02,"Upload PNG/JPEG\nValidate + RGB"),(.37,"FastAPI job queue\nSingle worker"),(.72,"Selected generator\nCUDA / CPU, tiles")]:
-    box(ax,x,.67,.26,.24,text,size=11)
-arrow(ax,(.28,.79),(.37,.79)); arrow(ax,(.63,.79),(.72,.79))
-box(ax,.72,.16,.26,.24,"Assemble + clamp\nuint8 PNG output",size=11)
-box(ax,.37,.16,.26,.24,"Browser comparison\nSlider, zoom,\nPNG download",size=11)
-box(ax,.02,.16,.26,.24,"Optional matched HR\nComparison only",color="#f8f2e5",size=11)
-arrow(ax,(.85,.67),(.85,.40)); arrow(ax,(.72,.28),(.63,.28))
-arrow(ax,(.28,.28),(.37,.28))
-save(fig,"application_pipeline")
 
 for path in ["submission/results/evaluation/quality_summary.json",
              "submission/results/evaluation/benchmark_summary.json",
@@ -260,23 +251,26 @@ for name in ("benchmark_summary.json", "benchmark_summary.csv", "benchmark_sampl
     record(EVAL/"face50k_benchmark"/name, "Common RTX 2050 benchmark of deployment checkpoints")
 
 # Extract only image regions of saved face previews; keep labels in white margins.
-face_panel=Image.new("RGB",(panel_width(4),2*336+OUTER),"white")
+face_cases = [(65000, 12), (65005, 16), (65017, 16)]
+face_labels = ["LR (nearest)", "SRGAN", "SRGAN-Face", "HR"]
+face_panel=Image.new("RGB",(panel_width(4),44+len(face_cases)*298),"white")
 draw=ImageDraw.Draw(face_panel)
-for row,(identifier,lr_side) in enumerate([(65000,12),(65017,16)]):
+for col,label in enumerate(face_labels):
+    draw.text((column_x(col)+CELL//2,10),label,font=font,fill=BLUE,anchor="mt")
+for row,(identifier,lr_side) in enumerate(face_cases):
     matches=list((FACE50/"payload/evaluation/best_final_test/previews").glob(f"{identifier:05d}_lr{lr_side}.png"))
     assert len(matches)==1, matches
     path=matches[0]
     with Image.open(path) as im:
         im=im.convert("RGB"); width=im.width//4
         assert im.width==4*width and im.height>=18+width
-        for col,label in enumerate(["LR (nearest)","SRGAN","SRGAN-Face","HR"]):
+        top=40+row*298
+        for col in range(len(face_labels)):
             crop=im.crop((col*width,18,(col+1)*width,18+width))
             crop=crop.resize((CELL,CELL),Image.Resampling.NEAREST)
-            top=row*336
-            face_panel.paste(crop,(column_x(col),top+40))
-            draw.text((column_x(col)+CELL//2,top+10),label,font=font,fill=BLUE,anchor="mt")
-    draw.text((OUTER,row*336+306),f"FFHQ test {identifier} | LR side {lr_side}",font=small,fill=BLUE)
-    verify_gutters(face_panel,"face_examples.png",4,row*336+40)
+            face_panel.paste(crop,(column_x(col),top))
+    draw.text((OUTER,top+CELL+8),f"FFHQ test {identifier} | LR side {lr_side}",font=small,fill=BLUE)
+    verify_gutters(face_panel,"face_examples.png",4,top)
     record(path,f"Saved FFHQ test comparison {identifier}, selected50k; image-only crops, separate labels")
 face_panel.save(FIG/"face_examples.png")
 current_ui=ROOT/"outputs/local_web_validation/face50k_default_20261214/browser.png"
@@ -309,6 +303,7 @@ record(job/"metadata.json","Recorded real HTTP job provenance, not a new inferen
 record(ROOT/"tools/check_face50k_web.py","Application crop provenance; script not executed for report")
 verify_gutters(application,"application_example.png",3,app_top,app_height,app_cell,app_gutter,app_outer)
 application.save(FIG/"application_example.png")
+draw_application_pipeline(FIG, FIG)
 
 steps=list(range(0,50001,5000))
 records=[]

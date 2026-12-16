@@ -37,6 +37,15 @@
       "image_height": 256
     },
     {
+      "asset": "application_example.png",
+      "columns": 3,
+      "cell_width": 768,
+      "gutter_width": 60,
+      "outer_padding": 24,
+      "image_top": 90,
+      "image_height": 512
+    },
+    {
       "asset": "face_examples.png",
       "columns": 4,
       "cell_width": 256,
@@ -51,17 +60,17 @@
       "cell_width": 256,
       "gutter_width": 20,
       "outer_padding": 12,
-      "image_top": 376,
+      "image_top": 338,
       "image_height": 256
     },
     {
-      "asset": "application_example.png",
-      "columns": 3,
-      "cell_width": 768,
-      "gutter_width": 60,
-      "outer_padding": 24,
-      "image_top": 90,
-      "image_height": 512
+      "asset": "face_examples.png",
+      "columns": 4,
+      "cell_width": 256,
+      "gutter_width": 20,
+      "outer_padding": 12,
+      "image_top": 636,
+      "image_height": 256
     }
   ],
   "external_illustrations": {
@@ -74,14 +83,16 @@
   },
   "sources": [
     {
-      "path": "docs/research/sources/report_figures/ledig2017_generator.jpg",
+      "path": "submission/report/figures/srgan_reference_generator.jpg",
       "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
-      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 upper panel; original embedded JPEG"
+      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 upper panel; original embedded JPEG",
+      "original_path": "docs/research/sources/report_figures/ledig2017_generator.jpg"
     },
     {
-      "path": "docs/research/sources/report_figures/ledig2017_discriminator.jpg",
+      "path": "submission/report/figures/srgan_reference_discriminator.jpg",
       "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
-      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 lower panel; original embedded JPEG"
+      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 lower panel; original embedded JPEG",
+      "original_path": "docs/research/sources/report_figures/ledig2017_discriminator.jpg"
     },
     {
       "path": "docs/research/sources/report_figures/srgan_1609.04802v5.pdf",
@@ -91,12 +102,14 @@
     {
       "path": "local_sr/model_arch.py",
       "sha256": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
-      "role": "Actual Modified SRResNet architecture for comparison table"
+      "role": "Actual Modified SRResNet architecture for comparison table",
+      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
     },
     {
-      "path": "submission/source/training_executed/srgan/source_models.py",
+      "path": "outputs/runs/srgan/d9b48f45ab3d4f64a938b5694b42e2f6/sessions/20261125T171208Z_u0400000/payload/source_models.py",
       "sha256": "13fb936c4533f495e3a307d9942353d351f36c9858dcbbcd2f250c1e1188ba9b",
-      "role": "Executed discriminator/VGG architecture for comparison table"
+      "role": "Executed discriminator/VGG architecture for comparison table",
+      "original_path": "submission/source/training_executed/srgan/source_models.py"
     },
     {
       "path": "submission/results/evaluation/quality_summary.json",
@@ -136,17 +149,20 @@
     {
       "path": "training/face_sr/continue_50k/config.json",
       "sha256": "fd21585e5749f13e4ff165a4fa2b841ae4a66a07d501c61a85fd80c55e6e8006",
-      "role": "Reported metric, configuration, or implementation evidence"
+      "role": "Reported metric, configuration, or implementation evidence",
+      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
     },
     {
-      "path": "training/face_sr/continue_50k/policy.py",
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/source/policy.py",
       "sha256": "387db1ece5c6866af7b189898975e61c304b3626fa1058416f982f35d8c0c2c4",
-      "role": "Reported metric, configuration, or implementation evidence"
+      "role": "Reported metric, configuration, or implementation evidence",
+      "original_path": "training/face_sr/continue_50k/policy.py"
     },
     {
       "path": "training/face_sr/continue_50k/continuation.py",
       "sha256": "bc7b3e0623e851ff89c2fea87ccff740260621f62e89ceb3a27e7ee29791c71e",
-      "role": "Reported metric, configuration, or implementation evidence"
+      "role": "Reported metric, configuration, or implementation evidence",
+      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
     },
     {
       "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/manifest.json",
@@ -331,7 +347,8 @@
     {
       "path": "tools/check_face50k_web.py",
       "sha256": "49eafa6dcf50b4b2ca68ba70a8b7fc6c5506ede96e13790bae90371bf2904697",
-      "role": "Application crop provenance; script not executed for report"
+      "role": "Application crop provenance; script not executed for report",
+      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
     },
     {
       "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/baseline_validation/complete.json",
@@ -427,6 +444,41 @@
       "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/natural_per_image.csv",
       "sha256": "e8c301f572dc37566c95d4137e642f0802066186854cf143818602f202ac18ea",
       "role": "Existing final evaluation data; no model execution"
+    },
+    {
+      "path": "training/mri_sr/models.py",
+      "sha256": "de3ecd2b2856557d1a24991f571843c38486d44d3f2050651cd6d76939de954c",
+      "role": "Implemented 2.5D generator and spectral-normalized discriminator"
+    },
+    {
+      "path": "submission/results/mri/summary.json",
+      "sha256": "9f5c83c7c6936181c3dc9328e4783803b21c1f0e69ad5b8b7603fd05ecdcc371",
+      "role": "Held-out MRI point estimates and pooled confidence intervals"
+    },
+    {
+      "path": "submission/results/mri/ablation_2d_vs_25d.json",
+      "sha256": "02aafdcf41802341e6fff108330a80616c0c7a120e5aa1216b54337a3f686279",
+      "role": "Matched single-slice and three-slice MRI evaluation"
+    },
+    {
+      "path": "submission/report/draw_domain_architectures.py",
+      "sha256": "8a36acf4623788de7cd2a8abe5f625c9a233d95979c827910b15e20bca8e4e57",
+      "role": "Vector diagrams for training, MRI architecture, and local inference, with thumbnails cropped from recorded report panels."
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65005_lr16.png",
+      "sha256": "423aeef184183daed4b7d66b5198b9076c268456fc3ce5cb0bd5880be307c1f7",
+      "role": "Saved FFHQ test comparison 65005, selected50k; image-only crops, separate labels"
+    },
+    {
+      "path": "submission/results/mri/ablation_vgg_vs_gan.json",
+      "sha256": "67c66cf0b2afc3fac1b108a4e8e021bc1783f560c919939fb998391be96b0b70",
+      "role": "MRI Stage II loss ablation: test protocol, configurations, subject-macro scores, individual-method intervals, and scores by study site."
+    },
+    {
+      "path": "training/mri_sr/train_srgan.py",
+      "sha256": "d674d08145812b9c7387e20d5a4f127389584d780dfc89aedace7ab312b6e81d",
+      "role": "MRI Stage II implementation with independently configurable VGG and adversarial weights."
     }
   ],
   "assets": [
@@ -437,8 +489,8 @@
     },
     {
       "name": "application_pipeline.pdf",
-      "sha256": "4e70fedbe96770869b1521da699bb8d1227a0dcb51395fddc1c43fc033d46d28",
-      "bytes": 13047
+      "sha256": "269f8dc6b01fff5ac448eed956cbd5b20e4f4dd63a6eb4d6ed99c5a2deae1805",
+      "bytes": 55087
     },
     {
       "name": "baseline_crops.png",
@@ -447,8 +499,8 @@
     },
     {
       "name": "face_examples.png",
-      "sha256": "2bfb8ee3c551e54dc312124b432fd60664a7e348df6bf6248cdf5d885defc176",
-      "bytes": 86127
+      "sha256": "2981ba62c24577a7cd2b883790c606f05a05fe8b01e8b97ab52d01d4e47e069f",
+      "bytes": 123411
     },
     {
       "name": "face_tradeoff.pdf",
@@ -469,6 +521,26 @@
       "name": "implemented_generator.pdf",
       "sha256": "fb25732c00bb930c67251e9bf0fe031ae09b6fed796f400e89d4e3821353aa12",
       "bytes": 17312
+    },
+    {
+      "name": "modified_srresnet_architecture.pdf",
+      "sha256": "a532397c8003ea6537b67cd5b15ea2ad1404d54c43e5619329e1a2313c5bb9ab",
+      "bytes": 63701
+    },
+    {
+      "name": "mri_25d_architecture.pdf",
+      "sha256": "76e96ddef72e4e1d667e1aef08a3878b578735d6e9c86d3126302fb0a4bb7522",
+      "bytes": 67483
+    },
+    {
+      "name": "srgan_face_training.pdf",
+      "sha256": "9544f3577f0ef06016b308c645cb083dfda6a115d8e7a0a98ef9300bbb9814f7",
+      "bytes": 59379
+    },
+    {
+      "name": "srgan_natural_training.pdf",
+      "sha256": "35e3099dac1f400d53c6995a13ac376b0c0982e36551f88165eb3f83be17ffd7",
+      "bytes": 49977
     },
     {
       "name": "srgan_reference_discriminator.jpg",

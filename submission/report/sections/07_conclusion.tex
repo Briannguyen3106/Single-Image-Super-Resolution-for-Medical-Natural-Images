@@ -1,29 +1,12 @@
 % !TEX root = ../main.tex
 \chapter{Conclusion}
 \label{ch:conclusion}
-The local service enlarges uploaded natural photographs and T1-weighted brain MRI slices by $4\times$. Users choose a model, preview the output, and download a PNG. Table~\ref{tab:selection_summary} connects the evaluated trade-offs with those choices.
 
-On aligned FFHQ test faces, SRGAN-Face lowers mean detector-derived NME by 40.1\% relative to SRGAN, with higher face LPIPS. On 60 held-out IXI T1 subjects with simulated Bicubic LR, SRResNet-MRI (2.5D) reaches 26.56\,dB mean FG-ROI PSNR. The paired gain over the matched one-slice model is 0.403\,dB (95\% CI $[0.388,0.418]$\,dB). SRGAN-MRI has lower feature distances and a 1.17\,dB lower mean FG-ROI PSNR than SRResNet-MRI (2.5D).
+The local service enlarges natural photographs and T1-weighted brain MRI slices by $\times4$. It supports model selection, visual comparison, and PNG download. The natural-image benchmarks favor SRResNet for paired fidelity and SRGAN for lower LPIPS. On aligned FFHQ faces, SRGAN-Face lowers mean detector-derived NME by 40.1\% relative to SRGAN, with higher face LPIPS.
 
-\begin{table}[htbp]
-\centering\scriptsize
-\caption{Model choices for the application and observations under the evaluated protocols.}
-\label{tab:selection_summary}
-\begin{tabularx}{\textwidth}{@{}lYYY@{}}
-\toprule
-Method & Observed strength & Main limitation & Supported use \\
-\midrule
-Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventional resizing \\
-SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
-SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
-\Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
-SRResNet-MRI & Highest IXI mean FG-ROI PSNR and SSIM & Higher DISTS and LPIPS than SRGAN-MRI & MRI research visualization prioritizing reference fidelity \\
-SRGAN-MRI & Lowest IXI DISTS and LPIPS & Lower mean FG-ROI PSNR than SRResNet-MRI & MRI research visualization prioritizing apparent detail \\
-\bottomrule
-\end{tabularx}
-\end{table}
+On held-out IXI T1 subjects with simulated Bicubic LR, SRResNet-MRI (2.5D) reaches 26.56\,dB mean FG-ROI PSNR. The paired gain over the matched one-slice model is 0.403\,dB (95\% CI $[0.388,0.418]$\,dB). SRGAN-MRI has lower feature distances and a 1.17\,dB lower mean FG-ROI PSNR than SRResNet-MRI (2.5D).
 
 For the three Natural generators, median loaded-runner latency at $256\times256$ LR ranges from 194.30 to 208.59\,ms on the RTX 2050 system.
 
-\paragraph{Limitations and future work.}
-Clinical tasks, human preference, and acquired LR images remain outside the measurements. The web service replicates one uploaded MRI slice for the 2.5D model. Loading slice stacks directly would let the service use the neighboring slices evaluated in the offline benchmark.
+\paragraph{Future work.}
+The web service could load slice stacks directly to use adjacent context. Acquired LR images and user studies would extend the evaluation to real degradations and human preferences.

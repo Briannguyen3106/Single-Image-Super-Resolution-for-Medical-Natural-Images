@@ -16,23 +16,12 @@ The network output is unconstrained. Evaluation and image export clamp it to $[0
 \end{equation}
 The SRGAN stage adds feature and adversarial terms. Its generator objective holds the discriminator parameters fixed during the generator update, and the discriminator has a separate training objective (Section~\ref{sec:gan_losses}).
 
-For the natural-image benchmark, the LR image is provided by DIV2K's Bicubic $\times4$ degradation:
-\begin{equation}
-x=\mathcal D_{\mathrm{bicubic},4}(y).
-\end{equation}
-This controlled setting isolates super-resolution under a specified degradation. A photograph with sensor noise, compression, motion blur, or an unknown resize history may follow a different mapping. The MRI degradation and comparison conditions are specified in Chapter~\ref{ch:data}.
+For the paired natural-image benchmark, the degradation is $x=\mathcal{D}_{\mathrm{bicubic},4}(y)$. For MRI we reconstruct one higher-resolution slice, with the option to pass adjacent LR slices as additional channels. Chapters~\ref{ch:natural} and~\ref{ch:mri} define the data and degradation for each case.
 
 \section{Reconstruction Criteria}
 Reconstruction fidelity measures agreement with the paired HR target and is evaluated using PSNR and SSIM. Perceptual similarity is evaluated using LPIPS, which compares learned feature representations. Facial structural consistency is evaluated using normalized landmark discrepancies between SR and HR, with the NME protocol defined in Section~\ref{sec:landmark_metric}.
 
 These objectives are not interchangeable. A smooth face may have less landmark displacement but lack HR texture. A highly textured image may obtain a favorable perceptual score while containing incorrect local geometry. Accordingly, we report several measures and inspect spatially aligned examples.
 
-\section{Learning and model-selection protocol}
-Training updates use only training images. Internal validation measures learning behavior and determines which saved checkpoint to retain. The 100 official DIV2K validation images are used for final natural-image evaluation, including SRGAN-Face, after checkpoint selection. They are not the unpublished official DIV2K test set.
-
-We select SRResNet by maximum mean internal PSNR and SRGAN by minimum mean internal LPIPS. SRGAN-Face is selected by a weighted structural/perceptual validation score with structural guards, defined in Section~\ref{sec:face_method}. The comparison therefore includes different model-selection objectives. The face extension uses disjoint image-level training, validation, and test partitions. Validation tracks the adaptation trajectory; the separate 5,000-face test set evaluates the selected checkpoint without being used for selection.
-
-\section{System Input and Output}
-The user opens the Natural RGB or Brain MRI tab, uploads one PNG or JPEG, and selects one or more methods available for that domain. Each selected method produces a downloadable $\times4$ PNG. The browser supports zoom and before/after inspection, and displays a matched HR reference when available. In the Natural RGB tab, the available learned methods let the user prioritize paired fidelity (SRResNet), perceptual detail (\Gbase), or automatic landmark agreement on aligned portraits (\Gface, the tab default).
-
-The Brain MRI tab provides SRResNet-MRI and SRGAN-MRI for visual inspection of T1 slices. A single uploaded slice supplies three identical luminance channels to the 2.5D generator, as described in Section~\ref{sec:application}. The offline IXI T1 evaluation uses neighboring retained LR slices to reconstruct the central slice. Learned inference uses only the selected generator.
+\section{Learning and evaluation protocol}
+Training, checkpoint selection, and final evaluation use separate partitions. Natural-image scores are averaged over images. MRI scores are averaged within each subject before aggregation across subjects.

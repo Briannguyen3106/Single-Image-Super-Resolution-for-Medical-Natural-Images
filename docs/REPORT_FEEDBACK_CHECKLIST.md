@@ -24,10 +24,11 @@ Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đ
 | F08a–e | NEEDS FURTHER WORK | Đã nêu khác biệt công thức, lịch và ngân sách 20k/50k. Bản nộp có summary của control. Tính CI cặp cần kết quả từng ca của control. Các nhánh đối chứng và biến thiên giữa seed cần bằng chứng riêng. |
 | F08f–g, F09a–b | VERIFIED | §6.4 ghi rõ chiều đổi NME theo từng nhóm LR và đánh đổi NME/LPIPS của mặc định SRGAN-Face. Bỏ tỷ lệ quy kết 63%/93% và giả thuyết jitter khỏi diễn giải kết quả. |
 | F10a, F14a–b, F15a–c | VERIFIED | Hình 6.6 ghi HR reference do detector sinh. Hình 6.4 và 6.6 dùng cùng hai ví dụ FFHQ 65000 (LR 12) và 65017 (LR 16). Ca 65017 được chọn để minh họa chênh lệch NME lớn giữa SRGAN và SRGAN-Face. Bảng 6.2–6.4 và Hình 6.5 dùng cùng kết quả test chính thức cho SRGAN và SRGAN-Face. Hai số thống nhất là 0,05958 cho SRGAN ở LR 12 và 0,01834 cho NME tổng của SRGAN-Face. |
-| F10b, F14c, F19d | NEEDS FURTHER WORK | Đã ghi quy tắc điểm thất bại và giới hạn của ví dụ. Phần so cửa sổ điểm cùng phát hiện, histogram NME cặp của control và chọn ca lỗi MRI còn để mở. |
+| F10b, F14c, F19d | NEEDS FURTHER WORK | Đã ghi quy tắc điểm thất bại và giới hạn của ví dụ. Ch. 4 thêm CI bootstrap cho NME trên 5.000 cặp SRGAN/SRGAN-Face. Phân bố cặp với control, điểm cùng phát hiện và ca lỗi MRI vẫn cần dữ liệu bổ sung. |
 | F12a–c, F13a–b | VERIFIED | §6.2–6.3 và §6.5 ghi tiêu chí checkpoint và mức thay đổi ở cuối đường học. Bootstrap cặp trên 100 ảnh DIV2K cho hiệu +2,3192 dB, CI 95% [2,05 đến 2,60] dB, 10.000 lượt, seed 42. Bỏ diễn giải đường cong vượt quá phép đo. |
 | F16, F17a | VERIFIED | Bảng 6.5–6.6 và Hình 6.9 mô tả subject giữ lại tại ba site. Đọc xếp hạng MRI theo từng metric và bỏ claim thắng mọi metric. |
-| F17b, F34a–b | NEEDS FURTHER WORK | Bảng 6.5 có CI cho FG-ROI PSNR và xếp hàng Fourier riêng. CI theo site và các metric khác còn để mở. |
+| F17b | NEEDS FURTHER WORK | Kết quả theo site được trình bày ở Ch. 5. CI theo site cần điểm theo bệnh nhân. |
+| F34a–b | VERIFIED | Các bảng MRI thống nhất tên mô hình, đơn vị PSNR và chữ đậm. Phụ lục A.5 ghi CI gộp toàn bộ tập test. |
 | F18a–b | NEEDS FURTHER WORK | Đã xác minh hàng 2D 26,16 dB và phép đối chiếu 2D–2.5D +0,403 dB, CI 95% [0,388 đến 0,418]. Phép lặp một lát với cùng trọng số được giải thích riêng. Tách từng yếu tố trong đối chiếu MRI–DIV2K và đối chiếu thêm 3D vẫn cần thí nghiệm. |
 | F19a–c | NEEDS FURTHER WORK | Ghi backbone, tiêu chí checkpoint DISTS và giới hạn đánh giá trên crop. Diễn giải hình trong phạm vi crop được trình bày. Bằng chứng độc lập về chất lượng giải phẫu còn để mở. |
 | F33 | VERIFIED | Hình 6.8 dùng chung một thang sai số tuyệt đối. Mốc 0,20+ đánh dấu vùng bão hòa. MAE tính trước khi cắt thang hiển thị. Hình 6.9 báo cáo PSNR/MAE của cùng crop trong từng hàng. |
@@ -36,9 +37,23 @@ Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đ
 | F21b/d/f | NEEDS FURTHER WORK | Đã đối chiếu latency theo precision. Chất lượng FP32/BF16, peak full 384×512 và benchmark MRI trên RTX 2050 còn để mở. |
 | F32a–b | VERIFIED | Hình 6.7 tách PSNR (dB) và SSIM gốc thành hai ô cùng trục bước Stage II. Đã kiểm tra chữ và giữ các ô loss có sẵn. |
 | F36–F37, F40 | VERIFIED | Abstract còn khoảng 209 từ. Sửa các cách diễn đạt quá mức reviewer nêu. §5.5 phân định công thức Stage I và Stage II theo các trọng số thực dùng. |
+| F22a–b, F23a | VERIFIED | Ch. 4 giải thích thiết kế noBN, trạng thái BN trong D và đạo hàm theo logit của non-saturating loss. |
+| F23b–c | NEEDS FURTHER WORK | Hệ số 0,005 là giá trị trong cấu hình thực thi. Căn cứ thực nghiệm để chọn hệ số và phân tích động học sớm vẫn để mở. |
+| F29a–b | VERIFIED | Ch. 2 giữ hình gốc và chú thích nguồn. Ch. 4 dùng sơ đồ Modified SRResNet mới với các block liên tiếp, hai bước PixelShuffle và nhánh Bilinear cộng ở đầu ra. |
+| F31, F39 | VERIFIED | Hình landmark tập trung vào mốc mắt, mũi và miệng. Bảng lựa chọn mô hình nằm trong Ch. 6 thay vì dẫn sang Kết luận. |
+| F38, F41 | VERIFIED | Giới hạn đặt sau kết quả từng miền. Nhánh Face là một mục trong Natural Images. Kết luận tóm tắt kết quả chính và hướng mở rộng. |
+| F42 | NEEDS FURTHER WORK | Manifest đã qua kiểm tra SHA256. Bảy đường dẫn cũ có bản xác minh hoặc commit lịch sử. Chuẩn bị vấn đáp là việc riêng. |
 | Các mục còn lại | NOT REVIEWED | Giữ từng ý trong checklist chi tiết và nguyên văn để tiếp tục đối chiếu. |
 
 Đợt sửa diễn đạt đã build và kiểm tra bản PDF 41 trang. Báo cáo đối chiếu số liệu với CSV và JSON hiện có. Trạng thái VERIFIED áp dụng cho đúng tiểu mục ghi trong từng dòng. Dấu vết build và kiểm tra được lưu tại [validation.json](../submission/report/validation.json).
+
+## Định vị trong báo cáo hiện tại
+
+Báo cáo hiện có 41 trang. Ba chương đầu nêu động lực, công trình liên quan và bài toán chung. Chương 4 trình bày Natural Images từ DIV2K đến kết quả và mở rộng FFHQ. Chương 5 đi từ IXI T1 đến kiến trúc 2.5D, kết quả và giới hạn. Chương 6 tập hợp giao diện, các phép đo và lựa chọn mô hình. Các số mục trong checklist chi tiết bên dưới vẫn đối chiếu với bản reviewer đã đọc.
+
+- Natural Images bắt đầu ở trang PDF 9; hình generator ở trang 11 và CI NME ở trang 18.
+- Brain MRI bắt đầu ở trang PDF 23; bảng kết quả chính ở trang 26 và CI gộp ở trang 41. Bảng ablation hai loss MRI ở trang PDF 27.
+- Application and Deployment bắt đầu ở trang PDF 30.
 
 ## Quan hệ giữa các đầu việc
 
@@ -88,7 +103,7 @@ Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đ
 
 ### Các nhận xét bổ sung về phương pháp và đánh giá
 
-- [ ] **F22a–b · D, H.5 · Vừa — Batch normalization.** §5.1–5.3. **a.** Giải thích vì sao bỏ BN khỏi G theo kiến trúc thực thi. **b.** Giải thích vì sao D có BN và kiểm tra thống kê batch khi cập nhật G, cùng chế độ D thực sự dùng.
+- [x] **F22a–b · D, H.5 · Vừa — Batch normalization.** §5.1–5.3. **a.** Giải thích vì sao bỏ BN khỏi G theo kiến trúc thực thi. **b.** Giải thích vì sao D có BN và kiểm tra thống kê batch khi cập nhật G, cùng chế độ D thực sự dùng.
 - [ ] **F23a–c · D, H.7 · Vừa — Non-saturating GAN và giai đoạn đầu.** §5.3 và Hình 6.1. **a.** Giải thích gradient của non-saturating loss. **b.** Truy căn cứ chọn hệ số adversarial 0,005. **c.** Giải thích và giới hạn cách đọc PSNR rơi khoảng 2,5 dB trong 5k update đầu. Phân biệt động học đã đo với dự đoán từ lý thuyết.
 - [ ] **F24 · D · Vừa — Heatmap và mức phân giải.** §5.4, §6.4.3. Thảo luận cơ chế tại sao tác dụng có vẻ tập trung ở LR 12, còn LR 24/32 khác. Kết nối F08, F09 và F10 để tránh gán chắc cho heatmap từ kết quả gộp.
 - [ ] **F25 · D, H.12 · Vừa — Degradation MRI.** §4.4, Ch. 7. Giải thích bicubic trên ảnh độ lớn, mất dải tần khi cắt k-space, Gibbs ringing và những yếu tố như nhiễu Rician trong giới hạn mô phỏng. Nối với F04a, F20 và F43a.
@@ -98,19 +113,19 @@ Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đ
 
 ### Các hình, bảng và trình bày
 
-- [ ] **F29a–b · F, I.3 · Thấp — Sơ đồ kiến trúc.** Hình 5.1–5.4, Bảng 5.1. **a.** Kiểm tra cách người đọc phân biệt sơ đồ Ledig có BN/PReLU với bản triển khai và bảng đối chiếu hiện có. **b.** Kiểm tra kênh, vị trí PixelShuffle và LeakyReLU trên Hình 5.2.
+- [x] **F29a–b · F, I.3 · Thấp — Sơ đồ kiến trúc.** Hình 5.1–5.4, Bảng 5.1. **a.** Kiểm tra cách người đọc phân biệt sơ đồ Ledig có BN/PReLU với bản triển khai và bảng đối chiếu hiện có. **b.** Kiểm tra kênh, vị trí PixelShuffle và LeakyReLU trên Hình 5.2.
 - [ ] **F30a–b · F · Vừa — Crop ảnh Natural.** Hình 6.2, §6.3. **a.** Kiểm tra khả năng xem crop và inset. **b.** Xác định từng vùng/artifact cần bình luận và bảo đảm so cùng tọa độ.
-- [ ] **F31 · F · Vừa — Kích thước điểm landmark.** Hình 6.6. Đọc hình ở kích thước in, kiểm tra điểm và chú giải. Nhãn pseudo-GT, ID và tiêu chí chọn mẫu thuộc F10a và F14.
+- [x] **F31 · F · Vừa — Kích thước điểm landmark.** Hình 6.6. Đọc hình ở kích thước in, kiểm tra điểm và chú giải. Nhãn pseudo-GT, ID và tiêu chí chọn mẫu thuộc F10a và F14.
 - [x] **F32a–b · F · Vừa — Trục và chữ Hình 6.7.** **a.** Xem cách SSIM ×30 dùng chung trục PSNR. Cân nhắc trục phụ hoặc ô riêng. **b.** Kiểm tra khả năng đọc nhãn ở kích thước trang báo cáo.
 - [x] **F33 · F · Vừa — Error map MRI.** Hình 6.8–6.9. Kiểm tra cùng dải màu, hệ số khuếch đại 5×, cách đọc thang sai số và khả năng so các crop. Ca lỗi nặng thuộc F19d, tên site thuộc F17a.
-- [ ] **F34a–b · F · Vừa — Bảng kết quả MRI.** Bảng 6.5. **a.** Quy ước bold/underline và việc các hàng dùng đầu vào khác nhau phải dễ đọc. **b.** Thảo luận CI cho các cột chính bằng dữ liệu subject-level. Hàng zero-fill khác degradation thuộc F20a. CI theo site thuộc F17b.
+- [x] **F34a–b · F · Vừa — Bảng kết quả MRI.** Bảng 6.5. **a.** Quy ước bold/underline và việc các hàng dùng đầu vào khác nhau phải dễ đọc. **b.** Thảo luận CI cho các cột chính bằng dữ liệu subject-level. Hàng zero-fill khác degradation thuộc F20a. CI theo site thuộc F17b.
 - [ ] **F35 · F, I.3 · Thấp — Khoảng trắng.** Kiểm tra bản in và vị trí float quanh trang cũ 12 và 22. Mục tiêu là đọc hình/bảng cùng đoạn tham chiếu mà vẫn giữ chữ đủ lớn.
 - [x] **F36 · G, I.3 · Thấp — Dung lượng Abstract.** Reviewer ước lượng khoảng 1,3 trang và muốn 200–250 từ, 3–4 số chính. Bản repo khi rà soát là một trang in với khoảng 460 từ theo khoảng trắng. Chốt claim kỹ thuật trước, rồi kiểm tra số từ và những gì người đọc cần biết.
 - [x] **F37 · G, I.3 · Thấp — Giọng văn.** Rà “clear, honest causal decomposition”, “decisively validates”, “rigorous” và các cách tự đánh giá tương tự. Sửa phần văn phong cùng các mã kỹ thuật tương ứng, nhất là F08f, F09, F16–F19.
-- [ ] **F38 · G, I.3 · Thấp — Hạn chế lặp lại.** §3.1–3.3, §6.7–6.8, Ch. 7. Thảo luận câu nào cần đứng cạnh claim và câu nào nên gom về một mục hạn chế để tránh lặp.
-- [ ] **F39 · G · Thấp — Tham chiếu xuôi.** §6.7 dẫn Bảng 7.1 trước Kết luận. Kiểm tra vị trí phù hợp và tính nhất quán sau khi phân trang lại. Tham chiếu Bảng 6.2/6.3 thuộc F15c.
+- [x] **F38 · G, I.3 · Thấp — Hạn chế lặp lại.** §3.1–3.3, §6.7–6.8, Ch. 7. Thảo luận câu nào cần đứng cạnh claim và câu nào nên gom về một mục hạn chế để tránh lặp.
+- [x] **F39 · G · Thấp — Tham chiếu xuôi.** §6.7 dẫn Bảng 7.1 trước Kết luận. Kiểm tra vị trí phù hợp và tính nhất quán sau khi phân trang lại. Tham chiếu Bảng 6.2/6.3 thuộc F15c.
 - [x] **F40 · G, I.3 · Vừa — Ký hiệu loss MRI.** Eq. 5.13–5.14 ở §5.5.2. Đối chiếu công thức với code và ghi rõ Charbonnier, FFT, SSIM được dùng ở từng giai đoạn. Kiểm tra cùng một ký hiệu có cùng nghĩa ở mọi nơi nó xuất hiện.
-- [ ] **F41 · A, G, J · Vừa — Trọng tâm FFHQ.** §2.3, §4.2–4.3, §5.4, §6.4. Reviewer ước khoảng 8 trang và lo phần mở rộng chiếm chỗ của phân tích VGG/adversarial. Xem phần nào cần cho sản phẩm và kết quả, phần nào có thể đưa vào phụ lục sau khi chốt F06/F08/F09.
+- [x] **F41 · A, G, J · Vừa — Trọng tâm FFHQ.** §2.3, §4.2–4.3, §5.4, §6.4. Reviewer ước khoảng 8 trang và lo phần mở rộng chiếm chỗ của phân tích VGG/adversarial. Xem phần nào cần cho sản phẩm và kết quả, phần nào có thể đưa vào phụ lục sau khi chốt F06/F08/F09.
 
 ### Xác minh yêu cầu môn học, phạm vi và vấn đáp
 

@@ -1,0 +1,134 @@
+% !TEX root = ../main.tex
+\chapter{Application and Deployment}
+\label{ch:deployment}
+The deployed system combines the natural-image and MRI generators behind the same \(\times4\) service. This chapter describes the inference path, measures its cost on representative workloads, and relates each method to its intended use.
+
+\section{Local application and inference}
+\label{sec:application}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{application_pipeline.pdf}
+\caption{Local application workflow. Users choose an image and one or more models, compare the $\times4$ output in the browser, and download a PNG. The dashed path supplies an optional HR reference exclusively to the comparison view. The preview illustrates a recorded Natural RGB run.}
+\label{fig:application}
+\end{figure}
+
+The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab defaults to \Gface. The Brain MRI tab initially selects SRResNet-MRI and SRGAN-MRI when both are available. Users can change the selection and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and replicates it as $[I,I,I]$ before running the generator and exporting an RGB PNG. The offline 2.5D benchmark takes three neighboring retained LR slices and reconstructs the central HR slice. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
+
+For large images, inference is divided into LR tiles (core 192, halo 48) so only each tile's core output is written into the CPU buffer, bounding peak GPU activation memory while preserving $O(HW)$ host output storage. Outputs are clamped, rounded to uint8, and saved as PNG; the browser workbench provides a before/after slider, synchronized zoom/pan, side-by-side methods, and an optional matched HR reference.
+
+Automated tests cover method selection, API dispatch, output handling and MRI checkpoint loading with fixtures. Appendix~\ref{app:interface} records an application run with the selected Natural face model on a DIV2K training crop.
+
+\section{Computational Cost}
+\label{sec:complexity}
+\subsection{Forward computation and input size}
+We derive operation-count scaling from the implemented dense convolutions; this is an analytical estimate, not a new runtime measurement. For batch size $B$, a convolution with output size $H_\ell\times W_\ell$, square kernel $k_\ell$, and input/output channel counts $C_{\ell,\mathrm{in}}$ and $C_{\ell,\mathrm{out}}$ requires work proportional to their product. Summing over the generator's $L$ convolutional layers gives
+\begin{equation}
+T_G=O\!\left(B\sum_{\ell=1}^{L}H_\ell W_\ell k_\ell^2
+C_{\ell,\mathrm{in}}C_{\ell,\mathrm{out}}\right).
+\label{eq:time_complexity}
+\end{equation}
+Activations, additions, interpolation, and PixelShuffle contribute additional work linear in the affected tensor sizes. With batch one, fixed architecture, and fixed $\times4$ scale, the expression reduces to $O(HW)$ in LR input area. Doubling both input dimensions therefore multiplies the nominal arithmetic by approximately four; actual latency also depends on hardware, kernels, transfers, and tiling. The layer-wise expression remains important because channel counts, kernel sizes, and the location of upsampling determine large constant factors. Fixed-support Bicubic interpolation similarly costs $O(r^2HW)$ for scale $r$, without learned convolutions.
+
+For the RGB generator, the initial convolution, residual trunk, and first upsampling convolution account for about 52\% of convolution MACs. The remaining convolutions operate after at least one enlargement.
+
+\subsection{Space complexity and tiling}
+The convolutional weight count scales as $\sum_\ell k_\ell^2 C_{\ell,\mathrm{in}}C_{\ell,\mathrm{out}}$, plus biases, independently of image size. Let $P_G$ be the generator parameter count, $A_{\mathrm{peak}}$ the peak number of simultaneously live activation elements, and $W_{\mathrm{tmp}}$ backend workspace measured in equivalent storage elements. Inference storage is approximately
+\begin{equation}
+S_{\mathrm{infer}}=O(P_G+A_{\mathrm{peak}}+W_{\mathrm{tmp}}).
+\label{eq:space_complexity}
+\end{equation}
+Precision determines bytes per element. For full-image inference at fixed architecture and precision, activation and output storage grow with image area. For example, a single $256\times512\times512$ FP32 activation occupies 256\,MiB at batch one. Parameter count alone therefore does not predict peak VRAM. Fixed-size tiles with a fixed halo bound the spatial extent processed on the GPU, at the cost of repeated context computation. The assembled $3\times4H\times4W$ output still requires $O(HW)$ host storage in our implementation.
+
+\subsection{Training versus inference}
+SRResNet training adds backward computation, parameter gradients, and Adam states to the generator forward pass. SRGAN training additionally runs D on real/generated patches, updates D, and propagates VGG and D input gradients to G. Frozen VGG weights save parameter updates but do not remove the feature computations or the SR branch's backward path. The face extension instead adds frozen FAN/VGG guidance and a frozen teacher for retention, with only G optimized. Saved activations, trainable/frozen weights, gradients, and optimizer states all contribute to training memory; their lifetimes and precision affect the peak.
+
+At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI 2.5D generator has 1,516,417 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. The discriminator counts for the training workloads appear in Chapters~\ref{ch:natural} and~\ref{ch:mri}. Section~\ref{sec:runtime_results} reports measured costs.
+
+\section{Inference latency and memory}
+\label{sec:runtime_results}
+\subsection{Measurement scope}
+We benchmark four Natural methods on a system with an NVIDIA GeForce RTX 2050 (approximately 4\,GiB VRAM), Python 3.11.8, and PyTorch 2.9.1+cu128. Bicubic runs on the CPU and the learned methods run on the GPU. We use the same center crops from DIV2K 0801, two warm-up calls, and five timed full-image repetitions at batch one. CUDA is synchronized around each call.
+
+Timing covers the already-loaded runner: input transfer, generator execution, postprocessing, and PIL-image construction. It excludes file decoding, checkpoint loading, PNG writing, HTTP transport, and browser rendering. These are warm-run measurements, not end-to-end response times. With five repetitions, P95 is descriptive and should not be treated as a robust production tail-latency estimate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Inference latency in milliseconds. Pillow Bicubic uses CPU. The three learned methods use CUDA. Dimensions give the LR and SR side lengths.}
+\label{tab:latency}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Method & Statistic & $64\rightarrow256$ & $128\rightarrow512$ & $256\rightarrow1024$ \\
+\midrule
+Bicubic & Median / P95 & 1.24 / 1.57 & 2.67 / 4.92 & 9.60 / 17.14 \\
+SRResNet & Median / P95 & 13.60 / 15.36 & 47.44 / 50.23 & 203.39 / 213.66 \\
+SRGAN & Median / P95 & 11.02 / 17.70 & 50.11 / 51.23 & 208.59 / 215.14 \\
+SRGAN-Face & Median / P95 & 11.39 / 15.51 & 45.05 / 46.31 & 194.30 / 207.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Memory in MiB. The three generators have identical peak CUDA allocated and reserved values at each size. RSS is process resident memory sampled every 5\,ms. CPU Bicubic RSS is 493.6, 494.6, and 497.6\,MiB in ascending size order.}
+\label{tab:memory}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+LR side & CUDA alloc. & CUDA reserved & SRResNet RSS & SRGAN RSS & Face RSS \\
+\midrule
+64 & 42.8 & 64.0 & 773.3 & 789.5 & 789.7 \\
+128 & 154.0 & 208.0 & 778.8 & 784.9 & 783.1 \\
+256 & 598.5 & 784.0 & 813.8 & 822.3 & 821.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each Natural generator has 1,517,571 parameters (5.8\,MiB of FP32 weights) and the same convolution count. On the RTX 2050, peak CUDA allocation rises from 42.8 to 598.5\,MiB between LR sides 64 and 256. At LR side 256, the three median times range from 194.30 to 208.59\,ms in the five-repetition test.
+
+On an RTX 4090, we use five warm-ups and 30 timed calls. The Natural full-image path returns CPU float patches. The tiled path assembles and rounds the result to uint8. At LR $256\times256$, the recorded SRGAN-Face peak allocation is 598.6\,MiB for the full-image call and 526.8\,MiB for the tiled call. At $384\times512$, the tiled peaks are 631.0\,MiB. The MRI rows time a forward pass for an initialized 2.5D architecture using a synthetic $64\times64$ tensor already on the GPU. Those rows use a narrower timing scope than the Natural runner.
+
+For the Natural checkpoints, a separate numerical audit compares full and tiled outputs after clamping to $[0,1]$ (core 192, halo 48). The maximum absolute difference is zero in the recorded cases at LR $256\times256$ and $384\times512$. The RGB outputs contain 3,145,728 and 9,437,184 scalar values, respectively. Both cases have identical uint8 values after rounding.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Thirty-repeat RTX 4090 system measurements. Natural rows time their respective full or tiled paths. MRI rows time a forward pass with a synthetic tensor on the GPU. Bicubic uses the CPU.}
+\label{tab:rigorous_benchmark}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Method & Mode & LR size & Mean $\pm$ Std (ms) & P95 (ms) & Peak CUDA (MiB) \\
+\midrule
+Bicubic (CPU) & PIL CPU & $256\times256$ & $5.01 \pm 0.01$ & 5.03 & --- \\
+Bicubic (CPU) & PIL CPU & $384\times512$ & $15.40 \pm 0.45$ & 15.43 & --- \\
+SRResNet & Full FP32 & $256\times256$ & $29.82 \pm 2.67$ & 34.04 & 598.6 \\
+SRGAN & Full FP32 & $256\times256$ & $29.69 \pm 2.10$ & 33.26 & 598.6 \\
+SRGAN-Face & Full FP32 & $256\times256$ & $29.48 \pm 2.42$ & 33.03 & 598.6 \\
+SRGAN-Face & Tiled (192/48) & $256\times256$ & $66.69 \pm 4.32$ & 74.04 & 526.8 \\
+SRResNet & Tiled (192/48) & $384\times512$ & $175.84 \pm 1.18$ & 176.88 & 631.0 \\
+SRGAN & Tiled (192/48) & $384\times512$ & $176.51 \pm 2.31$ & 180.17 & 631.0 \\
+SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.0 \\
+MRI 2.5D architecture & Forward FP32 & $64\times64$ & $3.81 \pm 0.68$ & 5.34 & 42.8 \\
+MRI 2.5D architecture & Forward BF16 & $64\times64$ & $3.87 \pm 0.64$ & 5.17 & 41.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Choosing a method in the application}
+
+Table~\ref{tab:selection_summary} connects the measured results to the available options. The two MRI recommendations concern visualization; a single uploaded slice supplies less context than the three-slice benchmark.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Model choices for the application and observations under the evaluated protocols.}
+\label{tab:selection_summary}
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+Method & Observed strength & Main limitation & Supported use \\
+\midrule
+Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventional resizing \\
+SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
+SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
+\Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
+SRResNet-MRI & Highest IXI mean FG-ROI PSNR and SSIM & Higher DISTS and LPIPS than SRGAN-MRI & MRI research visualization prioritizing reference fidelity \\
+SRGAN-MRI & Lowest IXI DISTS and LPIPS & Lower mean FG-ROI PSNR than SRResNet-MRI & MRI research visualization prioritizing apparent detail \\
+\bottomrule
+\end{tabularx}
+\end{table}

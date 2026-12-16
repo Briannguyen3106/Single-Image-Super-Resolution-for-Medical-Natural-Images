@@ -7,6 +7,7 @@ import hashlib
 import csv
 import json
 import re
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -34,7 +35,12 @@ for name in images:
 manifest = json.loads((HERE / "evidence_manifest.json").read_text("utf-8"))
 for item in manifest["sources"]:
     path = ROOT / item["path"]
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
+    if "git_revision" in item:
+        object_spec = f'{item["git_revision"]}:{item["path"]}'
+        contents = subprocess.check_output(["git", "show", object_spec], cwd=ROOT)
+    else:
+        contents = path.read_bytes()
+    assert hashlib.sha256(contents).hexdigest() == item["sha256"], path
 for item in manifest["assets"]:
     path = HERE / "figures" / item["name"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
