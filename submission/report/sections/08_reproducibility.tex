@@ -2,32 +2,32 @@
 \chapter{Reproducibility and Supporting Material}
 \label{app:repro}
 \section{Report source and evidence}
-This report is organized as a main \LaTeX{} file, one source file per chapter, a bibliography, and a self-contained figure directory. The evidence manifest \texttt{evidence\_manifest.json} records the original paths and SHA256 hashes of copied and generated assets. The accompanying figure script reads stored JSON/CSV and PNG files; it does not train a model, execute notebook cells, or perform new SR inference.
+This report is organized as a main \LaTeX{} file, one source file per chapter, a bibliography, and a self-contained figure directory. The evidence manifest \texttt{evidence\_manifest.json} records source paths and SHA256 hashes. It includes verified replacement locations and Git revisions for archived sources. The report builds from the included figures. The figure generators use saved records and images or run inference from existing checkpoints, depending on the figure.
 
 \begingroup\small
 \begin{longtable}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
-\caption{Primary evidence paths relative to the submission directory.}\label{tab:evidence}\\
+\caption{Primary evidence paths relative to the repository root.}\label{tab:evidence}\\
 \toprule
 Evidence & Location \\
 \midrule
 \endfirsthead
 \toprule Evidence & Location \\
 \midrule\endhead
-Baseline configurations & \sourcepath{results/srresnet/config.json} and \sourcepath{results/srgan/config.json} \\
-Baseline quality & \sourcepath{results/evaluation/quality_summary.json} and \sourcepath{quality_per_image.csv} in the same directory \\
-Benchmark records & \sourcepath{results/evaluation/face50k_benchmark/}, including \sourcepath{benchmark_summary.csv} and \sourcepath{benchmark_samples.csv} \\
-Baseline histories & \sourcepath{results/srresnet/history.json} and \sourcepath{results/srgan/history.json} \\
+Baseline configurations & \sourcepath{submission/results/srresnet/config.json} and \sourcepath{submission/results/srgan/config.json} \\
+Baseline quality & \sourcepath{submission/results/evaluation/quality_summary.json} and \sourcepath{quality_per_image.csv} in the same directory \\
+Benchmark records & \sourcepath{submission/results/evaluation/face50k_benchmark/} (RTX 2050) and \sourcepath{submission/results/evaluation/rigorous_benchmark_rtx4090.json} \\
+Baseline histories & \sourcepath{submission/results/srresnet/history.json} and \sourcepath{submission/results/srgan/history.json} \\
 Generator implementation & \sourcepath{local_sr/model_arch.py} and \sourcepath{training/mri_sr/models.py} \\
 Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tools/run_face_ablation.py} \\
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
 Face test \& ablation & \sourcepath{submission/results/face50k/final_report.json} and \sourcepath{submission/results/face_ablation/summary.json} \\
-MRI training and evaluation & \sourcepath{training/mri_sr/} and \sourcepath{submission/results/mri/} (2.5D IXI T1 pipeline) \\
-Serving source & \sourcepath{local_sr/} (natural, face, and 2.5D Brain MRI web workbench) \\
+MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, and \sourcepath{submission/results/mri/ablation_2d_vs_25d.json} \\
+Serving source & \sourcepath{local_sr/} (Natural and Brain MRI tabs) \\
 \bottomrule
 \end{longtable}
 \endgroup
 
-The source repository is published on GitHub (branch \texttt{main}):\\
+The source repository is available on GitHub (branch \texttt{main}).\\
 {\small\href{https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images}{\texttt{github.com/Briannguyen3106/\allowbreak Single-Image-Super-Resolution-\allowbreak for-Medical-Natural-Images}}}.\\
 The model manifest (\sourcepath{models/manifest.json}) identifies the verified inference checkpoints by full SHA256 digest:
 \begin{center}
@@ -43,9 +43,9 @@ SRGAN-MRI (2.5D, 20k) & \texttt{0063926e2f70a6880807a8012305cdb83888daf01164d74f
 Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}
-The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The packaged application defaults to the selected SRGAN-Face checkpoint and includes DIV2K natural and IXI T1 Brain MRI demo samples.
+The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The Natural tab defaults to SRGAN-Face. The application includes DIV2K and IXI T1 demo samples.
 
-Build the report from its own directory using pdfLaTeX. T5 encoding preserves the Vietnamese names on the cover, while standard Times-family fonts keep the document portable. XeLaTeX is also supported through a separate font branch. The accompanying \texttt{build.ps1} runs the required passes and preserves the source files. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
+Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \texttt{-Engine xelatex} for the XeLaTeX font branch. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
 
 \clearpage
 \section{Additional training curves}
@@ -53,7 +53,7 @@ Build the report from its own directory using pdfLaTeX. T5 encoding preserves th
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{training_loss_report.pdf}
-\caption{Recorded training loss and learning-rate curves. The original definitions and scales differ by stage; cross-stage loss magnitudes are not a model-quality ranking. This figure reproduces saved history only.}
+\caption{Recorded training loss and learning-rate curves. The original definitions and scales differ by stage; cross-stage loss magnitudes are not a model-quality ranking. The curves were drawn from saved training histories.}
 \label{fig:loss_lr}
 \end{figure}
 
@@ -63,5 +63,32 @@ Build the report from its own directory using pdfLaTeX. T5 encoding preserves th
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{application_example.png}
-\caption{Saved real HTTP/CUDA outputs from the 50k application verification: enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K image 0518; outputs are $768\times512$ with no HR reference supplied. This illustrates end-to-end serving functionality rather than held-out quantitative quality or a standardized timing benchmark.}
+\caption{Saved outputs from an HTTP test of the CUDA application, shown as enlarged LR, SRGAN, and SRGAN-Face. The uploaded $192\times128$ demo crop comes from DIV2K image 0518; outputs are $768\times512$ with no HR reference supplied. The example illustrates the upload-to-output workflow.}
 \end{figure}
+
+\clearpage
+\section{Pooled MRI confidence intervals}
+\label{app:mri_uncertainty}
+Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation. The Fourier zero-fill reference has a separate degradation protocol.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Pooled 95\% intervals for individual methods (60 subjects). HFEN is measured on the full image.}
+\label{tab:mri_extra_ci}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & PSNR$_{\mathrm{full}}$ (dB) & SSIM$_{\mathrm{FG\text{-}ROI}}$ & DISTS & HFEN & FSIM & LPIPS \\
+\midrule
+Bicubic $\times4$ & [24.05, 24.73] & [0.7069, 0.7260] & [0.2251, 0.2288] & [0.6953, 0.7083] & [0.8083, 0.8179] & [0.3204, 0.3326] \\
+SRResNet-DIV2K (0-shot) & [26.28, 27.18] & [0.8044, 0.8202] & [0.1894, 0.1927] & [0.4621, 0.4868] & [0.8595, 0.8685] & [0.1765, 0.1870] \\
+SRGAN-DIV2K (0-shot) & [23.98, 24.98] & [0.7186, 0.7392] & [0.1579, 0.1600] & [0.5690, 0.6044] & [0.8495, 0.8581] & [0.1093, 0.1165] \\
+\midrule
+SRResNet-MRI (2D, 1-slice) & [26.98, 27.94] & [0.8355, 0.8490] & [0.1682, 0.1729] & [0.4219, 0.4471] & [0.8903, 0.8980] & [0.1564, 0.1669] \\
+SRResNet-MRI (2.5D) & [27.38, 28.35] & [0.8491, 0.8619] & [0.1656, 0.1706] & [0.3910, 0.4154] & [0.8982, 0.9056] & [0.1461, 0.1563] \\
+SRGAN-MRI (2.5D) & [26.21, 27.17] & [0.8068, 0.8223] & [0.0894, 0.0930] & [0.4312, 0.4580] & [0.8979, 0.9044] & [0.0562, 0.0603] \\
+\midrule
+Fourier zero-fill reference & [24.62, 25.39] & [0.6754, 0.6987] & [0.2232, 0.2255] & [0.6192, 0.6365] & [0.8179, 0.8280] & [0.2916, 0.3026] \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -3,19 +3,21 @@
 \label{ch:introduction}
 
 \section{Motivation}
-Single-image super-resolution (SISR) estimates a high-resolution (HR) image from one low-resolution (LR) image. The problem is ill-posed because multiple HR images can produce the same LR observation.
+\noindent\textbf{Natural images.} Low-resolution photographs often look soft when enlarged for viewing or reuse. We aim to make these images clearer at larger sizes, with model options that emphasize reconstruction fidelity, finer-looking texture, or facial landmark consistency in aligned portraits.
 
-When enlarging a photo, a user may prefer finer texture or more consistent facial features. The application supports this choice by showing reconstructed images side by side before export.
+\noindent\textbf{Medical images.} We aim to make enlarged T1-weighted brain MRI slices easier to inspect for research while preserving visible anatomical structures.
+
+For both workflows, users upload an image, choose a model, preview the result, and download a PNG.
+
+Single-image super-resolution (SISR) is ill-posed because several high-resolution (HR) images can produce the same low-resolution (LR) observation. We therefore evaluate reconstruction fidelity and perceptual similarity separately.
 
 \section{Objectives and Scope}
-This project implements $\times4$ single-image super-resolution across both natural and medical imaging domains in the Application Track of IT3320E. Natural-image experiments use paired DIV2K images with FFHQ128 for face-structure adaptation and controlled ablations. Medical-image experiments use a dedicated 2.5D Brain MRI pipeline on the multi-site IXI T1 dataset, evaluating both zero-shot natural-to-medical transfer and domain-trained MRI generators under patient-disjoint splits.
-
-The objective is to examine how pixel reconstruction, perceptual supervision, adversarial learning, and domain-specific adaptation affect fidelity, anatomical structure, and practical deployment performance.
+For the IT3320E Application Track, we deliver an end-to-end $\times4$ service. We compare reconstruction quality against Bicubic on paired DIV2K photographs and held-out IXI T1 patients with simulated LR inputs. FFHQ128 provides a face-landmark evaluation. We measure inference latency and peak memory at specified input sizes, precisions, and hardware configurations.
 
 \section{Project Contributions}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Natural-image baselines.} We train Modified SRResNet (L1) and initialize SRGAN from it, alternating generator and discriminator updates with pixel, VGG-feature, and adversarial objectives on DIV2K.
-\item \textbf{Face-structure adaptation and controlled ablation.} We train SRGAN-Face with frozen landmark-heatmap supervision for 50k updates and isolate heatmap gains against SRResNet and a $\lambda_{\mathrm{hm}}=0$ control on FFHQ128 and DIV2K.
-\item \textbf{Dedicated 2.5D Brain MRI track (IXI T1).} We build a patient-disjoint, multi-site IXI T1 $\times4$ pipeline (\texttt{MSRResNet25D} + \texttt{UNetDiscriminatorSN}) with frequency-aware loss, shallow VGG features, DISTS/HFEN/FSIM/FG-ROI evaluation, and zero-shot baselines.
-\item \textbf{Application and benchmarking.} We deploy all five generators in a two-tab local web workbench and report multi-repeat latency, tiled-vs-full equivalence, memory, and GFLOPs/MACs.
+\item \textbf{Local application.} We serve five generators and Bicubic in a two-tab web interface, with a benchmark for latency, memory, and tiled output.
+\item \textbf{Natural-image baselines.} We train Modified SRResNet with L1 and use it to initialize SRGAN training with pixel, VGG-feature, and adversarial losses.
+\item \textbf{Face adaptation.} We fine-tune SRGAN with frozen landmark heatmaps for 50k updates and evaluate it against SRResNet and a $\lambda_{\mathrm{hm}}=0$ control.
+\item \textbf{2.5D MRI.} We train MRI models with frequency-aware objectives and compare them with zero-shot baselines on patient-disjoint, multi-site IXI T1 data.
 \end{enumerate}

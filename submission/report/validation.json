@@ -1,79 +1,195 @@
 {
   "source_files": 12,
-  "labels": 46,
-  "citations": 12,
+  "labels": 61,
+  "citations": 30,
   "latex_source_sha256": {
-    "main.tex": "6e91a47bcf74792330ab5da4b59ec1d359f4254735430a2b391e5e4d95ad6644",
-    "references.tex": "90dedb92ac15000493881ef52ba2f9c9d0f2f7771c24326a3444fb99a24c3691",
-    "sections/00_abstract.tex": "f54a3857a20445c4ed8a975e667642dc79bc830fff8203580d747cf89e986163",
-    "sections/00_cover.tex": "a25f4cc478d051278eb31cfeeb9233144c00e2258b4b11b681719bf6f1d2a2c8",
-    "sections/01_introduction.tex": "65dba3f97b5cba8e40d763ddbeaf7ac811182c2ef19d0ed2e7596ed707949d47",
-    "sections/02_related_work.tex": "57aae18f2638959644367a6cecf63386dfdb95844a790bfa17edbdc0fb3d0201",
-    "sections/03_problem.tex": "3292236f753fcd70ae0bb6ff2b19fbc9175016ec8d989fbaf7958c4f03d85de1",
-    "sections/04_data.tex": "d81115d3217bad193312f9ca417712e7ba4da756b792da089806e2e19dfc5052",
-    "sections/05_methods.tex": "4680caa8f30dd065d29c6fa8cbec43321ae756347c4ba96283d2e595cbe8f8a0",
-    "sections/06_results.tex": "474c14c0da939c614487dee55fe4f56a97e8b7f7ba182a1b870ccf22fdff8130",
-    "sections/07_conclusion.tex": "1254b47c4d9785216499dddddd9041ec4280e71069386cd206096cef856e9ae5",
-    "sections/08_reproducibility.tex": "526cbbfc2c79dbd9bb314c7ba6af218ad91ef3560c4bcfb8c1b45352659239b1"
+    "main.tex": "b9e15f5d3b2606468f59fe21501cd4c0424944c460521be7e03011da541da86e",
+    "references.tex": "9f0988f3ef7234c300413a2e3a83744e1a8910a09301606d5b627e84fb233ff0",
+    "sections/00_abstract.tex": "b9c2af76cf917d33fd2a5e7e73e067c45c4750f0706cd9c0ad236f7aba5df5e7",
+    "sections/00_cover.tex": "5a555fa6d0961b7e58437123e2e0bdbd187f21ba594ae3a76fe2f7b33043496a",
+    "sections/01_introduction.tex": "4ebcbdb7a699438e3d2632a4bee40cec221a04b191a6351af90b48b27a59f47a",
+    "sections/02_related_work.tex": "27806b001f6e68b1f4c7182644905535571a164cb9cc8e0da50f4b62862d3a0a",
+    "sections/03_problem.tex": "69cde3ee061eb14565d3e2148469556b479ff66507703d0f0097a5e0ca132849",
+    "sections/04_data.tex": "f8f810d8630de66563958ff1f63aa32d61d6e42c6cfa074daac3e8a4caba3bcd",
+    "sections/05_methods.tex": "3e3f332b8f2d1ca8ca8cd652585db3146d7be045c5befc82f33db8fd3b099bd9",
+    "sections/06_results.tex": "60bf099375d3e3946fa881e42f430f65eda3a16895feca15a0bc2487705b543a",
+    "sections/07_conclusion.tex": "776bcec26fb67c741e56244ce90e557702bafb2bed7e79dae788af74afb21f47",
+    "sections/08_reproducibility.tex": "c21d585731bfeb2751c490b44cf243a398b8bdfb6e8568054e86b58656e5462a"
   },
-  "figures_used": 11,
-  "source_and_asset_hashes_verified": true,
-  "white_gutter_regions_verified": 6,
+  "figures_used": 18,
+  "figure_sha256": {
+    "application_example.png": "c4d30823bd9a8849ad3f495735b5f665e698f9eb062d3bfdfa212ab31a065322",
+    "application_pipeline.pdf": "4e70fedbe96770869b1521da699bb8d1227a0dcb51395fddc1c43fc033d46d28",
+    "baseline_crops.png": "bf5e7d278016987dabd6295720d7ae7858a14f3c1bda4ce98c1a8da6e23644ff",
+    "face_ablation_chart.pdf": "479d1d13e876f719b6f4c933740167cf22e77b44d1cb57d8fb3c99a403f12bad",
+    "face_examples.png": "2bfb8ee3c551e54dc312124b432fd60664a7e348df6bf6248cdf5d885defc176",
+    "face_landmark_overlay.png": "1e984a52c9ca505fa485e3d859042527c8b1b45c22fa1c071e32e329ec6339ea",
+    "face_tradeoff.pdf": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0",
+    "hust_logo.png": "e34cc79011c2b2a3091aaaedc6525daef57ba7a94144f8474c6afd999ed23fae",
+    "implemented_discriminator.pdf": "280b08325f88ddf0553e0537bdd44cd52e01be4d05b4c9dc35603a990110a1ff",
+    "implemented_generator.pdf": "fb25732c00bb930c67251e9bf0fe031ae09b6fed796f400e89d4e3821353aa12",
+    "mri_ixi_comparison.png": "dd708088a4a9ac89b971a60b18bd245da544d3cf0b7dcc417f4489d0bf5a24ee",
+    "mri_ixi_sites_zoom.png": "0edac848a99a050e1b88b1a557b3a78ceb493810c5306e4ae8dbbf579f7ea838",
+    "mri_training_curves.pdf": "bf8fe6a7344418ce36d2dbe30fa01ec4276b1f0c9cdb52ef1db6fc18db3a0ec1",
+    "srgan_reference_discriminator.jpg": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
+    "srgan_reference_generator.jpg": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
+    "training_loss_report.pdf": "e511f527302ff4cfab125d2cf27d134281afdd31911a814048ac4818a07586dc",
+    "training_quality_report.pdf": "23722bcd66e098e273054fb2df0dc60d9575eef7ead82f780a8c2e6fde7a554c",
+    "mri_stage2_fidelity.pdf": "19d7a56f06fb409b9453f6f71cd71b461aa05947c0f3734e4f5e77aaba478073"
+  },
+  "training_executed": false,
+  "inference_executed_by_audit": false,
+  "benchmark_executed_by_audit": false,
+  "selected_face_step": 50000,
+  "selected_face_name": "SRGAN-Face",
+  "adaptation_metric_population": "FFHQ test5000 and DIV2K official100",
   "adaptation_change_percent": {
     "face_nme_percent": -40.12474723686677,
     "face_lpips_percent": 55.09222051420224,
     "natural_lpips_percent": 8.805361106257582
   },
-  "training_executed": false,
-  "adaptation_metric_population": "FFHQ test5000 and DIV2K official100",
-  "selected_face_step": 50000,
-  "selected_face_name": "SRGAN-Face",
-  "final_CSV_means_and_partitions_verified": true,
-  "selected_checkpoint_hash_verified": true,
-  "validation_selection_score": 0.8364986652640802,
-  "inference_executed_by_audit": false,
-  "benchmark_executed_by_audit": false,
-  "recorded_benchmark_cases_verified": 12,
-  "recorded_gallery_crops_verified": 3,
+  "numeric_checks": {
+    "div2k_psnr_paired_srresnet_minus_bicubic": {
+      "n_images": 100,
+      "mean_db": 2.319212522662066,
+      "ci95_db": [
+        2.0490640917053438,
+        2.6005014982583203
+      ],
+      "bootstrap_draws": 10000,
+      "rng_seed": 42
+    },
+    "ixi_roi_psnr_matched_2d_vs_25d": {
+      "n_subjects": 60,
+      "one_slice_db": 26.15773944173205,
+      "three_slices_db": 26.56079490238593,
+      "delta_mean": 0.4030554606538885,
+      "ci95_low": 0.38798192759029365,
+      "ci95_high": 0.41767260896682146
+    },
+    "mri_forward_latency_ms_64x64_rtx4090": {
+      "full_fp32": 3.807,
+      "full_bf16": 3.873
+    }
+  },
   "pdf_checked": true,
-  "pdf_pages": 33,
-  "pdf_sha256": "6538e6e85aececbeb1f8f6ac52fb32190dccec2193f8404e62b8891da58b7221",
-  "pdf_bytes": 3885036,
+  "pdf_pages": 41,
+  "pdf_sha256": "2f3f284471b15cd5306390cffa4872eb87a8fad6ff9f1bf2c8b8128aab792f15",
+  "pdf_bytes": 6052705,
   "page_text_lengths": [
-    461,
-    1689,
-    2090,
-    1255,
-    1981,
-    251,
-    2536,
-    1545,
-    1698,
-    1597,
-    2034,
-    2258,
-    1731,
-    2390,
-    2529,
-    2448,
-    2413,
-    3029,
-    3295,
-    1087,
-    1947,
-    1810,
-    1826,
-    1901,
-    1377,
-    2674,
-    2670,
-    2034,
-    2584,
-    1574,
-    977,
-    717,
-    482
+    490,
+    1403,
+    2183,
+    1548,
+    1803,
+    2521,
+    2658,
+    1724,
+    1845,
+    2093,
+    3433,
+    1136,
+    1791,
+    2389,
+    2676,
+    1371,
+    2254,
+    3034,
+    3033,
+    2852,
+    3106,
+    1478,
+    2015,
+    1711,
+    1505,
+    1960,
+    568,
+    2551,
+    2290,
+    3292,
+    2118,
+    1954,
+    2834,
+    868,
+    1977,
+    2660,
+    3575,
+    1868,
+    1112,
+    728,
+    367
   ],
+  "printed_claim_checks_pdf_pages": {
+    "service_workflow": [
+      2
+    ],
+    "matched_2d_table_row": [
+      29
+    ],
+    "mri_interval": [
+      30,
+      35
+    ],
+    "div2k_interval": [
+      25
+    ],
+    "mri_fp32_bf16_runtime": [
+      33
+    ],
+    "site_figure": [
+      32
+    ],
+    "landmark_overlay_figure": [
+      29
+    ],
+    "mri_aggregation": [
+      29
+    ],
+    "supporting_material": [
+      4,
+      38
+    ],
+    "natural_and_medical_motivation": [
+      5
+    ],
+    "face_lr12_official": [
+      28
+    ],
+    "mri_stage2_fidelity": [
+      31
+    ],
+    "absolute_error_legend": [
+      31
+    ]
+  },
+  "abstract_approx_words": 209,
   "compiler_log_checked": true,
-  "compiler_log_path": "F:\\Downloads\\khu lap trinh\\DeepLearning\\project\\submission\\report\\build\\submission_pdf_pass3\\report.log"
+  "unresolved_latex_references_or_citations": false,
+  "overfull_box_count": 0,
+  "scope": "Report build and validation against selected saved evidence. The historical checkpoint and gallery audit was not rerun.",
+  "face_figure_evidence": {
+    "cases": [
+      {
+        "ffhq_id": 65000,
+        "lr_side": 12
+      },
+      {
+        "ffhq_id": 65017,
+        "lr_side": 16
+      }
+    ],
+    "aggregates_unchanged": true,
+    "sources": [
+      {
+        "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65000_lr12.png",
+        "sha256": "8c4aa8844d74366ebd71fa46bbde4da542fe0cdc8f387ca79015062e19e06789"
+      },
+      {
+        "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65017_lr16.png",
+        "sha256": "72dbe5fb551ca32848caa143f8045f99ac094ac4a109c95654117eb3af67ffcf"
+      }
+    ],
+    "overlay_origin": "Frozen generator and detector inference checked against recorded preview pixels and test NME."
+  },
+  "face_comparison_source": "submission/results/face50k/final_report.json for SRGAN and SRGAN-Face; submission/results/face_ablation/summary.json for SRResNet and the 20k control"
 }

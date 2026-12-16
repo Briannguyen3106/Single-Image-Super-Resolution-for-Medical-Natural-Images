@@ -299,9 +299,9 @@
       "role": "Saved FFHQ test comparison 65000, selected50k; image-only crops, separate labels"
     },
     {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65003_lr32.png",
-      "sha256": "0db306fdde5f893ca3dd26dccbffc03db6a284adf16f1708e3b2ce85f4672406",
-      "role": "Saved FFHQ test comparison 65003, selected50k; image-only crops, separate labels"
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65017_lr16.png",
+      "sha256": "72dbe5fb551ca32848caa143f8045f99ac094ac4a109c95654117eb3af67ffcf",
+      "role": "Saved FFHQ test comparison 65017, selected50k; image-only crops, separate labels"
     },
     {
       "path": "outputs/local_web_validation/face50k_default_20261214/browser.png",
@@ -447,8 +447,8 @@
     },
     {
       "name": "face_examples.png",
-      "sha256": "e5de388aed0801ff17ffb5c4ad5666ca4808a0099d32189165bb535cf065b38a",
-      "bytes": 206888
+      "sha256": "2bfb8ee3c551e54dc312124b432fd60664a7e348df6bf6248cdf5d885defc176",
+      "bytes": 86127
     },
     {
       "name": "face_tradeoff.pdf",

@@ -3,33 +3,39 @@
 \usepackage[margin=25mm,headheight=15pt]{geometry}
 \usepackage{iftex}
 \ifPDFTeX
-\usepackage[utf8]{inputenc}
-\usepackage[T5,T1]{fontenc}
-\usepackage{mathptmx,helvet,courier}
-\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  % Nâng cấp từ mathptmx/courier cũ lên bộ newtx + Inconsolata sắc nét
+  \usepackage{newtxtext,newtxmath}
+  \usepackage[scaled=0.92]{helvet}
+  \usepackage[scaled=0.86]{zi4}
+  \newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
 \else
-\usepackage{fontspec}
-\IfFileExists{C:/Windows/Fonts/times.ttf}{%
-  \setmainfont{times.ttf}[Path=C:/Windows/Fonts/,BoldFont=timesbd.ttf,
-    ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]
-  \setsansfont{arial.ttf}[Path=C:/Windows/Fonts/,BoldFont=arialbd.ttf,
-    ItalicFont=ariali.ttf,BoldItalicFont=arialbi.ttf]
-  \setmonofont{consola.ttf}[Path=C:/Windows/Fonts/,Scale=0.86,
-    BoldFont=consolab.ttf,ItalicFont=consolai.ttf,BoldItalicFont=consolaz.ttf]
-}{%
-  \IfFontExistsTF{TeX Gyre Termes}{%
-    \setmainfont{TeX Gyre Termes}
-    \setsansfont{TeX Gyre Heros}
-    \setmonofont[Scale=0.86]{TeX Gyre Cursor}
+  \usepackage{fontspec}
+  \usepackage{unicode-math} % Đồng bộ font toán sắc nét cho XeLaTeX/LuaLaTeX
+  \IfFileExists{C:/Windows/Fonts/times.ttf}{%
+    \setmainfont{times.ttf}[Path=C:/Windows/Fonts/,BoldFont=timesbd.ttf,
+      ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]
+    \setsansfont{arial.ttf}[Path=C:/Windows/Fonts/,BoldFont=arialbd.ttf,
+      ItalicFont=ariali.ttf,BoldItalicFont=arialbi.ttf]
+    \setmonofont{consola.ttf}[Path=C:/Windows/Fonts/,Scale=0.86,
+      BoldFont=consolab.ttf,ItalicFont=consolai.ttf,BoldItalicFont=consolaz.ttf]
+    \setmathfont{TeX Gyre Termes Math} % Font toán đồng bộ chuẩn Times
   }{%
-    \setmainfont{Liberation Serif}
-    \setsansfont{Liberation Sans}
-    \setmonofont[Scale=0.86]{Liberation Mono}
-  }%
-}
-\newcommand{\vn}[1]{#1}
+    \IfFontExistsTF{TeX Gyre Termes}{%
+      \setmainfont{TeX Gyre Termes}
+      \setsansfont{TeX Gyre Heros}
+      \setmonofont[Scale=0.86]{TeX Gyre Cursor}
+      \setmathfont{TeX Gyre Termes Math}
+    }{%
+      \setmainfont{Liberation Serif}
+      \setsansfont{Liberation Sans}
+      \setmonofont[Scale=0.86]{Liberation Mono}
+    }%
+  }
+  \newcommand{\vn}[1]{#1}
 \fi
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
 \usepackage{graphicx,booktabs,tabularx,longtable,array}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{enumitem}
@@ -39,7 +45,7 @@
 \definecolor{hustred}{HTML}{A71930}
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=hustred,urlcolor=hustred,
   pdftitle={Single-Image Super-Resolution for Medical/Natural Images},
-  pdfauthor={Nguyễn Danh Bảo; Nguyễn Gia Minh; Lưu Hiếu An; Trần Phong Quân}}
+  pdfauthor={Nguyen Danh Bao; Nguyen Gia Minh; Luu Hieu An; Tran Phong Quan}}
 \graphicspath{{figures/}}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{3pt}

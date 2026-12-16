@@ -1,29 +1,29 @@
 % !TEX root = ../main.tex
 \chapter{Conclusion}
 \label{ch:conclusion}
-This project delivers an end-to-end $\times4$ super-resolution system spanning natural RGB photography (DIV2K), facial-structure adaptation (FFHQ128), and multi-site structural Brain MRI (IXI T1), from reproducible data preparation and training to rigorous benchmarking and a two-tab local web application.
+The local service enlarges uploaded natural photographs and T1-weighted brain MRI slices by $4\times$. Users choose a model, preview the output, and download a PNG. Table~\ref{tab:selection_summary} connects the evaluated trade-offs with those choices.
 
-On 100 official DIV2K images, SRResNet achieves the highest paired fidelity (29.0144\,dB PSNR, 0.8206 SSIM) while SRGAN minimizes perceptual distance (0.1254 LPIPS). On 5,000 held-out FFHQ128 faces, \Gface\ lowers 98-point landmark NME by 40.1\% ($0.03062 \to 0.01833$) while raising face LPIPS by 55.1\%; our ablation shows that DIV2K SRResNet ($0.02288$) and the $\lambda_{\mathrm{hm}}=0$ control ($0.01921$) account for 93\% of this reduction, while heatmap guidance adds a $-9.6\%$ NME gain at LR~12. On 60 unseen IXI T1 Brain MRI patients (7,059 slices across three clinical scanners), domain-trained 2.5D SRResNet-MRI reaches 26.56\,dB Foreground Head-ROI (FG-ROI) PSNR, 0.8553 FG-ROI SSIM, 0.4034 HFEN, and 0.9017 FSIM ($+1.13$\,dB over zero-shot DIV2K SRResNet, $+0.40$\,dB over a matched 1-slice 2D MRI baseline on $60/60$ patients, and $+3.46$\,dB over Bicubic), while SRGAN-MRI trades $-1.17$\,dB FG-ROI PSNR to lower DISTS to 0.0911 ($-45.8\%$ vs.\ Stage~I, $-42.7\%$ vs.\ zero-shot DIV2K SRGAN) with zero RGB drift. Table~\ref{tab:selection_summary} summarizes the evidence-backed role of every implemented model.
+On aligned FFHQ test faces, SRGAN-Face lowers mean detector-derived NME by 40.1\% relative to SRGAN, with higher face LPIPS. On 60 held-out IXI T1 subjects with simulated Bicubic LR, SRResNet-MRI (2.5D) reaches 26.56\,dB mean FG-ROI PSNR. The paired gain over the matched one-slice model is 0.403\,dB (95\% CI $[0.388,0.418]$\,dB). SRGAN-MRI has lower feature distances and a 1.17\,dB lower mean FG-ROI PSNR than SRResNet-MRI (2.5D).
 
 \begin{table}[htbp]
 \centering\scriptsize
-\caption{Strengths, limitations, and conditional uses supported by our natural, face, and IXI T1 Brain MRI evaluations.}
+\caption{Model choices for the application and observations under the evaluated protocols.}
 \label{tab:selection_summary}
 \begin{tabularx}{\textwidth}{@{}lYYY@{}}
 \toprule
 Method & Observed strength & Main limitation & Supported use \\
 \midrule
-Bicubic & Lowest measured latency (CPU-only; no learned weights) & Soft output; weakest LPIPS/DISTS & Fast resizing or classical reference \\
-SRResNet (DIV2K) & Best DIV2K PSNR/SSIM (29.01\,dB / 0.8206) & Smoother texture; suboptimal on MRI & Natural RGB photos prioritizing paired fidelity \\
-SRGAN (DIV2K) & Best DIV2K LPIPS (0.1254); rich natural texture & Synthesized detail may diverge; severe MRI color drift & Natural-image viewing when perceptual sharpness is preferred \\
-\Gface & Lower FFHQ test NME ($-40.1\%$) and higher face PSNR/SSIM & Worse face/natural LPIPS; smoother texture & Natural portraits prioritizing facial geometry \\
-\textbf{SRResNet-MRI (2.5D)} & Best IXI FG-ROI PSNR (26.56\,dB), SSIM (0.8553), HFEN, FSIM & Slightly smoother tissue texture than GAN & Conservative Brain MRI structural upscaling \\
-\textbf{SRGAN-MRI (2.5D)} & Best MRI DISTS (0.0911) and LPIPS (0.0582); sharp anatomy & $-1.17$\,dB FG-ROI PSNR vs.\ Stage~I; requires clinical caution & Perceptually sharp Brain MRI visualization (research) \\
+Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventional resizing \\
+SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
+SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
+\Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
+SRResNet-MRI & Highest IXI mean FG-ROI PSNR and SSIM & Higher DISTS and LPIPS than SRGAN-MRI & MRI research visualization prioritizing reference fidelity \\
+SRGAN-MRI & Lowest IXI DISTS and LPIPS & Lower mean FG-ROI PSNR than SRResNet-MRI & MRI research visualization prioritizing apparent detail \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-For fixed architecture and scale, generator arithmetic grows linearly with LR area (332.42\,GFLOPs at $256\times256$ LR for RGB; 20.63\,GFLOPs at $64\times64$ LR for 2.5D MRI). Tiling (core~192, halo~48) bounds GPU activation memory while matching full-image float32 output to $\max|\Delta|=0.0$ on even shapes ($256\times256$, $384\times512$) and $\le 2.2\times10^{-6}$ on odd shapes (100\% uint8 identity). On an RTX 2050 laptop GPU, the three identical-architecture natural checkpoints span 194.30--208.59\,ms median latency (598.5\,MiB peak CUDA) at $256\times256$ LR; on a desktop RTX 4090 (30 repeats), full-image latency is $29.48\pm2.42$ to $29.82\pm2.67$\,ms, tiled $384\times512$ latency is $175.84$--$177.64$\,ms, and 2.5D MRI slice inference takes $3.87\pm0.64$\,ms ($41.3$\,MiB peak CUDA).
+For the three Natural generators, median loaded-runner latency at $256\times256$ LR ranges from 194.30 to 208.59\,ms on the RTX 2050 system.
 
-\paragraph{Honest scope boundaries and future work.}
-All three tracks use real high-resolution targets paired with simulated $\times4$ downsampling (Bicubic $\times4$, plus k-space zero-fill reference on MRI). Real-world camera blur/compression, raw multi-coil k-space MRI with Rician noise, pathological brain lesions, skull-stripped brain-parenchyma masks (e.g., BET/SynthStrip), radiologist reader studies, and human face-identity verification (e.g., ArcFace) lie outside the current experimental scope. On the MRI web interface, single-slice 2D PNG uploads replicate $[I,I,I]$ rather than supplying full 3D volumetric neighbors ($-0.62$\,dB FG-ROI PSNR sensitivity vs.\ 2.5D context); adding direct NIfTI (\texttt{.nii.gz}) slice-stack loading is a natural next engineering step.
+\paragraph{Limitations and future work.}
+Clinical tasks, human preference, and acquired LR images remain outside the measurements. The web service replicates one uploaded MRI slice for the 2.5D model. Loading slice stacks directly would let the service use the neighboring slices evaluated in the offline benchmark.

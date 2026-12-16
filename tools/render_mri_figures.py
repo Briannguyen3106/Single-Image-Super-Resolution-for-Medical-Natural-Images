@@ -3,7 +3,7 @@
 Produces two publication-grade figures for the final report:
 1. submission/report/figures/mri_ixi_comparison.png
    - Unseen HH 3T patient: zoomed cortical ROI across all 5 comparators + Ground Truth,
-     paired with 5x amplified |SR - HR| error maps and exact crop PSNR / MAE metrics.
+     paired with absolute error maps and exact crop PSNR / MAE metrics.
 2. submission/report/figures/mri_ixi_sites_zoom.png
    - Cross-scanner qualitative comparison across 3 unseen test patients (one per hospital:
      Guy's 1.5T, HH 3T, IOP 1.5T) with full-slice context + zoomed cortical ROI and exact
@@ -184,21 +184,21 @@ def main() -> None:
                 fontsize=10.5, fontweight="bold", color="white",
                 bbox=dict(boxstyle="round,pad=0.22", facecolor="black", alpha=0.72, edgecolor="none"),
             )
-            err = np.clip(np.abs(crop - hr_c) * 5.0, 0.0, 1.0)
-            err_im = ax_bot.imshow(err, cmap="inferno", vmin=0.0, vmax=1.0, interpolation="nearest")
-            ax_bot.set_title(f"5x |Err|  MAE={mae_c * 100:.2f}e-2", fontsize=10.5, pad=5)
+            err = np.abs(crop - hr_c)
+            err_im = ax_bot.imshow(err, cmap="inferno", vmin=0.0, vmax=0.20, interpolation="nearest")
+            ax_bot.set_title(f"MAE = {mae_c:.4f}", fontsize=10.5, pad=5)
             ax_bot.set_xticks([])
             ax_bot.set_yticks([])
 
     cbar_ax = fig.add_axes([0.925, 0.11, 0.012, 0.35])
     cbar = fig.colorbar(err_im, cax=cbar_ax)
-    cbar.set_label("|SR - HR| (5x scale)", fontsize=10)
-    cbar.set_ticks([0.0, 0.5, 1.0])
+    cbar.set_label("Absolute error |SR − HR|", fontsize=10)
+    cbar.set_ticks([0.0, 0.10, 0.20])
     cbar.set_ticklabels(["0.00", "0.10", "0.20+"])
 
     fig.subplots_adjust(left=0.015, right=0.915, top=0.86, bottom=0.04)
     fig.suptitle(
-        f"Unseen IXI Test Subject {p_hh['sid']} (HH 3T, slice z={p_hh['z']}): 84x84 Cortical Zoom & 5x Error Maps",
+        f"Held-Out IXI T1 Subject {p_hh['sid']} (HH 3T, Slice {p_hh['z']}): 84x84 Crops and Absolute Error Maps",
         fontsize=13.5, fontweight="bold", y=0.97,
     )
     out1 = FIG_DIR / "mri_ixi_comparison.png"
@@ -262,7 +262,7 @@ def main() -> None:
 
     fig2.subplots_adjust(left=0.065, right=0.99, top=0.90, bottom=0.02)
     fig2.suptitle(
-        "Cross-Scanner IXI T1 Generalization Across All Three Unseen Clinical Sites (84x84 Cortical Crops)",
+        "IXI T1 Reconstruction on Held-Out Subjects from Three Study Sites (84x84 Crops)",
         fontsize=13.5, fontweight="bold", y=0.975,
     )
     out2 = FIG_DIR / "mri_ixi_sites_zoom.png"

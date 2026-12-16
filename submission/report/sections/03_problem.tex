@@ -16,11 +16,11 @@ The network output is unconstrained. Evaluation and image export clamp it to $[0
 \end{equation}
 The SRGAN stage adds feature and adversarial terms. Its generator objective holds the discriminator parameters fixed during the generator update, and the discriminator has a separate training objective (Section~\ref{sec:gan_losses}).
 
-In the main benchmark, the LR image is provided by DIV2K's Bicubic $\times4$ degradation:
+For the natural-image benchmark, the LR image is provided by DIV2K's Bicubic $\times4$ degradation:
 \begin{equation}
 x=\mathcal D_{\mathrm{bicubic},4}(y).
 \end{equation}
-This controlled setting isolates super-resolution under a specified degradation. A photograph with sensor noise, compression, motion blur, or an unknown resize history may follow a different mapping. Our benchmark conclusions are therefore conditional on the data-generation protocol.
+This controlled setting isolates super-resolution under a specified degradation. A photograph with sensor noise, compression, motion blur, or an unknown resize history may follow a different mapping. The MRI degradation and comparison conditions are specified in Chapter~\ref{ch:data}.
 
 \section{Reconstruction Criteria}
 Reconstruction fidelity measures agreement with the paired HR target and is evaluated using PSNR and SSIM. Perceptual similarity is evaluated using LPIPS, which compares learned feature representations. Facial structural consistency is evaluated using normalized landmark discrepancies between SR and HR, with the NME protocol defined in Section~\ref{sec:landmark_metric}.
@@ -33,6 +33,6 @@ Training updates use only training images. Internal validation measures learning
 We select SRResNet by maximum mean internal PSNR and SRGAN by minimum mean internal LPIPS. SRGAN-Face is selected by a weighted structural/perceptual validation score with structural guards, defined in Section~\ref{sec:face_method}. The comparison therefore includes different model-selection objectives. The face extension uses disjoint image-level training, validation, and test partitions. Validation tracks the adaptation trajectory; the separate 5,000-face test set evaluates the selected checkpoint without being used for selection.
 
 \section{System Input and Output}
-At inference time, the user supplies one PNG or JPEG. The application returns a $\times4$ PNG, provides before/after comparison, and optionally shows alternative methods and a matched HR reference. The current default is the face-adapted generator \Gface, initialized from \Gbase. This is a product choice that prioritizes the observed face behavior; it does not establish that \Gface\ dominates every baseline on all image classes.
+The user opens the Natural RGB or Brain MRI tab, uploads one PNG or JPEG, and selects one or more methods available for that domain. Each selected method produces a downloadable $\times4$ PNG. The browser supports zoom and before/after inspection, and displays a matched HR reference when available. In the Natural RGB tab, the available learned methods let the user prioritize paired fidelity (SRResNet), perceptual detail (\Gbase), or automatic landmark agreement on aligned portraits (\Gface, the tab default).
 
-Only the selected generator is required for learned SR inference. Discriminator, VGG, and landmark guidance networks belong to training or evaluation and are not part of the default serving graph.
+The Brain MRI tab provides SRResNet-MRI and SRGAN-MRI for visual inspection of T1 slices. A single uploaded slice supplies three identical luminance channels to the 2.5D generator, as described in Section~\ref{sec:application}. The offline IXI T1 evaluation uses neighboring retained LR slices to reconstruct the central slice. Learned inference uses only the selected generator.

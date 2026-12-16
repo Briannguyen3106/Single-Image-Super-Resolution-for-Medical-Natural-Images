@@ -3,11 +3,11 @@
 \label{ch:methods}
 
 \section{SRResNet Generator Architecture}
-All learned variants use Modified SRResNet noBN with 64 feature channels and 16 residual blocks, adapted from BasicSR revision \texttt{b638e0e}~\cite{basicsr}. Figure~\ref{fig:generator} reproduces the original SRResNet generator as a reference for the residual and sub-pixel design~\cite{ledig2017}. The project's implementation changes are specified in Table~\ref{tab:architecture_changes}. Reconstruction training produces the SRResNet checkpoint; the SRGAN stage initializes the same generator from that checkpoint and adds a discriminator and fixed VGG19 supervision. The implemented residual block is
+The three natural-image variants use Modified SRResNet noBN with 64 feature channels and 16 residual blocks, adapted from BasicSR revision \texttt{b638e0e}~\cite{basicsr}. Figure~\ref{fig:generator} reproduces the original SRResNet generator as a reference for the residual and sub-pixel design~\cite{ledig2017}. The project's implementation changes are specified in Table~\ref{tab:architecture_changes}. Reconstruction training produces the SRResNet checkpoint; the SRGAN stage initializes the same generator from that checkpoint and adds a discriminator and fixed VGG19 supervision. The implemented residual block is
 \begin{equation}
 z_{k+1}=z_k+W_{k,2}*\operatorname{ReLU}(W_{k,1}*z_k+b_{k,1})+b_{k,2},
 \end{equation}
-where $*$ denotes convolution and both convolutions are $3\times3$ with 64 channels. The skip connection provides an identity path through each block. All evaluated generator variants retain the same residual design without batch normalization.
+where $*$ denotes convolution and both convolutions are $3\times3$ with 64 channels. The skip connection provides an identity path through each block. The generator follows the EDSR design choice of omitting batch normalization to preserve flexibility in feature ranges for reconstruction~\cite{lim2017}. The MRI generator uses the same residual-block design with a different input/output interface.
 
 \begin{figure}[htbp]
 \centering
@@ -18,7 +18,7 @@ where $*$ denotes convolution and both convolutions are $3\times3$ with 64 chann
 
 \begin{table}[htbp]
 \centering\small
-\caption{Architecture changes from the original SRGAN reference~\cite{ledig2017} to the executed BasicSR-derived implementation~\cite{basicsr}. The project generator is shared by all learned checkpoints.}
+\caption{Architecture changes from the original SRGAN reference~\cite{ledig2017} to the executed BasicSR-derived implementation~\cite{basicsr}. The RGB generator is shared by the three natural-image checkpoints.}
 \label{tab:architecture_changes}
 \begin{tabularx}{\textwidth}{@{}lYY@{}}
 \toprule
@@ -51,7 +51,7 @@ This internal bilinear skip is part of the learned network. It is different from
 \end{figure}
 
 \subsection{Architectural strengths and limitations}
-Residual blocks refine LR features without requiring every block to relearn an identity mapping. Processing the residual body before spatial enlargement keeps these convolutions on smaller feature maps. PixelShuffle then converts learned channels into spatial detail, while the image skip lets the network predict a correction to a bilinear reconstruction. These mechanisms explain the design's role; the present experiments do not separately measure the benefit of each component.
+The initial convolution, residual body, and first upsampling convolution account for about 52\% of RGB convolution MACs. The remaining convolutions run after at least one enlargement. Although many operations run at LR, wide intermediate tensors after enlargement increase the activation footprint. For example, a $256\times512\times512$ FP32 tensor occupies 256\,MiB at batch one. The bilinear skip supplies a base image, and the network learns a residual correction.
 
 The architecture accepts variable image sizes at inference, but has a finite receptive field and learns its image prior from the training distribution. It cannot uniquely recover information removed by downsampling. The 16-block, 64-channel configuration is inherited from the BasicSR-derived implementation, rather than established as optimal by a depth or width search. The choice of loss and training data determines which reconstruction the shared architecture learns to favor.
 
@@ -75,7 +75,7 @@ Paired L1 learning directly penalizes differences from the target and requires o
 
 \section{Stage II: perceptual and adversarial learning with SRGAN}
 \subsection{Generator, Discriminator, and Feature Extractor}
-The generator starts from SRResNet995k. A newly initialized discriminator receives $128\times128$ HR or generated crops and outputs a single scalar real/fake logit through a fully connected head (not a PatchGAN spatial grid). Figure~\ref{fig:training_roles} shows the original discriminator reference from Ledig et al.~\cite{ledig2017}, while Figure~\ref{fig:implemented_discriminator} depicts both implemented discriminators: BasicSR's VGG-style discriminator (\texttt{VGGStyleDiscriminator128}, 14.50M parameters, 4.45\,GFLOPs) for natural images and Real-ESRGAN's spectral-normalized U-Net discriminator (\texttt{UNetDiscriminatorSN}~\cite{wang2021realesrgan}, 4.38M parameters, 12.92\,GFLOPs) for the medical MRI track. A separate pretrained VGG19~\cite{simonyan2015} supplies fixed features from \textsf{conv5\_4} before ReLU on natural images.
+The generator starts from SRResNet995k. A newly initialized discriminator receives $128\times128$ HR or generated crops and outputs a single scalar real/fake logit through a fully connected head (not a PatchGAN spatial grid). Figure~\ref{fig:training_roles} shows the original discriminator reference from Ledig et al.~\cite{ledig2017}, while Figure~\ref{fig:implemented_discriminator} depicts both implemented discriminators: BasicSR's VGG-style discriminator (\texttt{VGGStyleDiscriminator128}, 14.50M parameters, 4.45\,GFLOPs) for natural images and Real-ESRGAN's spectral-normalized U-Net discriminator (\texttt{UNetDiscriminatorSN}~\cite{wang2021realesrgan}, 4.38M parameters, 12.92\,GFLOPs) for the medical MRI track. The natural-image discriminator retains BasicSR's batch normalization after all but the first convolution, normalizing intermediate activations over the crop batch. A separate pretrained VGG19~\cite{simonyan2015} supplies fixed features from \textsf{conv5\_4} before ReLU on natural images.
 
 \begin{figure}[htbp]
 \centering
@@ -103,13 +103,13 @@ where $M$ is the number of feature values. Let $D_\psi$ be the discriminator log
 \mathcal L_D&=-\mathbb E_y\log\sigma(D_\psi(y))
              -\mathbb E_x\log(1-\sigma(D_\psi(G_\theta(x)))).
 \end{align}
-They are implemented using numerically stable BCEWithLogits losses. The complete generator objective is
+The objectives use numerically stable BCEWithLogits losses. For one generated crop with logit $z=D_\psi(G_\theta(x))$, the derivative of $-\log\sigma(z)$ with respect to $z$ is $\sigma(z)-1$. When D assigns a low probability to the crop being real, this derivative stays near $-1$ and supplies a learning signal at the discriminator logit~\cite{goodfellow2014}. The complete generator objective is
 \begin{equation}
 \mathcal L_G=0.01\mathcal L_{\mathrm{pix}}+
 1.0\mathcal L_{\mathrm{VGG}}+0.005\mathcal L_{\mathrm{adv},G}.
 \label{eq:gan_loss}
 \end{equation}
-These coefficients belong to the implementation recipe, not to a universal scale of importance: each term's magnitude and gradients also depend on its definition and reduction.
+The reported runs use the configured adversarial weight 0.005. The contribution of each term also depends on its reduction and gradient magnitude.
 
 During a G update, D's trainable parameters are fixed while its operations remain differentiable with respect to SR. D stays in training mode, so its batch-normalization running statistics update during this forward pass. The following D update uses the detached SR tensor from the same forward pass. VGG parameters remain fixed throughout training, and gradients from the SR feature branch propagate to G. HR features require no gradient graph.
 
@@ -182,42 +182,42 @@ These are checkpoint-selection weights, not training-loss coefficients or a pape
 
 The lowest validation score, 0.836499, selects \texttt{best.pt} at 50k; best and last contain equal generator tensors. Selection minimizes the combined score rather than any single metric. Only after selection are SRGAN and the selected SRGAN-Face evaluated on 5,000 held-out faces and 100 DIV2K images. Test results do not determine the selected checkpoint. The name \Gface\ denotes this selected 50k model used as the web default.
 
-The extension supplies a task-specific structural signal without changing the serving architecture. Its intended domain is low-resolution faces close to the aligned FFHQ preparation protocol. A landmark objective does not directly enforce identity, expression, or texture preservation, and adaptation can change performance on natural images. To disentangle the contribution of the frozen landmark-heatmap term $\lambda_{\mathrm{hm}}\mathcal L_{\mathrm{hm}}$ from pixel-loss smoothing and removal of the adversarial discriminator, we run a controlled ablation evaluating \texttt{SRResNet995k} directly on the 5,000 FFHQ test faces and training a matched 20k-update control fine-tune identical to SRGAN-Face except with $\lambda_{\mathrm{hm}}=0$. These results are analyzed together in Section~\ref{sec:face_results}.
+The face-adapted checkpoint serves the Natural RGB tab by default. Its evaluation uses aligned FFHQ128 faces and detector-derived NME. Section~\ref{sec:face_ablation} also compares SRResNet995k and a 20k fine-tune from \Gbase\ with $\lambda_{\mathrm{hm}}=0$. The 50k face-adapted checkpoint differs from this comparator in heatmap supervision, update count, learning-rate schedule, and forward arithmetic (FP16 versus BF16).
 
 \section{Standalone Medical Track: 2.5D Brain MRI Super-Resolution}
 \label{sec:mri_method}
 \subsection{Architecture and 2.5D Slice Context}
-Rather than reusing an RGB natural-image network unchanged on single-channel grayscale MRI scans, we design a standalone 2.5D generator (\texttt{MSRResNet25D}) that preserves the 16-block, 64-channel residual backbone without batch normalization while adapting the interface to volumetric brain anatomy: three adjacent LR slices $[x_{z-1}, x_z, x_{z+1}]$ enter the first $3\times3$ convolution, and the final layer predicts a single-channel residual added to the $\times4$ bilinearly upsampled center slice $x_z$:
+The MRI generator (\texttt{MSRResNet25D}) uses the 16-block, 64-channel residual backbone without batch normalization. Three LR slices from the retained stack enter the first $3\times3$ convolution, and the final layer predicts a single-channel residual added to the $\times4$ bilinearly upsampled center slice $x_z$:
 \begin{equation}
 G_{\theta}^{\mathrm{MRI}}(x_{z-1:z+1}) = R_{\theta}(x_{z-1:z+1}) + \operatorname{Bilinear}_{\times4}(x_z).
 \label{eq:mri_25d}
 \end{equation}
-This retains nearly identical capacity (1,516,417 parameters; 20.63\,GFLOPs at $64\times64$ LR) while exploiting out-of-plane cortical and ventricular continuity to disambiguate fine anatomical boundaries.
+The 2.5D model has 1,516,417 parameters. The independently trained 2D baseline uses one input channel and the same Stage I objective and training schedule. Section~\ref{sec:mri_results} reports the comparison on held-out subjects.
 
 \subsection{Stage I (SRResNet-MRI) and Stage II (SRGAN-MRI) Objectives}
-Because standard L1/L2 losses blur cortical folds and deep ImageNet VGG/LPIPS features are misaligned with radiological tissue contrast~\cite{kastryulin2023,adamson2025}, our medical pipeline uses domain-adapted training and evaluation:
+The MRI recipe uses a reconstruction objective in Stage I and adds feature and adversarial terms in Stage II.
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
 \item \textbf{Stage I (\texttt{SRResNet-MRI}).} Trained from scratch on IXI T1 for 60,000 updates (batch 32, $32\times32$ LR / $128\times128$ HR patches, $D_4$ flips/rotations, BF16 forward autocast with strict FP32 loss computation, Adam with cosine decay $2\times10^{-4}\to 10^{-6}$, EMA decay 0.999) using a frequency- and structure-aware reconstruction loss:
 \begin{equation}
 \mathcal L_{\mathrm{MRI\text{-}rec}} = \mathcal L_{\mathrm{Charb}} + 0.10\,\mathcal L_{\mathrm{FFT}} + 0.10\,(1 - \mathrm{SSIM}),
 \end{equation}
-where $\mathcal L_{\mathrm{Charb}}(a,b)=\sqrt{(a-b)^2+\varepsilon^2}$ ($\varepsilon=10^{-3}$) and $\mathcal L_{\mathrm{FFT}}$ penalizes smoothed L1 discrepancy in orthonormal 2D Fourier coefficients. The best checkpoint maximizes validation subject-macro FG-ROI PSNR.
-\item \textbf{Stage II (\texttt{SRGAN-MRI}).} Initialized from Stage I EMA weights and trained for 25,000 updates (Adam, LR $10^{-4}\to 10^{-6}$, EMA 0.999) with a spectral-normalized pixel-level U-Net discriminator (\texttt{UNetDiscriminatorSN}~\cite{wang2021realesrgan}, Figure~\ref{fig:implemented_discriminator}b) that avoids the global-crop instability of BN-VGG discriminators. To prevent anatomical hallucination, the reconstruction anchor remains active alongside shallow ImageNet VGG19 features (\textsf{conv2\_2} and \textsf{conv3\_4} pre-ReLU, replicated grayscale) and conservative adversarial weight:
+where $\mathcal L_{\mathrm{Charb}}$ averages $\sqrt{(a-b)^2+\varepsilon^2}$ over the image ($\varepsilon=10^{-3}$)~\cite{charbonnier1997}. The FFT term averages the smoothed magnitude of the difference between orthonormal 2D Fourier coefficients. Checkpoint selection maximizes subject-macro validation FG-ROI PSNR.
+\item \textbf{Stage II (\texttt{SRGAN-MRI}).} We initialize from Stage I EMA weights and train for 25,000 updates (Adam, LR $10^{-4}\to10^{-6}$, EMA 0.999). The U-Net discriminator from Real-ESRGAN outputs a dense logit map and applies spectral normalization to intermediate convolutions~\cite{wang2021realesrgan,miyato2018}. The generator uses the Charbonnier and FFT terms, shallow VGG19 features (\textsf{conv2\_2} and \textsf{conv3\_4} before ReLU), and the adversarial term:
 \begin{equation}
-\mathcal L_{G}^{\mathrm{MRI}} = 1.0\,\mathcal L_{\mathrm{Charb+FFT}} + 0.15\,\mathcal L_{\mathrm{VGG\text{-}shallow}} + 0.005\,\mathcal L_{\mathrm{adv},G}.
+\mathcal L_{G}^{\mathrm{MRI}} = \mathcal L_{\mathrm{Charb}} + 0.10\,\mathcal L_{\mathrm{FFT}} + 0.15\,\mathcal L_{\mathrm{VGG\text{-}shallow}} + 0.005\,\mathcal L_{\mathrm{adv},G}.
 \end{equation}
-\item \textbf{Validation metrics, feature overlap, and safety guardrail.} Because exterior air background inflates full-FOV PSNR, we report both full-FOV and Foreground Head-ROI (FG-ROI) PSNR/SSIM together with DISTS~\cite{ding2020dists}, High-Frequency Error Norm (HFEN~\cite{ravishankar2011}), Feature Similarity (FSIM), and LPIPS. Prior MRI IQA studies~\cite{kastryulin2023,adamson2025} report stronger correlation between deep-feature distances (including DISTS) and radiologist quality ratings than PSNR/SSIM; however, DISTS, LPIPS, and shallow VGG19 all derive from ImageNet-pretrained VGG features rather than radiologist scores. Stage II checkpoint selection minimizes validation DISTS subject to a hard structural guardrail requiring FG-ROI SSIM $\ge 0.90 \times \mathrm{SSIM}_{\mathrm{FG\text{-}ROI}}(\text{Stage~I})$ ($\ge 0.7703$); this selection/evaluation overlap is explicitly accounted for when interpreting Section~\ref{sec:mri_results}.
+\item \textbf{Evaluation metrics and checkpoint criterion.} We report full-FOV and Foreground Head-ROI (FG-ROI) PSNR/SSIM together with DISTS~\cite{ding2020dists}, High-Frequency Error Norm (HFEN~\cite{ravishankar2011}), Feature Similarity (FSIM~\cite{zhang2011fsim}), and AlexNet-based LPIPS~\cite{zhang2018}. The Stage II checkpoint minimizes validation DISTS subject to FG-ROI SSIM of at least 90\% of the Stage I validation score (0.7703). DISTS is also reported on the separate test split. The training feature loss and DISTS use VGG-family features, and LPIPS uses AlexNet.
 \end{itemize}
 
-\subsection{Safeguards Against Common Training and Evaluation Pitfalls}
+\subsection{Training and Evaluation Controls}
 \label{sec:dl_safeguards}
-Super-resolution and adversarial pipelines are vulnerable to subtle optimization and evaluation illusions. Five concrete safeguards are enforced throughout our training and evaluation pipeline:
+We specify these controls in addition to the loss and checkpoint criteria:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Loss magnitude is not a quality metric.} Raw training losses across L1, Charbonnier+FFT+SSIM, VGG perceptual, and adversarial objectives have different scales and cannot be compared across stages or budgets. Every checkpoint is selected strictly on held-out validation metrics (test sets are touched only once after selection).
-\item \textbf{Mixed-precision loss corruption.} Running spatial-variance losses such as $\mathrm{SSIM}$ under \texttt{bfloat16} autocast downcasts \texttt{F.conv2d} second moments ($\mu_{x^2}-\mu_x^2$) to a 7-bit mantissa, producing $4\times4$ subpixel grid artifacts. All reconstruction, FFT, and perceptual losses therefore run in strict \texttt{FP32} with autocast disabled.
-\item \textbf{Overfitting, underfitting, and domain-matched budgets.} Training budgets scale with domain entropy and batch size: natural DIV2K uses 1M updates at batch 16, whereas single-modality IXI T1 uses 60k updates at batch 32 ($=120\text{k}$ equivalent updates) with $D_4$ augmentation and EMA ($0.999$). Saturation is checked empirically on the 57-subject validation split (Section~\ref{sec:mri_results}), preventing both underfitting and late-stage memorization.
-\item \textbf{Anatomical leakage and background inflation.} Splitting 3D MRI volumes at the slice level leaks near-identical adjacent anatomy into validation/test; we split strictly by patient ID and scanner site, and pair full-FOV metrics with Foreground Head-ROI (FG-ROI) bounding boxes so exterior black air does not inflate PSNR/SSIM.
-\item \textbf{Adversarial collapse and hallucination.} During GAN updates, discriminator gradients are disabled during generator backward passes (\texttt{D.requires\_grad\_(False)}), spectral normalization (\texttt{UNetDiscriminatorSN}) bounds discriminator Lipschitz constants, the Charbonnier+FFT anchor remains active, and Stage II selection is gated by the FG-ROI SSIM guardrail.
+\item \textbf{Checkpoint selection.} We select checkpoints using validation metrics. Raw objective values have different scales across stages.
+\item \textbf{Mixed precision.} MRI forwards use BF16 autocast on CUDA. The reconstruction and perceptual losses compute in FP32 to retain precision for the FFT and the SSIM moment calculations.
+\item \textbf{Training budget.} The Natural SRResNet recipe uses 1M updates at batch 16, and the MRI Stage I recipe uses 60k at batch 32. Section~\ref{sec:mri_results} describes the observed validation trajectory.
+\item \textbf{Subject split and foreground scores.} Subjects are assigned to disjoint partitions with stratification by acquisition site. FG-ROI scores supplement full-FOV scores by reducing the contribution of exterior background.
+\item \textbf{Generator updates.} During each Stage II generator update, discriminator parameters are frozen and gradients through the discriminator output still reach the generator.
 \end{enumerate}
 
 \section{Computational Cost}
@@ -242,17 +242,17 @@ Precision determines bytes per element. For full-image inference at fixed archit
 \subsection{Training versus inference}
 SRResNet training adds backward computation, parameter gradients, and Adam states to the generator forward pass. SRGAN training additionally runs D on real/generated patches, updates D, and propagates VGG and D input gradients to G. Frozen VGG weights save parameter updates but do not remove the feature computations or the SR branch's backward path. The face extension instead adds frozen FAN/VGG guidance and a frozen teacher for retention, with only G optimized. Saved activations, trainable/frozen weights, gradients, and optimizer states all contribute to training memory; their lifetimes and precision affect the peak.
 
-All three natural-image checkpoints use the same G at inference: 1,517,571 parameters, requiring 10.39\,GMACs (20.78\,GFLOPs) at $64\times64$ LR, 41.55\,GMACs (83.10\,GFLOPs) at $128\times128$ LR, and 166.21\,GMACs (332.42\,GFLOPs) at $256\times256$ LR. The 2.5D MRI generator (\texttt{MSRResNet25D}, $3\to1$ channels) contains 1,516,417 parameters and requires 10.31\,GMACs (20.63\,GFLOPs) at $64\times64$ LR. Section~\ref{sec:runtime_results} compares measured full-image and tiled latency and memory on identical inputs, including exact tiled-versus-full numerical verification.
+At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI 2.5D generator has 1,516,417 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. Figure~\ref{fig:implemented_discriminator} includes the corresponding convolution and linear-layer counts for the discriminators. Section~\ref{sec:runtime_results} reports measured costs.
 
 \section{Application and inference implementation}
 \label{sec:application}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{application_pipeline.pdf}
-\caption{Local application pipeline. HR is optional comparison material; it is not required by G and is never an inference input. The current default runs the adapted generator directly on the uploaded LR image.}
+\caption{Local application pipeline from image upload and model selection to preview and PNG download. A matched HR reference, when available, is displayed separately from the inference inputs.}
 \label{fig:application}
 \end{figure}
 
-The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads the selected generator on demand, and runs on CUDA when available or CPU otherwise. The default selection is \Gface; SRResNet, \Gbase, Bicubic, and the 2.5D Brain MRI generators (\texttt{SRResNet-MRI}, \texttt{SRGAN-MRI}) are available in advanced comparison, together with built-in DIV2K and IXI T1 brain-slice samples. For single-slice 2D MRI uploads, the server converts the input to luminance and replicates $[I,I,I]$ across the three 2.5D input channels before outputting an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. No second restoration network is applied after SR.
+The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab defaults to \Gface. The Brain MRI tab initially selects SRResNet-MRI and SRGAN-MRI when both are available. Users can change the selection and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and replicates it as $[I,I,I]$ before running the generator and exporting an RGB PNG. The offline 2.5D benchmark takes three neighboring retained LR slices and reconstructs the central HR slice. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
 
 For large images, inference is divided into LR tiles (core 192, halo 48) so only each tile's core output is written into the CPU buffer, bounding peak GPU activation memory while preserving $O(HW)$ host output storage. Outputs are clamped, rounded to uint8, and saved as PNG; the browser workbench provides a before/after slider, synchronized zoom/pan, side-by-side methods, and an optional matched HR reference.

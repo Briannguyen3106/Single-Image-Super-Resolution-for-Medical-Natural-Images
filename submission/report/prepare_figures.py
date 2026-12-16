@@ -262,7 +262,7 @@ for name in ("benchmark_summary.json", "benchmark_summary.csv", "benchmark_sampl
 # Extract only image regions of saved face previews; keep labels in white margins.
 face_panel=Image.new("RGB",(panel_width(4),2*336+OUTER),"white")
 draw=ImageDraw.Draw(face_panel)
-for row,(identifier,lr_side) in enumerate([(65000,12),(65003,32)]):
+for row,(identifier,lr_side) in enumerate([(65000,12),(65017,16)]):
     matches=list((FACE50/"payload/evaluation/best_final_test/previews").glob(f"{identifier:05d}_lr{lr_side}.png"))
     assert len(matches)==1, matches
     path=matches[0]
