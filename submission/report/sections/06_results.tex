@@ -230,6 +230,26 @@ Fourier zero-fill reference & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 
 \end{tabular}
 \end{table}
 
+\paragraph{Stage II objective ablation (shallow VGG versus adversarial loss).}
+To separate the contributions of shallow VGG19 features ($\lambda_{\mathrm{perc}}=0.15$) and the spectral-normalized U-Net discriminator ($\lambda_{\mathrm{adv}}=0.005$) in Stage~II, we trained two matched 25k fine-tunes initialized from Stage~I (\texttt{SRResNet-MRI}, 60k) with the identical Charbonnier+FFT anchor ($\lambda_{\mathrm{pix}}=1.0$): one with $\lambda_{\mathrm{adv}}=0$ (VGG-only) and one with $\lambda_{\mathrm{perc}}=0$ (GAN-only). Table~\ref{tab:mri_stage2_ablation} shows complementary roles on the 60 held-out test subjects: shallow VGG19 preserves higher pixel/structural fidelity ($25.88$\,dB FG-ROI PSNR, $0.8288$ SSIM, and the highest FSIM at $0.9050$) while capturing most of the DISTS reduction ($0.1681 \to 0.0965$), whereas \texttt{UNetDiscriminatorSN} drives sharper local texture reflected in lower LPIPS ($0.1511 \to 0.0664$ vs.\ $0.1045$ for VGG-only). Combining both yields the lowest DISTS ($0.0911$) and LPIPS ($0.0582$).
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Stage~II IXI T1 objective ablation on 60 unseen test patients (7,059 slices; all fine-tuned from Stage~I \texttt{SRResNet-MRI} 60k with Charbonnier+FFT anchor).}
+\label{tab:mri_stage2_ablation}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Variant & PSNR$_{\mathrm{FG}}$ (dB) $\uparrow$ & SSIM$_{\mathrm{FG}}$ $\uparrow$ & DISTS $\downarrow$ & HFEN $\downarrow$ & FSIM $\uparrow$ & LPIPS $\downarrow$ \\
+\midrule
+Stage~I (\texttt{SRResNet-MRI}, 60k) & \textbf{26.56} & \textbf{0.8553} & 0.1681 & \textbf{0.4034} & 0.9017 & 0.1511 \\
+VGG-only ($\lambda_{\mathrm{perc}}=0.15, \lambda_{\mathrm{adv}}=0$, 25k) & 25.88 & 0.8288 & 0.0965 & 0.4183 & \textbf{0.9050} & 0.1045 \\
+GAN-only ($\lambda_{\mathrm{perc}}=0, \lambda_{\mathrm{adv}}=0.005$, 25k) & 25.43 & 0.8158 & 0.1064 & 0.4434 & 0.8988 & 0.0664 \\
+Full \texttt{SRGAN-MRI} ($\lambda_{\mathrm{perc}}=0.15, \lambda_{\mathrm{adv}}=0.005$, 20k) & 25.39 & 0.8142 & \textbf{0.0911} & 0.4447 & 0.9010 & \textbf{0.0582} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{MRI Convergence Dynamics and Qualitative Error Analysis}
 Stage I validation FG-ROI PSNR increases from 22.32\,dB at initialization to 26.59\,dB at 60k updates, with a 0.002\,dB difference between 55k and 60k. Stage II achieves its lowest recorded validation DISTS at 20k (0.08975), compared with 0.08977 at 22.5k. Figure~\ref{fig:mri_curves} shows the recorded training losses and validation scores.
 

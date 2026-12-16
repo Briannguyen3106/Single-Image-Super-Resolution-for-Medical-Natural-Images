@@ -92,6 +92,8 @@ def main() -> None:
     parser.add_argument("--run-dir", type=Path, default=Path("Super/outputs/runs/srgan_mri/kspace_v1"))
     parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="kspace")
     parser.add_argument("--perceptual", choices=("shallow_vgg19", "dists"), default="shallow_vgg19")
+    parser.add_argument("--perceptual-weight", type=float, default=0.15)
+    parser.add_argument("--gan-weight", type=float, default=0.005)
     parser.add_argument("--total-updates", type=int, default=25000)
     parser.add_argument("--val-every", type=int, default=2500)
     parser.add_argument("--save-every", type=int, default=1000)
@@ -105,6 +107,8 @@ def main() -> None:
     cfg = MRISrGanConfig(
         degradation=args.degradation,
         perceptual_backbone=args.perceptual,
+        perceptual_weight=args.perceptual_weight,
+        gan_weight=args.gan_weight,
         total_updates=args.total_updates,
         val_every=args.val_every,
         save_every=args.save_every,
@@ -270,29 +274,37 @@ def main() -> None:
         D.requires_grad_(False)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
             sr = G(lr)
-            fake_logits_g = D(sr)
+            fake_logits_g = D(sr) if cfg.gan_weight > 0 else None
         sr_f = sr.float()
         pix_loss, _ = charbonnier_fft_ssim_loss(sr_f, hr.float(), fft_weight=cfg.fft_weight, ssim_weight=0.0)
-        perc_loss = perc_fn(sr_f, hr.float())
-        gan_loss = bce(fake_logits_g.float(), torch.ones_like(fake_logits_g, dtype=torch.float32))
+        perc_loss = perc_fn(sr_f, hr.float()) if cfg.perceptual_weight > 0 else sr_f.new_zeros(())
+        gan_loss = (
+            bce(fake_logits_g.float(), torch.ones_like(fake_logits_g, dtype=torch.float32))
+            if cfg.gan_weight > 0 and fake_logits_g is not None
+            else sr_f.new_zeros(())
+        )
         total_g = cfg.pixel_weight * pix_loss + cfg.perceptual_weight * perc_loss + cfg.gan_weight * gan_loss
         total_g.backward()
         torch.nn.utils.clip_grad_norm_(G.parameters(), cfg.grad_clip)
         opt_g.step()
 
         # --- Update Discriminator ---
-        fake_detached = sr.detach()
-        opt_d.zero_grad(set_to_none=True)
-        D.requires_grad_(True)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-            real_logits = D(hr)
-            fake_logits = D(fake_detached)
-        real_loss = bce(real_logits.float(), torch.ones_like(real_logits, dtype=torch.float32))
-        fake_loss = bce(fake_logits.float(), torch.zeros_like(fake_logits, dtype=torch.float32))
-        total_d = 0.5 * (real_loss + fake_loss)
-        total_d.backward()
-        torch.nn.utils.clip_grad_norm_(D.parameters(), cfg.grad_clip)
-        opt_d.step()
+        if cfg.gan_weight > 0:
+            fake_detached = sr.detach()
+            opt_d.zero_grad(set_to_none=True)
+            D.requires_grad_(True)
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                real_logits = D(hr)
+                fake_logits = D(fake_detached)
+            real_loss = bce(real_logits.float(), torch.ones_like(real_logits, dtype=torch.float32))
+            fake_loss = bce(fake_logits.float(), torch.zeros_like(fake_logits, dtype=torch.float32))
+            total_d = 0.5 * (real_loss + fake_loss)
+            total_d.backward()
+            torch.nn.utils.clip_grad_norm_(D.parameters(), cfg.grad_clip)
+            opt_d.step()
+        else:
+            real_loss = sr_f.new_zeros(())
+            fake_loss = sr_f.new_zeros(())
 
         sch_g.step()
         sch_d.step()
