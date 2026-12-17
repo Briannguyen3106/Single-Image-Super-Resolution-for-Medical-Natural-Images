@@ -1,0 +1,388 @@
+{
+  "protocol": "Same 60 IXI held-out subjects, 7059 Bicubic LR slices, subject-macro aggregation. FP32, all inputs and predictions quantized to uint8-equivalent values to model grayscale PNG uploads/exports; HR stays original normalized reference. Bicubic uses the evaluation pipeline, not the Pillow web baseline. This is batched offline evaluation of deployed input format, not exact HTTP output or latency.",
+  "checkpoints": {
+    "2d": {
+      "path": "outputs/runs/srresnet_mri/bicubic_2d_v1/best.pt",
+      "sha256": "8672481253b3c1ea7a693822c7e88415768ae884fc1988314cbfcc493842a752",
+      "step": 60000,
+      "config": {
+        "kind": "mri_msrresnet25d_ixi_t1_v1",
+        "arch": "MSRResNet25D",
+        "degradation": "bicubic",
+        "in_ch": 1,
+        "out_ch": 1,
+        "features": 64,
+        "blocks": 16,
+        "scale": 4,
+        "seed": 0,
+        "batch_size": 32,
+        "lr_patch": 32,
+        "hr_patch": 128,
+        "fg_crop_prob": 0.8,
+        "fg_min_ratio": 0.4,
+        "lr": 0.0002,
+        "min_lr": 1e-06,
+        "warmup_steps": 500,
+        "betas": [
+          0.9,
+          0.99
+        ],
+        "total_updates": 60000,
+        "val_every": 10000,
+        "save_every": 5000,
+        "precision": "bf16_amp",
+        "ema_decay": 0.999,
+        "fft_weight": 0.1,
+        "ssim_weight": 0.1,
+        "selection": "max_subject_macro_roi_PSNR"
+      }
+    },
+    "25d": {
+      "path": "models/srresnet_mri_25d.pt",
+      "sha256": "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1",
+      "step": 60000,
+      "config": {
+        "kind": "mri_msrresnet25d_ixi_t1_v1",
+        "arch": "MSRResNet25D",
+        "degradation": "bicubic",
+        "in_ch": 3,
+        "out_ch": 1,
+        "features": 64,
+        "blocks": 16,
+        "scale": 4,
+        "seed": 0,
+        "batch_size": 32,
+        "lr_patch": 32,
+        "hr_patch": 128,
+        "fg_crop_prob": 0.8,
+        "fg_min_ratio": 0.4,
+        "lr": 0.0002,
+        "min_lr": 1e-06,
+        "warmup_steps": 500,
+        "betas": [
+          0.9,
+          0.99
+        ],
+        "total_updates": 60000,
+        "val_every": 5000,
+        "save_every": 1000,
+        "precision": "bf16_amp",
+        "ema_decay": 0.999,
+        "fft_weight": 0.1,
+        "ssim_weight": 0.1,
+        "selection": "max_subject_macro_roi_PSNR"
+      }
+    }
+  },
+  "device": "cuda",
+  "results": {
+    "bicubic": {
+      "n_subjects": 60,
+      "n_slices": 7059,
+      "subject_macro": {
+        "PSNR_full": 24.36511638035314,
+        "PSNR_roi": 23.09585060788667,
+        "SSIM_full": 0.7787359204798965,
+        "SSIM_roi": 0.7151170585457535,
+        "DISTS": 0.22424519170777488,
+        "HFEN_full": 0.7021490391877907,
+        "HFEN_roi": 0.7021289160200845,
+        "FSIM": 0.8135004872936135,
+        "LPIPS": 0.324323353623911,
+        "ch_diff": 0.0
+      },
+      "ci95": {
+        "PSNR_full": {
+          "mean": 24.36511638035314,
+          "ci95_low": 24.048800130501338,
+          "ci95_high": 24.732163903391648
+        },
+        "PSNR_roi": {
+          "mean": 23.09585060788667,
+          "ci95_low": 22.80504660582927,
+          "ci95_high": 23.43217079965889
+        },
+        "SSIM_full": {
+          "mean": 0.7787359204798965,
+          "ci95_low": 0.7702591436428309,
+          "ci95_high": 0.7872310429050782
+        },
+        "SSIM_roi": {
+          "mean": 0.7151170585457535,
+          "ci95_low": 0.7062172451565012,
+          "ci95_high": 0.7252471637159328
+        },
+        "DISTS": {
+          "mean": 0.22424519170777488,
+          "ci95_low": 0.22272749459588337,
+          "ci95_high": 0.2257725788907287
+        },
+        "HFEN_full": {
+          "mean": 0.7021490391877907,
+          "ci95_low": 0.6954202151940451,
+          "ci95_high": 0.7083230999350071
+        },
+        "FSIM": {
+          "mean": 0.8135004872936135,
+          "ci95_low": 0.808718025408455,
+          "ci95_high": 0.8185115418007077
+        },
+        "LPIPS": {
+          "mean": 0.324323353623911,
+          "ci95_low": 0.3180564641582719,
+          "ci95_high": 0.3304493971986441
+        }
+      }
+    },
+    "2d_single": {
+      "n_subjects": 60,
+      "n_slices": 7059,
+      "subject_macro": {
+        "PSNR_full": 27.41299571048677,
+        "PSNR_roi": 26.14509487070488,
+        "SSIM_full": 0.876177254104496,
+        "SSIM_roi": 0.8404495140412085,
+        "DISTS": 0.16781466698318667,
+        "HFEN_full": 0.43538343509220456,
+        "HFEN_roi": 0.4353131691333557,
+        "FSIM": 0.8935645557918974,
+        "LPIPS": 0.1606101793177141,
+        "ch_diff": 0.0
+      },
+      "ci95": {
+        "PSNR_full": {
+          "mean": 27.41299571048677,
+          "ci95_low": 26.967263775144634,
+          "ci95_high": 27.925204515728833
+        },
+        "PSNR_roi": {
+          "mean": 26.14509487070488,
+          "ci95_low": 25.728506525848186,
+          "ci95_high": 26.60026511152023
+        },
+        "SSIM_full": {
+          "mean": 0.876177254104496,
+          "ci95_low": 0.8703496296125084,
+          "ci95_high": 0.8820383018057107
+        },
+        "SSIM_roi": {
+          "mean": 0.8404495140412085,
+          "ci95_low": 0.8338827463797158,
+          "ci95_high": 0.8473159170480958
+        },
+        "DISTS": {
+          "mean": 0.16781466698318667,
+          "ci95_low": 0.16518804689978345,
+          "ci95_high": 0.17042290609195548
+        },
+        "HFEN_full": {
+          "mean": 0.43538343509220456,
+          "ci95_low": 0.42272023237207995,
+          "ci95_high": 0.4477735149121054
+        },
+        "FSIM": {
+          "mean": 0.8935645557918974,
+          "ci95_low": 0.8898874014595961,
+          "ci95_high": 0.8976174425295436
+        },
+        "LPIPS": {
+          "mean": 0.1606101793177141,
+          "ci95_low": 0.15553954772459921,
+          "ci95_high": 0.16598611112475462
+        }
+      }
+    },
+    "25d_replicated": {
+      "n_subjects": 60,
+      "n_slices": 7059,
+      "subject_macro": {
+        "PSNR_full": 26.948678843585814,
+        "PSNR_roi": 25.680470166285165,
+        "SSIM_full": 0.8642695137770319,
+        "SSIM_roi": 0.8247848421961652,
+        "DISTS": 0.18556587260260768,
+        "HFEN_full": 0.46524090831631476,
+        "HFEN_roi": 0.4651790268244087,
+        "FSIM": 0.8778326057301904,
+        "LPIPS": 0.15229417582333665,
+        "ch_diff": 0.0
+      },
+      "ci95": {
+        "PSNR_full": {
+          "mean": 26.948678843585814,
+          "ci95_low": 26.50200838884286,
+          "ci95_high": 27.453742393136803
+        },
+        "PSNR_roi": {
+          "mean": 25.680470166285165,
+          "ci95_low": 25.2621306833874,
+          "ci95_high": 26.140804373641867
+        },
+        "SSIM_full": {
+          "mean": 0.8642695137770319,
+          "ci95_low": 0.8579217249997229,
+          "ci95_high": 0.8707110952720397
+        },
+        "SSIM_roi": {
+          "mean": 0.8247848421961652,
+          "ci95_low": 0.8178072449843317,
+          "ci95_high": 0.8322629771309403
+        },
+        "DISTS": {
+          "mean": 0.18556587260260768,
+          "ci95_low": 0.18189232570202307,
+          "ci95_high": 0.18898275200647696
+        },
+        "HFEN_full": {
+          "mean": 0.46524090831631476,
+          "ci95_low": 0.4519406896942232,
+          "ci95_high": 0.47807703739338064
+        },
+        "FSIM": {
+          "mean": 0.8778326057301904,
+          "ci95_low": 0.873494253664995,
+          "ci95_high": 0.8826078201876593
+        },
+        "LPIPS": {
+          "mean": 0.15229417582333665,
+          "ci95_low": 0.14740613511093606,
+          "ci95_high": 0.15714889413425534
+        }
+      }
+    },
+    "25d_adjacent": {
+      "n_subjects": 60,
+      "n_slices": 7059,
+      "subject_macro": {
+        "PSNR_full": 27.816269153972883,
+        "PSNR_roi": 26.54856415183975,
+        "SSIM_full": 0.8863620892160758,
+        "SSIM_roi": 0.8537474487025017,
+        "DISTS": 0.16533266919286746,
+        "HFEN_full": 0.4040755292623992,
+        "HFEN_roi": 0.4040015317781244,
+        "FSIM": 0.9014591359470626,
+        "LPIPS": 0.15030842175221923,
+        "ch_diff": 0.0
+      },
+      "ci95": {
+        "PSNR_full": {
+          "mean": 27.816269153972883,
+          "ci95_low": 27.369684320820443,
+          "ci95_high": 28.333119556512386
+        },
+        "PSNR_roi": {
+          "mean": 26.54856415183975,
+          "ci95_low": 26.133906123452775,
+          "ci95_high": 27.00082342715431
+        },
+        "SSIM_full": {
+          "mean": 0.8863620892160758,
+          "ci95_low": 0.8808923131898949,
+          "ci95_high": 0.8918192758233636
+        },
+        "SSIM_roi": {
+          "mean": 0.8537474487025017,
+          "ci95_low": 0.8476320677900057,
+          "ci95_high": 0.860285946891509
+        },
+        "DISTS": {
+          "mean": 0.16533266919286746,
+          "ci95_low": 0.1625410310293534,
+          "ci95_high": 0.16809606028429339
+        },
+        "HFEN_full": {
+          "mean": 0.4040755292623992,
+          "ci95_low": 0.3917702579264399,
+          "ci95_high": 0.41600058667971374
+        },
+        "FSIM": {
+          "mean": 0.9014591359470626,
+          "ci95_low": 0.8979660040511789,
+          "ci95_high": 0.9053194889488627
+        },
+        "LPIPS": {
+          "mean": 0.15030842175221923,
+          "ci95_low": 0.14525157253383514,
+          "ci95_high": 0.1554960927620283
+        }
+      }
+    }
+  },
+  "paired_deltas": {
+    "2d_minus_replicated": {
+      "PSNR_roi": {
+        "delta_mean": 0.4646247044197083,
+        "ci95_low": 0.4473409959286341,
+        "ci95_high": 0.48080173026466555
+      },
+      "SSIM_roi": {
+        "delta_mean": 0.01566467184504317,
+        "ci95_low": 0.014975821130006704,
+        "ci95_high": 0.016368391058738954
+      },
+      "DISTS": {
+        "delta_mean": -0.01775120561942099,
+        "ci95_low": -0.018805246011574715,
+        "ci95_high": -0.016559863466663747
+      },
+      "HFEN_full": {
+        "delta_mean": -0.02985747322411018,
+        "ci95_low": -0.030817172597072447,
+        "ci95_high": -0.028999117069394592
+      },
+      "LPIPS": {
+        "delta_mean": 0.008316003494377429,
+        "ci95_low": 0.00748585680126018,
+        "ci95_high": 0.009222406114376157
+      }
+    },
+    "adjacent_minus_replicated": {
+      "PSNR_roi": {
+        "delta_mean": 0.8680939855545867,
+        "ci95_low": 0.8418346475275713,
+        "ci95_high": 0.8960843317875425
+      },
+      "SSIM_roi": {
+        "delta_mean": 0.028962606506336527,
+        "ci95_low": 0.02783590898913273,
+        "ci95_high": 0.030169027231177266
+      },
+      "DISTS": {
+        "delta_mean": -0.020233203409740212,
+        "ci95_low": -0.021223270029389247,
+        "ci95_high": -0.01919860863727276
+      },
+      "HFEN_full": {
+        "delta_mean": -0.06116537905391551,
+        "ci95_low": -0.06295951064281555,
+        "ci95_high": -0.0596519843025982
+      },
+      "LPIPS": {
+        "delta_mean": -0.001985754071117407,
+        "ci95_low": -0.0027626338518186963,
+        "ci95_high": -0.0011718399296978025
+      }
+    }
+  },
+  "worst_replicated_vs_bicubic": [
+    {
+      "subject_id": "IXI195",
+      "slice_idx": 1,
+      "replicated_psnr_roi": 26.866516020604774,
+      "bicubic_psnr_roi": 26.570465560114755
+    },
+    {
+      "subject_id": "IXI093",
+      "slice_idx": 114,
+      "replicated_psnr_roi": 27.746872831153585,
+      "bicubic_psnr_roi": 27.33220155972964
+    },
+    {
+      "subject_id": "IXI226",
+      "slice_idx": 3,
+      "replicated_psnr_roi": 29.040751394044463,
+      "bicubic_psnr_roi": 28.566525788446047
+    }
+  ]
+}

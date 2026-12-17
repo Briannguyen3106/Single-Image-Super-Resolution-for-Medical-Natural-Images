@@ -60,8 +60,10 @@ def main():
     assert len(ds) == 7059 and len({r[0] for r in ds.items}) == 60, 'Unexpected IXI split'
     m2, c2 = load(args.srresnet_2d,1,60000,device,1)
     m25, c25 = load(args.srresnet_25d,3,60000,device,1)
-    # Check the paired training recipes before calling them matched.
-    assert {k:v for k,v in c2['config'].items() if k!='in_ch'} == {k:v for k,v in c25['config'].items() if k!='in_ch'}, 'Stage I configs differ beyond channel count'
+    # Check the paired training recipes before calling them matched. Validation
+    # and checkpoint cadence (val_every/save_every) do not affect training.
+    recipe = lambda cfg: {k:v for k,v in cfg.items() if k not in ('in_ch','val_every','save_every')}
+    assert recipe(c2['config']) == recipe(c25['config']), 'Stage I configs differ beyond channel count and logging cadence'
     metric = MRIComputeMetrics(device, include_lpips=True, include_fsim=True)
 
     def predict(model, transform):

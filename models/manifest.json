@@ -6,35 +6,48 @@
       "step": 995000,
       "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7",
       "kind": "div2k_srresnet_x4_inference",
-      "config_kind": "div2k_srresnet_x4_v1"
+      "config_kind": "div2k_srresnet_x4_v1",
+      "sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
     },
     "srgan": {
       "file": "srgan_best145k.pt",
       "step": 145000,
       "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6",
       "kind": "div2k_srgan_x4_inference",
-      "config_kind": "div2k_srgan_x4_v1"
+      "config_kind": "div2k_srgan_x4_v1",
+      "sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
     },
     "srgan_face50k": {
       "file": "srgan_face50k.pt",
       "step": 50000,
       "run_id": "45341c03c2e84c50ca440e91",
       "kind": "face_sr_G_inference_v1",
-      "config_kind": "face_sr_frozen_geometry_v1"
+      "config_kind": "face_sr_frozen_geometry_v1",
+      "sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
     },
     "srresnet_mri": {
       "file": "srresnet_mri_25d.pt",
       "step": 60000,
       "run_id": "mri_srresnet_bicubic_v1",
       "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-      "config_kind": "mri_msrresnet25d_ixi_t1_v1"
+      "config_kind": "mri_msrresnet25d_ixi_t1_v1",
+      "sha256": "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1"
+    },
+    "srresnet_mri_2d": {
+      "file": "srresnet_mri_2d.pt",
+      "step": 60000,
+      "run_id": "mri_srresnet_bicubic_2d_v1",
+      "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
+      "config_kind": "mri_msrresnet25d_ixi_t1_v1",
+      "sha256": "8672481253b3c1ea7a693822c7e88415768ae884fc1988314cbfcc493842a752"
     },
     "srgan_mri": {
       "file": "srgan_mri_25d.pt",
       "step": 20000,
       "run_id": "mri_srgan_bicubic_v1",
       "kind": "mri_srgan25d_ixi_t1_v1_inference",
-      "config_kind": "mri_srgan25d_ixi_t1_v1"
+      "config_kind": "mri_srgan25d_ixi_t1_v1",
+      "sha256": "0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede"
     }
   }
 }

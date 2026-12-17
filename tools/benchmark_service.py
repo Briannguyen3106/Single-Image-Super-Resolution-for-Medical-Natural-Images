@@ -36,6 +36,7 @@ def main() -> None:
                  ('srgan', assets / 'div2k_0518_crop.png'),
                  ('srgan_face50k', assets / 'div2k_0518_crop.png'),
                  ('srresnet_mri', assets / 'ixi_t1_sample_lr.png'),
+                 ('srresnet_mri_2d', assets / 'ixi_t1_sample_lr.png'),
                  ('srgan_mri', assets / 'ixi_t1_sample_lr.png')]
     interval = 0.01
     with tempfile.TemporaryDirectory(prefix='sr-api-benchmark-') as tmp:

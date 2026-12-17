@@ -678,12 +678,12 @@ Full slice and ROI & MAE 0.0816 & \best{MAE 0.0589} & MAE 0.0668 & \shortstack{A
 \panelhead{Brain MRI}
 \centering
 \includegraphics[width=\linewidth,height=4.20cm,keepaspectratio]{mri_application_demo.png}\par
-\small SRResNet-MRI (default), SRGAN-MRI\par
-Single-slice input: $[I,I,I]$
+\small SRResNet-MRI 2D (default), SRGAN-MRI\par
+Single-slice: 2D direct; SRGAN-MRI 2.5D repeats $[I,I,I]$
 \end{column}
 \end{columns}
 \src{Figures 6.1 and 6.2}
-\note{3:00. Demo sequence: natural image (compare SRResNet and SRGAN), portrait (SRGAN-Face), MRI single slice (SRResNet-MRI, optionally SRGAN-MRI). The screenshot's 2.37 seconds is one separate interactive demo run, not the controlled warmed runner median of 236.1 ms over 10 local API requests (192 by 128 LR; B7). The runner timing excludes HTTP transport. Do not treat the two as directly comparable. Warm up each model once. Keep screenshots and a separately recorded backup video available.}
+\note{3:00. Demo sequence: natural image (compare SRResNet and SRGAN), portrait (SRGAN-Face), MRI single slice (SRResNet-MRI 2D default, optionally SRGAN-MRI). The screenshot's 2.37 seconds is one separate interactive demo run, not the controlled warmed runner median of 236.1 ms over 10 local API requests (192 by 128 LR; B7). The runner timing excludes HTTP transport. Do not treat the two as directly comparable. Warm up each model once. Keep screenshots and a separately recorded backup video available.}
 \end{frame}
 
 % 17 --------------------------------------------------------------
@@ -873,7 +873,7 @@ Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 
 \end{column}
 \end{columns}
 \vspace{0.35cm}
-\key{Same checkpoint}{Neighboring slices provide additional context. This input-sensitivity protocol differs from the full 2D--2.5D benchmark.}
+\key{Same checkpoint}{Neighboring slices provide additional context. On all 7,059 test slices, single-slice 2D reaches 26.15 dB versus 25.68 dB for repeated 2.5D; the web default is the 2D model.}
 \src{Section 5.4}
 \end{frame}
 

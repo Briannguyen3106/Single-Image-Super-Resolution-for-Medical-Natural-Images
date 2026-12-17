@@ -506,7 +506,7 @@
     },
     {
       "path": "tools/benchmark_service.py",
-      "sha256": "9f2ecea9524023aae63bfe1a2bca69d11b267b36effec6f48545b2295c6f3d23",
+      "sha256": "ba2f4e0de800341e8ec99cbe831e165b0a7fa8452e0025b388361c7e746e9f9e",
       "role": "Reproducible local HTTP benchmark."
     },
     {
@@ -581,7 +581,7 @@
     },
     {
       "path": "submission/report/freeze_source_snapshot.py",
-      "sha256": "3283f6f94137781479c0ff8e6360f020d077cd4d88f5764631f300a2df9364d2",
+      "sha256": "7227ecd8960208bfb1603720254044e6c0a52fd71e69085561044213699f5405",
       "role": "Content-addressed source receipt."
     },
     {
@@ -601,12 +601,12 @@
     },
     {
       "path": "local_sr/static/app.js",
-      "sha256": "c26d51187fbacd17a224b2b60da8ebbb9238825ff867771947dda3f8a7eb604c",
+      "sha256": "9a71c1263bde320e039bade21169242297f04d57ad9adbfcbc76906ed81cbd36",
       "role": "Domain-specific browser selection and defaults."
     },
     {
       "path": "local_sr/static/index.html",
-      "sha256": "f7fc4f9a25dc9106ea41a8b65fac6eee90c1d746cf8531f036c3f5ca80d4d446",
+      "sha256": "38e66b5abd5edfd387f585b1202f65b2f5ed3e52bf28b3c3a537397765e740d7",
       "role": "Disjoint Natural/MRI method options and descriptions."
     },
     {
@@ -616,12 +616,12 @@
     },
     {
       "path": "README.md",
-      "sha256": "4cc1140c3e269246b7bd29eb4764f58a1aedc12784219dbd76abc99294a8ce8f",
+      "sha256": "c32952f687d4acbdfc5ee95fed5f985711bb2de99458c524b50f726c4fa69013",
       "role": "Project model selection documentation."
     },
     {
       "path": "docs/LOCAL_WEB.md",
-      "sha256": "d5b8fb5e8812e357feaed04750a685c9f276265b37990228c3a0e187c32f0f73",
+      "sha256": "5aaa2cdf8f62734c0870014d3d3137ccb23dccae6e7a8386cbad8d7ebb2bc410",
       "role": "Domain-specific app choices and defaults."
     },
     {
@@ -636,7 +636,7 @@
     },
     {
       "path": "tests/test_local_sr_domain_menu.py",
-      "sha256": "d48514bb93964f4e8b61c19abe82a94d24369398425e3862909c2bfb93caa229",
+      "sha256": "868dd7315926ca44c86bcc306270e349c68d9928b514aca30f9d98a20589809d",
       "role": "Regression tests for disjoint browser model lists."
     }
   ],

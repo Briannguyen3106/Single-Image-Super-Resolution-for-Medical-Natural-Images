@@ -52,10 +52,10 @@ class JobPipelineTests(unittest.TestCase):
             app=create_app(Path(folder))
             try:
                 health=next(r for r in app.routes if r.path=='/api/health').endpoint()
-                self.assertEqual(set(health['models']),{'srresnet','srgan','srgan_face50k','srresnet_mri','srgan_mri'})
+                self.assertEqual(set(health['models']),{'srresnet','srgan','srgan_face50k','srresnet_mri','srresnet_mri_2d','srgan_mri'})
                 self.assertTrue(all(v['checkpoint_exists'] and not v['model_loaded'] for v in health['models'].values()))
                 schema=app.openapi()
-                self.assertEqual(set(schema['components']['schemas']['Mode']['enum']),{'srresnet','srgan','srgan_face50k','srresnet_mri','srgan_mri','bicubic','both','all'})
+                self.assertEqual(set(schema['components']['schemas']['Mode']['enum']),{'srresnet','srgan','srgan_face50k','srresnet_mri','srresnet_mri_2d','srgan_mri','bicubic','both','all'})
             finally:
                 app.state.jobs.close()
 

@@ -27,7 +27,8 @@ def _png_bytes(image: Image.Image) -> bytes:
 
 def _save_mri_checkpoint(path: Path, method: str, step: int) -> None:
     spec = MODEL_SPECS[method]
-    model = MSRResNet25D(num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
+    in_ch = 1 if spec.get("mri_2d") else 3
+    model = MSRResNet25D(num_in_ch=in_ch, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
     payload = {
         "kind": spec["kind"],
         "config": {
@@ -35,7 +36,7 @@ def _save_mri_checkpoint(path: Path, method: str, step: int) -> None:
             "scale": 4,
             "features": 64,
             "blocks": 16,
-            "in_ch": 3,
+            "in_ch": in_ch,
             "out_ch": 1,
         },
         "step": step,
@@ -79,19 +80,39 @@ class LocalSRMRITests(unittest.TestCase):
             np.testing.assert_array_equal(full[..., 1], full[..., 2])
             self.assertLessEqual(float(np.max(np.abs(full - tiled))), 3e-5)
 
+    def test_mri_2d_runner_checkpoint_load_and_tiled_parity(self):
+        ckpt_path = self.root / "srresnet_mri_2d_test.pt"
+        _save_mri_checkpoint(ckpt_path, "srresnet_mri_2d", step=60000)
+        spec_copy = dict(MODEL_SPECS["srresnet_mri_2d"], checkpoint=ckpt_path)
+        with patch.dict(MODEL_SPECS, {"srresnet_mri_2d": spec_copy}):
+            runner = SRRunner(device="cpu", method="srresnet_mri_2d")
+            pixels = np.random.default_rng(7).integers(0, 256, (64, 64, 3), dtype=np.uint8)
+            full = runner.predict_patch(pixels)
+            tiled = runner.tiled(pixels, core=32, halo=48, float_output=True)
+            self.assertEqual(full.shape, (256, 256, 3))
+            self.assertEqual(tiled.shape, (256, 256, 3))
+            self.assertEqual(runner.loaded_step, 60000)
+            np.testing.assert_array_equal(full[..., 0], full[..., 1])
+            np.testing.assert_array_equal(full[..., 1], full[..., 2])
+            self.assertLessEqual(float(np.max(np.abs(full - tiled))), 3e-5)
+
     def test_mri_api_dispatch_sample_asset_and_security_headers(self):
         ckpt_res = self.root / "srresnet_mri.pt"
+        ckpt_res_2d = self.root / "srresnet_mri_2d.pt"
         ckpt_gan = self.root / "srgan_mri.pt"
         _save_mri_checkpoint(ckpt_res, "srresnet_mri", step=60000)
+        _save_mri_checkpoint(ckpt_res_2d, "srresnet_mri_2d", step=60000)
         _save_mri_checkpoint(ckpt_gan, "srgan_mri", step=20000)
 
         spec_res = dict(MODEL_SPECS["srresnet_mri"], checkpoint=ckpt_res)
+        spec_res_2d = dict(MODEL_SPECS["srresnet_mri_2d"], checkpoint=ckpt_res_2d)
         spec_gan = dict(MODEL_SPECS["srgan_mri"], checkpoint=ckpt_gan)
 
-        with patch.dict(MODEL_SPECS, {"srresnet_mri": spec_res, "srgan_mri": spec_gan}):
+        with patch.dict(MODEL_SPECS, {"srresnet_mri": spec_res, "srresnet_mri_2d": spec_res_2d, "srgan_mri": spec_gan}):
             app = create_app(
                 self.root / "jobs",
                 mri_resnet_runner=SRRunner(device="cpu", method="srresnet_mri"),
+                mri_resnet_2d_runner=SRRunner(device="cpu", method="srresnet_mri_2d"),
                 mri_gan_runner=SRRunner(device="cpu", method="srgan_mri"),
             )
             with TestClient(app, base_url="http://127.0.0.1") as client:
@@ -107,6 +128,7 @@ class LocalSRMRITests(unittest.TestCase):
                 health = client.get("/api/health").json()
                 self.assertTrue(health["features"]["mri_25d"])
                 self.assertTrue(health["models"]["srresnet_mri"]["checkpoint_exists"])
+                self.assertTrue(health["models"]["srresnet_mri_2d"]["checkpoint_exists"])
                 self.assertTrue(health["models"]["srgan_mri"]["checkpoint_exists"])
 
                 # 3. MRI static sample LR & HR assets exist and /api/reference auto-matches IXI019 HR
@@ -128,7 +150,7 @@ class LocalSRMRITests(unittest.TestCase):
                 # 4. Run both MRI models via API on a small slice
                 img = Image.new("RGB", (12, 10), (120, 120, 120))
                 resp = client.post(
-                    "/api/jobs?methods=srresnet_mri&methods=srgan_mri",
+                    "/api/jobs?methods=srresnet_mri&methods=srresnet_mri_2d&methods=srgan_mri",
                     content=_png_bytes(img),
                     headers={"content-type": "application/octet-stream"},
                 )
@@ -143,7 +165,7 @@ class LocalSRMRITests(unittest.TestCase):
                     time.sleep(0.02)
                 self.assertIsNotNone(job)
                 self.assertEqual(job["status"], "done", job)
-                self.assertEqual([r["method"] for r in job["results"]], ["srresnet_mri", "srgan_mri"])
+                self.assertEqual([r["method"] for r in job["results"]], ["srresnet_mri", "srresnet_mri_2d", "srgan_mri"])
                 for r in job["results"]:
                     self.assertEqual((r["width"], r["height"]), (48, 40))
                     self.assertIsNotNone(r["checkpoint_step"])
@@ -157,6 +179,7 @@ class LocalSRMRITests(unittest.TestCase):
                 app.state.jobs.executor.submit(lambda: None).result(timeout=5)
                 meta = json.loads((self.root / "jobs" / job_id / "metadata.json").read_text("utf-8"))
                 self.assertEqual(meta["provenance"]["models"]["srresnet_mri"]["checkpoint_step"], 60000)
+                self.assertEqual(meta["provenance"]["models"]["srresnet_mri_2d"]["checkpoint_step"], 60000)
                 self.assertEqual(meta["provenance"]["models"]["srgan_mri"]["checkpoint_step"], 20000)
 
 

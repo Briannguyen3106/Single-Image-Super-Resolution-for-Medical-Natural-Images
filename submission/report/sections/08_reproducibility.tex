@@ -21,7 +21,7 @@ Generator implementation & \sourcepath{local_sr/model_arch.py} and \sourcepath{t
 Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tools/run_face_ablation.py} \\
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
 Face test \& ablation & \sourcepath{submission/results/face50k/final_report.json} and \sourcepath{submission/results/face_ablation/summary.json} \\
-MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, and \sourcepath{submission/results/mri/ablation_2d_vs_25d.json} \\
+MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, \sourcepath{submission/results/mri/ablation_2d_vs_25d.json}, and \sourcepath{submission/results/mri/deployed/deployed_summary.json} \\
 MRI Stage II loss ablation & \sourcepath{submission/results/mri/ablation_vgg_vs_gan.json}; \sourcepath{training/mri_sr/train_srgan.py}; matched endpoint evaluator \sourcepath{training/mri_sr/evaluate_feedback.py} \\
 Serving source & \sourcepath{local_sr/} (Natural and Brain MRI tabs) \\
 Browser examples & \sourcepath{submission/results/web/report_demo.json} and \sourcepath{submission/results/web/mri_report_demo.json} (input, checkpoint, and PNG download records) \\
@@ -37,7 +37,7 @@ The model manifest (\sourcepath{models/manifest.json}) records the packaged infe
 Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}
-The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The Natural tab defaults to SRGAN-Face and the MRI tab defaults to SRResNet-MRI. The application includes DIV2K and IXI T1 demo samples.
+The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The Natural tab defaults to SRGAN-Face and the MRI tab defaults to SRResNet-MRI 2D. The application includes DIV2K and IXI T1 demo samples.
 
 Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \texttt{-Engine xelatex} for the XeLaTeX font branch. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
 
@@ -60,7 +60,7 @@ Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \
 
 \section{Pooled MRI confidence intervals}
 \label{app:mri_uncertainty}
-Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation. The Fourier zero-fill reference has a separate degradation protocol.
+Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation; the deployed single-slice comparison is in \sourcepath{submission/results/mri/deployed/deployed_summary.json}. The Fourier zero-fill reference has a separate degradation protocol.
 
 \begin{table}[!htb]
 \centering\small

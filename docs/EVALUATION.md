@@ -40,6 +40,20 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 - Artifacts: [summary.json](../submission/results/mri/summary.json), [site_summary.csv](../submission/results/mri/site_summary.csv), [srresnet_history.json](../submission/results/mri/srresnet_history.json), [srgan_history.json](../submission/results/mri/srgan_history.json).
 - Pipeline code: [training/mri_sr/evaluate_mri.py](../training/mri_sr/evaluate_mri.py).
 
+### 3.1 Deployed single-slice format (full test, 60 patients / 7,059 slices)
+
+Protocol: same 60 held-out IXI T1 subjects and 7,059 Bicubic LR slices, subject-macro aggregation, FP32, inputs and predictions quantized to uint8 as in the web PNG path. Script: [training/mri_sr/evaluate_deployed.py](../training/mri_sr/evaluate_deployed.py). Artifacts: [deployed_summary.json](../submission/results/mri/deployed/deployed_summary.json).
+
+| Method | PSNR_roi (dB) ↑ | SSIM_roi ↑ | DISTS ↓ | HFEN_roi ↓ | LPIPS ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bicubic | 23.10 | 0.7151 | 0.2242 | 0.7021 | 0.3243 |
+| **SRResNet-MRI (2D, single slice)** | **26.15** | **0.8404** | 0.1678 | 0.4353 | 0.1606 |
+| SRResNet-MRI (2.5D, repeated `[I,I,I]`) | 25.68 | 0.8248 | 0.1856 | 0.4652 | **0.1523** |
+| SRResNet-MRI (2.5D, adjacent slices) | 26.55 | 0.8537 | 0.1653 | **0.4040** | 0.1503 |
+
+- 2D single-slice minus 2.5D repeated: +0.465 dB FG-ROI PSNR (paired 95% CI [0.447, 0.481]), +0.0157 SSIM. LPIPS is slightly lower for 2.5D repeated.
+- The web app deploys the 2D model for single-slice MRI uploads. The 2.5D model is kept for offline three-slice evaluation (26.55 dB with adjacent slices).
+
 ## 4. Latency, Tiling Equivalence & Memory Benchmarks
 
 - Laptop RTX 2050 (5 repeats, all 4 natural methods): [benchmark_summary.csv](../submission/results/evaluation/face50k_benchmark/benchmark_summary.csv), [benchmark_samples.csv](../submission/results/evaluation/face50k_benchmark/benchmark_samples.csv).

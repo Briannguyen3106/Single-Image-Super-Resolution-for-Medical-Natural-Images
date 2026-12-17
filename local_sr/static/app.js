@@ -65,9 +65,9 @@ function setDomain(domain) {
     if (!visible) input.checked = false;
   });
   if (domain === "mri") {
-    $("domain-note").textContent = "MRI T1 não (2.5D) · mặc định: SRResNet-MRI. Ảnh đơn lát được chuyển mức xám [I,I,I] và phóng lớn ×4.";
+    $("domain-note").textContent = "MRI T1 não · mặc định: SRResNet-MRI 2D (1 lát cắt). SRGAN-MRI 2.5D lặp lát đơn thành [I,I,I] và phóng lớn ×4.";
     $("sample-note").textContent = "IXI019 lát cắt giữa não (tập test) · 64 × 64 → 256 × 256 px kèm HR gốc";
-    const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri"]:not(:disabled)');
+    const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri_2d"]:not(:disabled)');
     document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
     if (mriRes) mriRes.checked = true;
     const panel = $("methods-panel");
@@ -171,6 +171,7 @@ function render(items) {
   if (generated.length > 1) compareView = "grid";
   const wipeTarget = generated.length === 1 ? generated[0]
     : (items.find(item => item.method === "srgan_face50k")
+       || items.find(item => item.method === "srresnet_mri_2d")
        || items.find(item => item.method === "srresnet_mri")
        || items.find(item => item.method === "srgan_mri")
        || items.find(item => item.method === "srgan")
@@ -181,7 +182,7 @@ function render(items) {
   const LABELS = {
     input: "Ảnh đầu vào", hr: "HR tham chiếu", srresnet: "SRResNet",
     srgan: "SRGAN", srgan_face50k: "SRGAN-Face",
-    srresnet_mri: "SRResNet-MRI", srgan_mri: "SRGAN-MRI", bicubic: "Bicubic"
+    srresnet_mri: "SRResNet-MRI 2.5D", srresnet_mri_2d: "SRResNet-MRI 2D", srgan_mri: "SRGAN-MRI", bicubic: "Bicubic"
   };
   for (const item of items) {
     const card = document.createElement("article");
@@ -193,6 +194,7 @@ function render(items) {
     tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4"
       : item.method === "hr" ? `${item.dataset === "train" || item.dataset === "valid" ? "DIV2K " + item.dataset : item.dataset} · ${item.image_id}`
       : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4`
+      : item.method === "srresnet_mri_2d" ? "IXI T1 MRI · 2D · ×4"
       : item.method === "srresnet_mri" ? "IXI T1 MRI · 2.5D · ×4"
       : item.method === "srgan_mri" ? "IXI T1 MRI GAN · 2.5D · ×4"
       : "KẾT QUẢ ×4";
@@ -400,7 +402,7 @@ document.querySelector(".results").addEventListener("wheel", pinchZoom, {passive
 fetch("/api/health").then(apiJSON).then(health => {
   for (const [elementId, method] of [
     ["face50k-option", "srgan_face50k"],
-    ["mri-resnet-option", "srresnet_mri"],
+    ["mri-resnet-option", "srresnet_mri_2d"],
     ["mri-gan-option", "srgan_mri"],
   ]) {
     const option = $(elementId);

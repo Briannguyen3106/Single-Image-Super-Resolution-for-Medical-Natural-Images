@@ -31,9 +31,11 @@ def main():
         paths.update(p for p in (HERE/scope).rglob('*') if p.is_file())
     paths.update(p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.tex','.py','.ps1','.md'))
     paths.update(ROOT/p for p in ('README.md','requirements-evaluation.txt','requirements-local-web.txt',
-                 'start_local_web.cmd','docs/REPORT_FEEDBACK_LATEST.md','submission/report/evidence_manifest.json'))
+                 'start_local_web.cmd','submission/report/evidence_manifest.json')
+                 if (ROOT/p).is_file())
     manifest = json.loads((HERE/'evidence_manifest.json').read_text('utf-8'))
-    paths.update(ROOT/s['path'] for s in manifest['sources'] if 'git_revision' not in s)
+    paths.update(ROOT/s['path'] for s in manifest['sources']
+                 if 'git_revision' not in s and (ROOT/s['path']).is_file())
     entries = {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
     content_id = hashlib.sha256(json.dumps(entries,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     head = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
