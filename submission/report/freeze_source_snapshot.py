@@ -36,6 +36,8 @@ def main():
     manifest = json.loads((HERE/'evidence_manifest.json').read_text('utf-8'))
     paths.update(ROOT/s['path'] for s in manifest['sources']
                  if 'git_revision' not in s and (ROOT/s['path']).is_file())
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0"))
+    paths = {p for p in paths if p.relative_to(ROOT).as_posix() in tracked}
     entries = {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
     content_id = hashlib.sha256(json.dumps(entries,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     head = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

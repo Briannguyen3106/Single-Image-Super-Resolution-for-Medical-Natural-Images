@@ -1,0 +1,8 @@
+{
+  "config_digest": "f6032423aa294b98",
+  "params": 1515265,
+  "init_state_sha256": "7cfe71ed2150b3d13785bc762ca9f54028e65623f5e0e42e67b20ba338e588df",
+  "h5_path": "data/IXI/prepared/ixi_t1_x4.h5",
+  "h5_sha256": "556b16ebf8720b6b23d4f600dd194ca9366458181170e9c8c9f9896ebde8ee79",
+  "training_config_digest": "6a2c44b178c79824"
+}

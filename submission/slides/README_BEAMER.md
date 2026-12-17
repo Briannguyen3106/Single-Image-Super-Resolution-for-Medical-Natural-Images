@@ -1,48 +1,9 @@
-# Project 28 — LaTeX Beamer presentation
+# Building the 16:9 Beamer presentation
 
-The English 16:9 presentation follows the supplied outline, splitting face
-adaptation into two slides for a total of 18 main frames and 7 backup frames
-(B1-B7). It uses the current report and recorded results in
-the repository. The previous PowerPoint deck is left unchanged.
+From this directory, run `latexmk -pdf -halt-on-error -no-shell-escape project28_beamer.tex` with a full TeX Live or MiKTeX installation. On Windows, `build_beamer.ps1` runs the same build. The checked-in assets are sufficient for compilation.
 
-## Files
+The 18 main slides cover the problem, datasets, natural models, face adaptation, single-image MRI, the live demo and conclusions. Backups B1–B4 cover IXI sites, face ablation, natural-image retention and runtime.
 
-- `project28_beamer.tex`: editable source, including native LaTeX equations,
-  tables, TikZ diagrams, source references, and private speaker notes
-- `beamer_assets/`: cropped report figures and a PSNR curve derived from the
-  recorded SRResNet validation history
-- `prepare_beamer_assets.py`: regenerate those derived figures, if needed
-- `build_beamer.ps1`: compile the Beamer presentation
-- `project28_beamer.pdf`: generated slide deck (after a successful build)
+Use the built-in IXI019 sample for the demo. The offline table uses normalized inputs, while the separate deployment simulation rounds input and output to eight bits. CPU runner timings exclude HTTP. The natural-image local API timings include upload and download.
 
-## Compile
-
-From the repository root, in PowerShell or Git Bash:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File "./submission/slides/build_beamer.ps1"
-```
-
-Alternatively, open the repository root or `submission/slides` in VS Code,
-then open `project28_beamer.tex`. Press `Ctrl+Alt+B` to build and `Ctrl+Alt+V`
-to preview `project28_beamer.pdf`. Saving the source also triggers a build.
-The repository-root configuration supports both the report and the Beamer deck.
-
-The required dependencies are MiKTeX (Beamer, AMS math, graphicx,
-booktabs, tabularx, TikZ/PGF, PSNFSS Helvetica), Perl and latexmk. The
-already-generated assets are included. Only regenerating the assets requires
-Python, Pillow and Matplotlib.
-
-## Present
-
-- Main talk: frames 1-18, about 19 minutes, including a 3-minute demo.
-- Q&A: backup B1–B7 after the conclusion.
-- Speaker notes are in `\note{...}` blocks and are hidden in the audience PDF.
-- Before the demo, launch the local web app and warm up the models. The slide
-  contains the report's real screenshots as a visual fallback; a backup video
-  should be recorded separately if desired.
-- The 2.37 s in the web screenshot is one separate interactive run. B7 reports
-  a warmed median of 236.1 ms over 10 local API requests, excluding HTTP transport.
-  Do not compare these timings as the same measurement.
-- MRI offline scores use real adjacent-slice context; the web interface
-  repeats one uploaded slice in the three input channels.
+To refresh MRI figures, run `python tools/render_mri_figures.py` from the repository root after preparing IXI. The figure script uses the packaged checkpoint, paired HDF5 images, built-in sample and saved validation history.

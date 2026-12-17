@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-from .model_arch import MSRResNet, MSRResNet25D
+from .model_arch import MSRResNet, MSRResNetMRI
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = ROOT / "models"
@@ -22,7 +22,6 @@ MODEL_SPECS = {
         "kind": "div2k_srresnet_x4_inference",
         "config_kind": "div2k_srresnet_x4_v1",
         "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7",
-        "mri_25d": False,
     },
     "srgan": {
         "label": "SRGAN best145k",
@@ -31,7 +30,6 @@ MODEL_SPECS = {
         "kind": "div2k_srgan_x4_inference",
         "config_kind": "div2k_srgan_x4_v1",
         "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6",
-        "mri_25d": False,
     },
     "srgan_face50k": {
         "label": "SRGAN-Face 50k",
@@ -40,36 +38,15 @@ MODEL_SPECS = {
         "kind": "face_sr_G_inference_v1",
         "config_kind": "face_sr_frozen_geometry_v1",
         "run_id": "45341c03c2e84c50ca440e91",
-        "mri_25d": False,
-    },
-    "srresnet_mri": {
-        "label": "SRResNet-MRI 2.5D",
-        "checkpoint": MODELS_DIR / "srresnet_mri_25d.pt",
-        "step": 60000,
-        "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-        "config_kind": "mri_msrresnet25d_ixi_t1_v1",
-        "run_id": "mri_srresnet_bicubic_v1",
-        "mri_25d": True,
-        "mri_2d": False,
     },
     "srresnet_mri_2d": {
         "label": "SRResNet-MRI 2D",
         "checkpoint": MODELS_DIR / "srresnet_mri_2d.pt",
         "step": 60000,
-        "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-        "config_kind": "mri_msrresnet25d_ixi_t1_v1",
+        "kind": "mri_msrresnet_ixi_t1_v1_inference",
+        "config_kind": "mri_msrresnet_ixi_t1_v1",
         "run_id": "mri_srresnet_bicubic_2d_v1",
-        "mri_25d": False,
         "mri_2d": True,
-    },
-    "srgan_mri": {
-        "label": "SRGAN-MRI 2.5D",
-        "checkpoint": MODELS_DIR / "srgan_mri_25d.pt",
-        "step": 20000,
-        "kind": "mri_srgan25d_ixi_t1_v1_inference",
-        "config_kind": "mri_srgan25d_ixi_t1_v1",
-        "run_id": "mri_srgan_bicubic_v1",
-        "mri_25d": True,
     },
 }
 
@@ -88,17 +65,7 @@ class SRRunner:
         spec = self.spec
         checkpoint = torch.load(spec["checkpoint"], map_location="cpu", weights_only=True)
         config = checkpoint["config"]
-        if spec["mri_25d"]:
-            expected = {"scale": 4, "features": 64, "blocks": 16, "in_ch": 3, "out_ch": 1}
-            if checkpoint["kind"] != spec["kind"] or config["kind"] != spec["config_kind"]:
-                raise RuntimeError(f"Checkpoint kind mismatch for {spec['label']}.")
-            for key, value in expected.items():
-                if config[key] != value:
-                    raise RuntimeError(f"Checkpoint config mismatch for {spec['label']}.")
-            if checkpoint["step"] != spec["step"]:
-                raise RuntimeError(f"Checkpoint step mismatch for {spec['label']}.")
-            model = MSRResNet25D(num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
-        elif spec.get("mri_2d"):
+        if spec.get("mri_2d"):
             expected = {"scale": 4, "features": 64, "blocks": 16, "in_ch": 1, "out_ch": 1}
             if checkpoint["kind"] != spec["kind"] or config["kind"] != spec["config_kind"]:
                 raise RuntimeError(f"Checkpoint kind mismatch for {spec['label']}.")
@@ -107,7 +74,7 @@ class SRRunner:
                     raise RuntimeError(f"Checkpoint config mismatch for {spec['label']}.")
             if checkpoint["step"] != spec["step"]:
                 raise RuntimeError(f"Checkpoint step mismatch for {spec['label']}.")
-            model = MSRResNet25D(num_in_ch=1, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
+            model = MSRResNetMRI(num_in_ch=1, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
         else:
             expected = {"kind": spec["config_kind"], "scale": 4, "features": 64, "blocks": 16}
             if self.method == "srgan_face50k":
@@ -137,17 +104,13 @@ class SRRunner:
         """Return float HWC (3-ch RGB) on CPU; only this patch lives on the GPU."""
         model = self.load()
         normalized = np.asarray(pixels, dtype=np.float32) / 255.0
-        if self.spec.get("mri_25d") or self.spec.get("mri_2d"):
-            # Convert RGB image to luminance. 2.5D repeats it across the 3 channels
-            # [I, I, I]; 2D uses the single grayscale slice directly.
+        if self.spec.get("mri_2d"):
+            # Convert RGB image to luminance and use the single grayscale channel.
             if normalized.ndim == 3 and normalized.shape[2] == 3:
                 gray = (0.299 * normalized[..., 0] + 0.587 * normalized[..., 1] + 0.114 * normalized[..., 2])
             else:
                 gray = normalized.squeeze(-1) if normalized.ndim == 3 else normalized
-            if self.spec.get("mri_2d"):
-                stacked = gray[None, ...]
-            else:
-                stacked = np.stack([gray, gray, gray], axis=0)
+            stacked = gray[None, ...]
             tensor = torch.from_numpy(np.ascontiguousarray(stacked)).unsqueeze(0).to(device=self.device, dtype=torch.float32)
             prediction = model(tensor)[0, 0].cpu().numpy()
             return np.repeat(prediction[..., None], 3, axis=2).copy()

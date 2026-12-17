@@ -4,9 +4,8 @@ Usage:
   python -m training.mri_sr.evaluate_mri \
     --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
     --out-dir outputs/evaluation/mri \
-    --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt \
-    --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
-"""
+    --srresnet-mri models/srresnet_mri_2d.pt
+  """
 from __future__ import annotations
 
 import argparse
@@ -34,7 +33,7 @@ from .metrics import (
     infer_float_batch,
     kspace_zerofill_x4_batch,
 )
-from .models import MSRResNet25D
+from .models import MSRResNetMRI
 
 
 def _write_csv(path: Path, rows: list[dict]) -> None:
@@ -101,16 +100,20 @@ def paired_subject_delta(
 
 def _load_div2k_frozen(ckpt_path: Path, device: torch.device) -> torch.nn.Module:
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-    m = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
-    m.load_state_dict(ckpt["model"], strict=True)
+    m = MSRResNet(num_in_ch=1, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
+    # Fold the RGB baseline's first convolution into a grayscale input.
+    # Its single-channel bilinear shortcut broadcasts over the RGB output.
+    state = dict(ckpt["model"])
+    state["conv_first.weight"] = state["conv_first.weight"].sum(dim=1, keepdim=True)
+    m.load_state_dict(state, strict=True)
     return m.to(device).eval().requires_grad_(False)
 
 
 def _load_mri_model(ckpt_path: Path, expected_kind: str, device: torch.device) -> tuple[torch.nn.Module, dict]:
     ckpt = load_safe_checkpoint(ckpt_path, expected_kind=expected_kind)
     cfg = ckpt.get("config", {})
-    m = MSRResNet25D(
-        num_in_ch=int(cfg.get("in_ch", 3)),
+    m = MSRResNetMRI(
+        num_in_ch=cfg["in_ch"],
         num_out_ch=int(cfg.get("out_ch", 1)),
         num_feat=int(cfg.get("features", 64)),
         num_block=int(cfg.get("blocks", 16)),
@@ -126,7 +129,7 @@ def render_comparison_strip(
     out_path: Path,
     device: torch.device,
 ) -> None:
-    """Pick 1 representative mid-slice per site and save HR vs SR + zoomed error maps."""
+    """Render one held-out mid-slice with matched inputs and zoomed error maps."""
     by_site: dict[str, list[int]] = {}
     for idx, (sid, site, z, n_slices, _) in enumerate(dataset.items):
         if z == n_slices // 2:
@@ -183,18 +186,19 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--srresnet-div2k", type=Path, default=Path("models/srresnet_best995k.pt"))
     parser.add_argument("--srgan-div2k", type=Path, default=Path("models/srgan_best145k.pt"))
-    parser.add_argument("--srresnet-mri", type=Path, default=None)
-    parser.add_argument("--srgan-mri", type=Path, default=None)
+    parser.add_argument("--srresnet-mri", type=Path, default=Path("models/srresnet_mri_2d.pt"))
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if not args.h5_path.is_file():
+        parser.error("Prepare IXI first with python -m training.mri_sr.prepare_ixi --data-root data/IXI")
     ds = MRIEvalDataset(args.h5_path, split=args.split, degradation=args.degradation)
     ds_kspace = MRIEvalDataset(args.h5_path, split=args.split, degradation="kspace")
     metric_engine = MRIComputeMetrics(device, include_lpips=True, include_fsim=True)
 
     predictors: list[tuple[str, str, MRIEvalDataset, object, dict]] = [
-        ("bicubic", "Bicubic x4", ds, lambda lr_b: (bicubic_x4_batch(lr_b[:, 1:2]), None), {"degradation": args.degradation}),
-        ("kspace_zf", "k-Space Zero-Fill (1/4)", ds_kspace, lambda lr_b: (kspace_zerofill_x4_batch(lr_b[:, 1:2]), None), {"degradation": "kspace"}),
+        ("bicubic", "Bicubic x4", ds, lambda lr_b: (bicubic_x4_batch(lr_b), None), {"degradation": args.degradation}),
+        ("kspace_zf", "k-Space Zero-Fill (1/4)", ds_kspace, lambda lr_b: (kspace_zerofill_x4_batch(lr_b), None), {"degradation": "kspace"}),
     ]
 
     if args.srresnet_div2k is not None:
@@ -204,7 +208,7 @@ def main() -> None:
                 "srresnet_div2k",
                 "SRResNet-DIV2K (Zero-Shot)",
                 ds,
-                lambda lr_b, m=m_div_res: infer_float_batch(m, lr_b[:, 1:2].repeat(1, 3, 1, 1), scale=4, use_bf16=False),
+                lambda lr_b, m=m_div_res: infer_float_batch(m, lr_b, scale=4, use_bf16=False),
                 {"checkpoint": str(args.srresnet_div2k), "degradation": args.degradation},
             )
         )
@@ -216,32 +220,22 @@ def main() -> None:
                 "srgan_div2k",
                 "SRGAN-DIV2K (Zero-Shot)",
                 ds,
-                lambda lr_b, m=m_div_gan: infer_float_batch(m, lr_b[:, 1:2].repeat(1, 3, 1, 1), scale=4, use_bf16=False),
+                lambda lr_b, m=m_div_gan: infer_float_batch(m, lr_b, scale=4, use_bf16=False),
                 {"checkpoint": str(args.srgan_div2k), "degradation": args.degradation},
             )
         )
 
     if args.srresnet_mri is not None:
-        m_mri_res, ck_res = _load_mri_model(args.srresnet_mri, "mri_msrresnet25d_ixi_t1_v1_inference", device)
+        m_mri_res, ck_res = _load_mri_model(args.srresnet_mri, "mri_msrresnet_ixi_t1_v1_inference", device)
+        if ck_res["config"]["degradation"] != args.degradation:
+            parser.error("MRI checkpoint degradation must match --degradation")
         predictors.append(
             (
-                "srresnet_mri",
-                "SRResNet-MRI (2.5D)",
+                "srresnet_mri_2d",
+                "SRResNet-MRI (2D)",
                 ds,
                 lambda lr_b, m=m_mri_res: infer_float_batch(m, lr_b, scale=4, use_bf16=True),
                 {"checkpoint": str(args.srresnet_mri), "step": ck_res.get("step"), "degradation": args.degradation},
-            )
-        )
-
-    if args.srgan_mri is not None:
-        m_mri_gan, ck_gan = _load_mri_model(args.srgan_mri, "mri_srgan25d_ixi_t1_v1_inference", device)
-        predictors.append(
-            (
-                "srgan_mri",
-                "SRGAN-MRI (2.5D)",
-                ds,
-                lambda lr_b, m=m_mri_gan: infer_float_batch(m, lr_b, scale=4, use_bf16=True),
-                {"checkpoint": str(args.srgan_mri), "step": ck_gan.get("step"), "degradation": args.degradation},
             )
         )
 

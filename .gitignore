@@ -36,9 +36,7 @@ __pycache__/
 !/models/srresnet_best995k.pt
 !/models/srgan_best145k.pt
 !/models/srgan_face50k.pt
-!/models/srresnet_mri_25d.pt
 !/models/srresnet_mri_2d.pt
-!/models/srgan_mri_25d.pt
 
 # Generated output/data copied into historical submission snapshots
 /submission/source/outputs/
@@ -65,3 +63,9 @@ credentials.json
 *.key
 id_rsa
 id_ed25519
+
+# Presentation build intermediates
+*.nav
+*.snm
+*.vrb
+*.bak

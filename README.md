@@ -7,7 +7,7 @@ This repo contains code and curated results for the report: **×4 SR** for natur
 
 - **Natural RGB (`DIV2K`)**: SRResNet (L1 baseline) and SRGAN (perceptual/adversarial) with the same Modified SRResNet generator (no BN, 64 feat, 16 residual blocks, ×4, ~1.52M params).
 - **Face adaptation (`FFHQ128`)**: SRGAN-Face fine-tuned from SRGAN with frozen FAN68 landmark heatmap guidance + L1 + VGG perceptual loss + frozen-SRGAN natural-image retention; evaluated with an independent WFLW 98-point landmark model.
-- **Brain MRI (`IXI T1`)**: MSRResNet25D (×4) with 2D single-slice SRResNet-MRI (default for web uploads), 2.5D MSRResNet25D (3 adjacent slices -> center slice) SRResNet-MRI, and SRGAN-MRI (UNetDiscriminatorSN + shallow VGG19 perceptual + GAN).
+- **Brain MRI (`IXI T1`)**: single-slice 2D MSRResNetMRI (×4) with SRResNet-MRI (Charbonnier + FFT + SSIM).
 - **Local demo**: FastAPI workbench (`local_sr/`) with Natural and MRI tabs.
 - **Curated experiment outputs**: `submission/results/`.
 
@@ -46,7 +46,11 @@ For training or evaluation, also run `python -m pip install -r requirements-eval
 
 ## 2) Packaged checkpoints (demo / evaluation)
 
-Packaged inference checkpoints are in `models/` (see `models/manifest.json`): `srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`, `srresnet_mri_25d.pt`, `srresnet_mri_2d.pt`, `srgan_mri_25d.pt`.
+Packaged inference checkpoints are in `models/` (see `models/manifest.json`): `srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`, `srresnet_mri_2d.pt`.
+
+The [report](submission/report/report.pdf) and [presentation](submission/slides/project28_beamer.pdf) use recorded runs. Run `python submission/report/check_report.py` to verify the available evidence and `python tools/check_mri_demo.py` to exercise the MRI upload and download in process. Run `python -m pytest -q` for the test suite.
+
+The offline IXI table can be checked against site means. Reproducing its bootstrap intervals requires inference on the prepared dataset. The deployment simulation includes per-slice and per-subject CSVs. Original face validation records and the 20k per-image archive are absent, so their reported selection score and paired intervals cannot be independently rebuilt from this checkout. GPU timings are historical measurements and depend on the hardware.
 
 ## 3) Run the local demo (inference)
 
@@ -57,7 +61,7 @@ python -m local_sr
 Open http://127.0.0.1:8765 (Windows: `start_local_web.cmd`).
 
 - **Natural tab**: SRGAN-Face default; can compare SRResNet/SRGAN/Bicubic. Accepts PNG/JPEG, exports ×4 PNG.
-- **MRI tab**: SRResNet-MRI 2D default (single uploaded slice); can compare SRGAN-MRI (2.5D). The single slice is converted to luminance; the 2D model uses it directly, while SRGAN-MRI 2.5D repeats it as `[I,I,I]`. On the full IXI test set, single-slice 2D reaches 26.15 dB FG-ROI PSNR versus 25.68 dB for repeated 2.5D (see `docs/EVALUATION.md` §3.1). Offline 2.5D evaluation uses adjacent slices from prepared IXI volumes.
+- **MRI tab**: SRResNet-MRI 2D, single-slice input (26.15 dB with 8-bit I/O, 26.16 dB offline FG-ROI PSNR on the full IXI test set; see `docs/EVALUATION.md` §3). The uploaded slice is converted to luminance and passed as one channel, then exported as ×4 RGB PNG.
 - No HR reference is required; if a matching DIV2K/IXI sample reference is known, the UI can show it.
 
 ## 4) Data preparation
@@ -170,29 +174,16 @@ Controlled ablation/evaluation (report protocol):
 python tools/run_face_ablation.py --data-root data
 ```
 
-### 5.4 MRI SR (IXI T1, 2D and 2.5D)
+### 5.4 MRI SR (IXI T1, 2D single slice)
 
-The packaged/report MRI checkpoints were produced with bicubic degradation (`mri_srresnet_bicubic_v1`, `mri_srresnet_bicubic_2d_v1`, `mri_srgan_bicubic_v1`). Use the same degradation for report-matching runs:
+The packaged/report MRI checkpoint was produced with bicubic degradation (`mri_srresnet_bicubic_2d_v1`). Use the same degradation for report-matching runs:
 
 ```bash
-# Stage 1: SRResNet-MRI 2.5D (60k)
+# Run preparation in §4.3 first. Training reads the prepared HDF5.
 python -m training.mri_sr.train_srresnet \
   --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --run-dir outputs/runs/srresnet_mri/bicubic_v1 \
-  --degradation bicubic --total-updates 60000 --val-every 5000 --batch-size 32
-
-# Stage 1: SRResNet-MRI 2D (60k), single-slice input `--in-ch 1`
-python -m training.mri_sr.train_srresnet \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --run-dir outputs/runs/srresnet_mri/bicubic_2d_v1 \
-  --degradation bicubic --in-ch 1 --total-updates 60000 --val-every 10000 --batch-size 32
-
-# Stage 2: SRGAN-MRI (25k), initialized from Stage 1 best
-python -m training.mri_sr.train_srgan \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --pretrain-g outputs/runs/srresnet_mri/bicubic_v1/best.pt \
-  --run-dir outputs/runs/srgan_mri/bicubic_v1 \
-  --degradation bicubic --perceptual shallow_vgg19 --total-updates 25000 --val-every 2500 --batch-size 32
+  --run-dir outputs/runs/srresnet_mri/single_image_v1 \
+  --degradation bicubic --no-step0-val --total-updates 60000 --val-every 10000 --batch-size 32
 ```
 
 MRI training uses BF16 AMP, EMA 0.999, deterministic/cuDNN settings as configured in code.
@@ -208,35 +199,25 @@ python tools/evaluate_project.py --task quality --data-root data/DIV2K --output 
 
 Use a fresh output directory for each quality run. The collect task checks saved validation records without running inference. Curated report results are in `submission/results/evaluation/` (e.g. `quality_summary.json`, `rigorous_benchmark_rtx4090.json`).
 
-### MRI evaluation (IXI test)
+### MRI evaluation (IXI test, single-slice 2D)
 
 ```bash
-python -m training.mri_sr.evaluate_mri \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --out-dir outputs/evaluation/mri \
-  --split test --degradation bicubic --batch-size 64 \
-  --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt \
-  --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
-```
-
-This writes summary JSON/CSV and comparison figures. Curated report outputs are in `submission/results/mri/`.
-
-The deployed single-slice comparison (Bicubic, 2D single slice, 2.5D repeated `[I,I,I]`, 2.5D adjacent slices) over the full 60-patient / 7,059-slice test set:
-
-```bash
+python -m training.mri_sr.evaluate_mri --srresnet-mri models/srresnet_mri_2d.pt
 python -m training.mri_sr.evaluate_deployed \
   --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --srresnet-2d outputs/runs/srresnet_mri/bicubic_2d_v1/best.pt \
-  --srresnet-25d models/srresnet_mri_25d.pt \
+  --srresnet-2d models/srresnet_mri_2d.pt \
   --out-dir outputs/evaluation/mri/deployed --batch-size 8
 ```
 
-Results are summarized in `submission/results/mri/deployed/deployed_summary.json` and `docs/EVALUATION.md` §3.1.
+The first command writes `outputs/evaluation/mri/summary.json` and per-subject tables. Compare its `methods.srresnet_mri_2d` entry with `submission/results/mri/srresnet_2d/summary.json`. The second writes `outputs/evaluation/mri/deployed/deployed_summary.json`. Compare with the corresponding file under `submission/results/mri/deployed/`. To evaluate your own training run, replace both checkpoint arguments with `outputs/runs/srresnet_mri/single_image_v1/best.pt`.
+
+Run `python tools/render_mri_figures.py` after preparation to regenerate the report figures, slide crops and `submission/results/mri/crop_metrics.json` with the packaged models. The figure script uses CPU FP32. The main offline evaluator uses BF16 on CUDA for MRI and FP32 on CPU. See [evaluation details](docs/EVALUATION.md), [report build](submission/report/README.md) and [slide build](submission/slides/README_BEAMER.md).
 
 ### Rigorous latency / tiling / MACs-FLOPs
 
 ```bash
 python tools/benchmark_rigorous.py
+python tools/benchmark_mri_cpu.py
 python tools/benchmark_service.py --output outputs/evaluation/service_latency.json
 ```
 

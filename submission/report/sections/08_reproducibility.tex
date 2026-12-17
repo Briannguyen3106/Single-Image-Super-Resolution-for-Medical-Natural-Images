@@ -2,7 +2,7 @@
 \chapter{Reproducibility and Supporting Material}
 \label{app:repro}
 \section{Report source and evidence}
-This report is organized as a main \LaTeX{} file, one source file per chapter, a bibliography, and a self-contained figure directory. The evidence manifest \texttt{evidence\_manifest.json} records source paths and SHA256 hashes. It includes verified replacement locations and Git revisions for archived sources. The report builds from the included figures. The figure generators use saved records and images or run inference from existing checkpoints, depending on the figure.
+This report is organized as a main \LaTeX{} file, one source file per chapter, a bibliography, and a self-contained figure directory. The evidence manifest \texttt{evidence\_manifest.json} records source paths and SHA256 hashes. The report builds from the included figures. The figure generators use saved records and images or run inference from existing checkpoints, depending on the figure.
 
 \begingroup\small
 \begin{longtable}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
@@ -21,17 +21,18 @@ Generator implementation & \sourcepath{local_sr/model_arch.py} and \sourcepath{t
 Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tools/run_face_ablation.py} \\
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
 Face test \& ablation & \sourcepath{submission/results/face50k/final_report.json} and \sourcepath{submission/results/face_ablation/summary.json} \\
-MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, \sourcepath{submission/results/mri/ablation_2d_vs_25d.json}, and \sourcepath{submission/results/mri/deployed/deployed_summary.json} \\
-MRI Stage II loss ablation & \sourcepath{submission/results/mri/ablation_vgg_vs_gan.json}; \sourcepath{training/mri_sr/train_srgan.py}; matched endpoint evaluator \sourcepath{training/mri_sr/evaluate_feedback.py} \\
+MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/srresnet_2d/summary.json}, \sourcepath{submission/results/mri/srresnet_2d/site_summary.csv}, and \sourcepath{submission/results/mri/deployed/deployed_summary.json} \\
 Serving source & \sourcepath{local_sr/} (Natural and Brain MRI tabs) \\
-Browser examples & \sourcepath{submission/results/web/report_demo.json} and \sourcepath{submission/results/web/mri_report_demo.json} (input, checkpoint, and PNG download records) \\
+Browser examples & \sourcepath{submission/results/web/report_demo.json} (input, checkpoint, and PNG download records) \\
+MRI crops and demo & \sourcepath{submission/results/mri/crop_metrics.json} and \sourcepath{submission/results/web/mri_report_demo.json} \\
+MRI CPU runner & \sourcepath{submission/results/mri/cpu_runner.json} and \sourcepath{tools/benchmark_mri_cpu.py} \\
 Local service timing & \sourcepath{submission/results/web/service_latency_all_models.json}; \sourcepath{tools/benchmark_service.py} \\
 Natural and face evidence & \sourcepath{submission/results/evaluation/div2k_qualitative.json}; \sourcepath{submission/results/face50k/feedback_case_statistics.json}; \sourcepath{submission/results/face50k/feedback_paired_analysis.json} \\
 \bottomrule
 \end{longtable}
 \endgroup
 
-The source repository is available on GitHub. The base source revision is \texttt{5ca564280a1d}. The exact report source, checkpoints, scripts and result files for this edition are identified by individual file hashes and an aggregate SHA256 in \sourcepath{submission/report/source_snapshot.json}.\\
+The source repository is available on GitHub. The exact report source, checkpoints, scripts and result files for this edition are identified by individual file hashes and an aggregate SHA256 in \sourcepath{submission/report/source_snapshot.json}.\\
 {\small\href{https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images}{\texttt{github.com/Briannguyen3106/\allowbreak Single-Image-Super-Resolution-\allowbreak for-Medical-Natural-Images}}}.\\
 The model manifest (\sourcepath{models/manifest.json}) records the packaged inference checkpoints used by the demo and evaluation scripts.
 Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
@@ -60,7 +61,7 @@ Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \
 
 \section{Pooled MRI confidence intervals}
 \label{app:mri_uncertainty}
-Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation; the deployed single-slice comparison is in \sourcepath{submission/results/mri/deployed/deployed_summary.json}. The Fourier zero-fill reference has a separate degradation protocol.
+Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The SRResNet-MRI intervals refer to the single-slice 2D model; the deployed single-slice comparison is in \sourcepath{submission/results/mri/deployed/deployed_summary.json}. The Fourier zero-fill reference has a separate degradation protocol.
 
 \begin{table}[!htb]
 \centering\small
@@ -77,8 +78,6 @@ SRResNet-DIV2K (0-shot) & [26.28, 27.18] & [0.8044, 0.8202] & [0.1894, 0.1927] \
 SRGAN-DIV2K (0-shot) & [23.98, 24.98] & [0.7186, 0.7392] & [0.1579, 0.1600] \\
 \midrule
 SRResNet-MRI (2D, 1-slice) & [26.98, 27.94] & [0.8355, 0.8490] & [0.1682, 0.1729] \\
-SRResNet-MRI (2.5D) & [27.38, 28.35] & [0.8491, 0.8619] & [0.1656, 0.1706] \\
-SRGAN-MRI (2.5D) & [26.21, 27.17] & [0.8068, 0.8223] & [0.0894, 0.0930] \\
 \midrule
 Fourier zero-fill reference & [24.62, 25.39] & [0.6754, 0.6987] & [0.2232, 0.2255] \\
 \bottomrule
@@ -93,8 +92,6 @@ SRResNet-DIV2K (0-shot) & [0.4621, 0.4868] & [0.8595, 0.8685] & [0.1765, 0.1870]
 SRGAN-DIV2K (0-shot) & [0.5690, 0.6044] & [0.8495, 0.8581] & [0.1093, 0.1165] \\
 \midrule
 SRResNet-MRI (2D, 1-slice) & [0.4219, 0.4471] & [0.8903, 0.8980] & [0.1564, 0.1669] \\
-SRResNet-MRI (2.5D) & [0.3910, 0.4154] & [0.8982, 0.9056] & [0.1461, 0.1563] \\
-SRGAN-MRI (2.5D) & [0.4312, 0.4580] & [0.8979, 0.9044] & [0.0562, 0.0603] \\
 \midrule
 Fourier zero-fill reference & [0.6192, 0.6365] & [0.8179, 0.8280] & [0.2916, 0.3026] \\
 \bottomrule

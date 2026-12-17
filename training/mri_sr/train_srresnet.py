@@ -1,15 +1,14 @@
-"""Stage 1 MRI Reconstruction Training: 2.5D MSRResNet-16 (Charbonnier + 2D FFT + SSIM, BF16, EMA).
+"""MRI Reconstruction Training: 2D MSRResNet-16 (Charbonnier + 2D FFT + SSIM, BF16, EMA).
 
 Usage:
   python -m training.mri_sr.train_srresnet \
     --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-    --run-dir outputs/runs/srresnet_mri/bicubic_v1 \
-    --resume auto
+    --run-dir outputs/runs/srresnet_mri/single_image_v1 \
+    --resume auto --no-step0-val
 """
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -31,7 +30,7 @@ from .config import MRISrResNetConfig, save_json
 from .dataset import MRIEvalDataset, MRITrainDataset, UpdateBatchSampler
 from .metrics import MRIComputeMetrics, evaluate_predictor_on_dataset, infer_float_batch
 from .models import (
-    MSRResNet25D,
+    MSRResNetMRI,
     ModelEMA,
     build_warmup_cosine_scheduler,
     charbonnier_fft_ssim_loss,
@@ -47,13 +46,12 @@ def run_validation(
     metric_engine: MRIComputeMetrics,
     step: int,
     eval_batch_size: int = 32,
-    in_ch: int = 3,
 ) -> dict:
     ema_model.eval()
     t0 = time.perf_counter()
     res = evaluate_predictor_on_dataset(
         val_ds,
-        lambda lr_b: infer_float_batch(ema_model, lr_b[:, 1:2] if in_ch == 1 else lr_b, scale=4, use_bf16=True),
+        lambda lr_b: infer_float_batch(ema_model, lr_b, scale=4, use_bf16=True),
         metric_engine,
         batch_size=eval_batch_size,
     )
@@ -79,23 +77,26 @@ def run_validation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train Stage 1 2.5D MSRResNet on IXI T1.")
+    parser = argparse.ArgumentParser(description="Train 2D MSRResNet on IXI T1.")
     parser.add_argument("--h5-path", type=Path, default=Path("data/IXI/prepared/ixi_t1_x4.h5"))
-    parser.add_argument("--run-dir", type=Path, default=Path("outputs/runs/srresnet_mri/bicubic_v1"))
+    parser.add_argument("--run-dir", type=Path, default=Path("outputs/runs/srresnet_mri/single_image_v1"))
     parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="bicubic")
-    parser.add_argument("--in-ch", type=int, choices=(1, 3), default=3, help="3 for 2.5D [z-1,z,z+1], 1 for 2D single-slice [z].")
     parser.add_argument("--total-updates", type=int, default=60000)
-    parser.add_argument("--val-every", type=int, default=5000)
-    parser.add_argument("--save-every", type=int, default=1000)
+    parser.add_argument("--val-every", type=int, default=10000)
+    parser.add_argument("--save-every", type=int, default=5000)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--resume", type=str, default="auto")
     parser.add_argument("--no-step0-val", action="store_true")
     args = parser.parse_args()
 
+    if not args.h5_path.is_file():
+        parser.error(f"Missing {args.h5_path}. Run python -m training.mri_sr.prepare_ixi --data-root data/IXI first.")
+    if min(args.total_updates, args.val_every, args.save_every, args.batch_size) < 1 or args.num_workers < 0:
+        parser.error("Updates, intervals and batch size must be positive and workers nonnegative.")
+
     cfg = MRISrResNetConfig(
         degradation=args.degradation,
-        in_ch=args.in_ch,
         total_updates=args.total_updates,
         val_every=args.val_every,
         save_every=args.save_every,
@@ -104,13 +105,12 @@ def main() -> None:
     cfg_digest = cfg.digest()
     run_dir = args.run_dir
     run_dir.mkdir(parents=True, exist_ok=True)
-    save_json(run_dir / "config.json", {"config": cfg.to_dict(), "config_digest": cfg_digest})
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     configure_gpu(deterministic=True)
     seed_everything(cfg.seed)
 
-    model = MSRResNet25D(
+    model = MSRResNetMRI(
         num_in_ch=cfg.in_ch,
         num_out_ch=cfg.out_ch,
         num_feat=cfg.features,
@@ -153,8 +153,9 @@ def main() -> None:
                 "h5_path": str(args.h5_path),
             },
         )
-        print(f"[init] Fresh MSRResNet25D ({count_parameters(model):,} params)", flush=True)
+        print(f"[init] Fresh MSRResNetMRI ({count_parameters(model):,} params)", flush=True)
 
+    save_json(run_dir / "config.json", {"config": cfg.to_dict(), "config_digest": cfg_digest})
     train_ds = MRITrainDataset(
         args.h5_path,
         degradation=cfg.degradation,
@@ -204,7 +205,7 @@ def main() -> None:
             print(f"[best] New best.pt at step={val_row['step']:,} (PSNR_roi={roi_psnr:.3f})", flush=True)
 
     if state["step"] == 0 and not args.no_step0_val and not state["history"]:
-        val0 = run_validation(ema.ema, val_ds, metric_engine, step=0, eval_batch_size=max(16, cfg.batch_size), in_ch=cfg.in_ch)
+        val0 = run_validation(ema.ema, val_ds, metric_engine, step=0, eval_batch_size=max(16, cfg.batch_size))
         record_validation(val0)
         save_last()
 
@@ -234,8 +235,6 @@ def main() -> None:
     for batch in loader:
         t0 = time.perf_counter()
         lr = batch["lr"].to(device, non_blocking=True)
-        if cfg.in_ch == 1:
-            lr = lr[:, 1:2]
         hr = batch["hr"].to(device, non_blocking=True)
 
         optimizer.zero_grad(set_to_none=True)
@@ -276,7 +275,7 @@ def main() -> None:
             win_loss = 0.0
 
         if step % cfg.val_every == 0 or step == cfg.total_updates:
-            val_row = run_validation(ema.ema, val_ds, metric_engine, step=step, eval_batch_size=max(16, cfg.batch_size), in_ch=cfg.in_ch)
+            val_row = run_validation(ema.ema, val_ds, metric_engine, step=step, eval_batch_size=max(16, cfg.batch_size))
             record_validation(val_row)
             save_last()
             model.train()

@@ -1,38 +1,14 @@
-# IXI T1 ×4 Brain MRI Super-Resolution (2.5D)
+# IXI T1 single-image super-resolution
 
-Standalone 2.5D ×4 Brain MRI Super-Resolution pipeline on the official **IXI T1** dataset.
+Run these commands from the repository root after installing the evaluation dependencies.
 
-## Design
-- **2.5D context (`3 -> 1`)**: input slices `[z-1, z, z+1]`, predict center HR slice `z` with `MSRResNet25D` (64 feat, 16 residual blocks, ×4, ~1.52M params).
-- **Data prep**: canonical RAS+ orientation, slice-axis detection, site-stratified patient-disjoint 80/10/10 split (seed 42), 0.5-99.5 percentile normalization, foreground filtering, uint16 HDF5.
-- **Degradation**: k-space central truncation and bicubic ×4 are both supported (`--degradation`). The packaged/report checkpoints in this repo were trained with `bicubic`.
-- **Stage 1**: `train_srresnet.py` (Charbonnier + FFT + SSIM, BF16 AMP, EMA 0.999).
-- **Stage 2**: `train_srgan.py` (UNetDiscriminatorSN + shallow VGG19 perceptual + GAN), initialized from Stage 1 best.
-
-## Commands
-
-```bash
-# 1) Prepare data
+~~~sh
 python -m training.mri_sr.prepare_ixi --data-root data/IXI
+python -m training.mri_sr.train_srresnet --no-step0-val
+python -m training.mri_sr.evaluate_mri --srresnet-mri models/srresnet_mri_2d.pt
+python -m training.mri_sr.evaluate_deployed --h5-path data/IXI/prepared/ixi_t1_x4.h5 --srresnet-2d models/srresnet_mri_2d.pt --out-dir outputs/evaluation/mri/deployed
+~~~
 
-# 2) Train Stage 1 (report-matching bicubic setting)
-python -m training.mri_sr.train_srresnet \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --run-dir outputs/runs/srresnet_mri/bicubic_v1 \
-  --degradation bicubic --total-updates 60000 --val-every 5000 --batch-size 32
+Preparation downloads the archive if absent, splits by subject and writes HDF5. Training reads that file and automatically resumes from the selected run directory. Each pair contains one grayscale LR plane and its matching HR plane. The generator uses one input and one output channel. Training uses 60,000 updates, validation every 10,000 and checkpoint saves every 5,000. To score a new run, substitute `outputs/runs/srresnet_mri/single_image_v1/best.pt` for the packaged checkpoint.
 
-# 3) Train Stage 2
-python -m training.mri_sr.train_srgan \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --pretrain-g outputs/runs/srresnet_mri/bicubic_v1/best.pt \
-  --run-dir outputs/runs/srgan_mri/bicubic_v1 \
-  --degradation bicubic --perceptual shallow_vgg19 --total-updates 25000 --val-every 2500 --batch-size 32
-
-# 4) Evaluate
-python -m training.mri_sr.evaluate_mri \
-  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
-  --out-dir outputs/evaluation/mri \
-  --split test --degradation bicubic --batch-size 64 \
-  --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt \
-  --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
-```
+The packaged weights are the original 60k EMA tensors. The training configuration digest identifies the original run and the configuration digest identifies the renamed packaged architecture. The sampler retains the original random seed namespace for identical crops. See [evaluation protocols](../../docs/EVALUATION.md) for offline and 8-bit results. The frozen DIV2K baselines sum the first layer’s RGB kernels to accept one grayscale plane. RGB perceptual metrics convert grayscale outputs and targets for feature extraction only.

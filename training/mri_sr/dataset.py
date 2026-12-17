@@ -1,4 +1,4 @@
-"""PyTorch datasets for 2.5D IXI T1 MRI Super-Resolution (train patch + full-slice eval)."""
+"""PyTorch datasets for single-slice 2D IXI T1 MRI Super-Resolution (train patch + full-slice eval)."""
 from __future__ import annotations
 
 import hashlib
@@ -15,17 +15,17 @@ def _u16_to_f32(arr: np.ndarray) -> np.ndarray:
 
 
 class MRITrainDataset(Dataset):
-    """Patient-balanced, foreground-aware 2.5D patch sampler backed by uint16 HDF5.
+    """Patient-balanced, foreground-aware single-slice patch sampler backed by uint16 HDF5.
 
     Returns dict with:
-      lr: float32 [3, lr_patch, lr_patch] (slices [z-1, z, z+1] clamped at boundaries)
-      hr: float32 [1, hr_patch, hr_patch] (center slice z)
+      lr: float32 [1, lr_patch, lr_patch] (slice z)
+      hr: float32 [1, hr_patch, hr_patch] (slice z)
     """
 
     def __init__(
         self,
         h5_path: str | Path,
-        degradation: str = "kspace",
+        degradation: str = "bicubic",
         lr_patch: int = 32,
         scale: int = 4,
         fg_crop_prob: float = 0.80,
@@ -63,6 +63,7 @@ class MRITrainDataset(Dataset):
         return 10_000_000
 
     def _rng_for_index(self, idx: int) -> np.random.Generator:
+        # Preserve the original seed namespace for identical training crops.
         digest = hashlib.sha256(f"mri25d_v1:{self.seed}:{idx}".encode("utf-8")).digest()
         seed_u64 = int.from_bytes(digest[:8], "little")
         return np.random.default_rng(seed_u64)
@@ -72,17 +73,14 @@ class MRITrainDataset(Dataset):
         sid = self.subjects[int(rng.integers(0, len(self.subjects)))]
         n_slices = self.slice_counts[sid]
         z = int(rng.integers(0, n_slices))
-        z_prev = max(0, z - 1)
-        z_next = min(n_slices - 1, z + 1)
 
         grp = self._file()["subjects"][sid]
         hr_u16 = grp["hr"][z]
         lr_ds = grp[self.lr_key]
-        # Avoid fancy duplicate indexing error in h5py by reading individual indices
-        lr_stack_u16 = np.stack([lr_ds[z_prev], lr_ds[z], lr_ds[z_next]], axis=0)
+        lr_slice_u16 = lr_ds[z][None, ...]
 
         hr = _u16_to_f32(hr_u16)
-        lr = _u16_to_f32(lr_stack_u16)
+        lr = _u16_to_f32(lr_slice_u16)
 
         _, lh, lw = lr.shape
         max_y = lh - self.lr_patch
@@ -148,7 +146,7 @@ class UpdateBatchSampler(Sampler[list[int]]):
 class MRIEvalDataset(Dataset):
     """Full-resolution slice dataset for validation and test evaluation."""
 
-    def __init__(self, h5_path: str | Path, split: str = "val", degradation: str = "kspace") -> None:
+    def __init__(self, h5_path: str | Path, split: str = "val", degradation: str = "bicubic") -> None:
         self.h5_path = str(h5_path)
         self.split = split
         self.lr_key = f"lr_{degradation}"
@@ -181,10 +179,8 @@ class MRIEvalDataset(Dataset):
     def __getitem__(self, idx: int) -> dict:
         sid, site, z, n_slices, _ = self.items[idx]
         grp = self._file()["subjects"][sid]
-        z_prev = max(0, z - 1)
-        z_next = min(n_slices - 1, z + 1)
         lr_ds = grp[self.lr_key]
-        lr_stack = np.stack([lr_ds[z_prev], lr_ds[z], lr_ds[z_next]], axis=0)
+        lr_slice = lr_ds[z][None, ...]
         hr = _u16_to_f32(grp["hr"][z])[None, :, :]
         roi = grp["roi_boxes"][z].astype(np.int32)
         orig_idx = int(grp["orig_indices"][z])
@@ -193,7 +189,7 @@ class MRIEvalDataset(Dataset):
             "site": site,
             "slice_idx": z,
             "orig_idx": orig_idx,
-            "lr": torch.from_numpy(np.ascontiguousarray(_u16_to_f32(lr_stack))),
+            "lr": torch.from_numpy(np.ascontiguousarray(_u16_to_f32(lr_slice))),
             "hr": torch.from_numpy(np.ascontiguousarray(hr)),
             "roi": torch.from_numpy(roi),
         }

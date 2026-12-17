@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 from local_sr.inference import SRRunner
 from local_sr.model_arch import MSRResNet
-from training.mri_sr.models import MSRResNet25D, UNetDiscriminatorSN
+from training.mri_sr.models import MSRResNetMRI
 
 
 def count_macs_flops(model: nn.Module, input_shape: tuple[int, ...]) -> dict[str, float]:
@@ -165,27 +165,12 @@ def main() -> None:
         if device == "cuda":
             torch.cuda.empty_cache()
 
-    # 3. MRI 2.5D MSRResNet25D at 64x64 (FP32 and BF16)
-    m_mri = MSRResNet25D(3, 1, 64, 16, 4).to(device).eval()
-    x_mri = torch.rand(1, 3, 64, 64, device=device)
-    for use_bf16, tag in [(False, "fp32"), (True, "bf16")]:
-        if use_bf16 and (device != "cuda" or not torch.cuda.is_bf16_supported()):
-            continue
-        def run_mri(model=m_mri, image=x_mri):
-            with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                return model(image)
-        res_mri = bench_callable(run_mri, device, args.warmup, args.repeats)
-        latency_rows.append({"method": "srresnet_mri_25d", "device": device, "mode": f"full_{tag}", "lr_hw": [64, 64], **res_mri})
-    del m_mri, x_mri
-    if device == "cuda":
-        torch.cuda.empty_cache()
 
     # 4. Exact MACs / GFLOPs
     flops_table = []
     for name, ctor, shapes in [
         ("MSRResNet_3ch_16_64", lambda: MSRResNet(3, 3, 64, 16, 4), [(1, 3, 64, 64), (1, 3, 128, 128), (1, 3, 256, 256)]),
-        ("MSRResNet25D_3to1_16_64", lambda: MSRResNet25D(3, 1, 64, 16, 4), [(1, 3, 64, 64), (1, 3, 128, 128)]),
-        ("UNetDiscriminatorSN_1ch", lambda: UNetDiscriminatorSN(1, 64), [(1, 1, 128, 128)]),
+        ("MSRResNetMRI_1to1_16_64", lambda: MSRResNetMRI(1, 1, 64, 16, 4), [(1, 1, 64, 64), (1, 1, 128, 128)]),
     ]:
         for sh in shapes:
             stats = count_macs_flops(ctor(), sh)

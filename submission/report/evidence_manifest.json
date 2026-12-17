@@ -5,7 +5,7 @@
     "display_name": "SRGAN-Face",
     "step": 50000,
     "run_id": "45341c03c2e84c50ca440e91",
-    "test_report": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/final_report.json",
+    "test_report": "submission/results/face50k/final_report.json",
     "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
   },
   "panel_layouts": [
@@ -92,689 +92,802 @@
   },
   "sources": [
     {
-      "path": "submission/report/figures/srgan_reference_generator.jpg",
-      "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
-      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 upper panel; original embedded JPEG",
-      "original_path": "docs/research/sources/report_figures/ledig2017_generator.jpg"
+      "path": "local_sr/LICENSE.BasicSR.txt",
+      "sha256": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415"
     },
     {
-      "path": "submission/report/figures/srgan_reference_discriminator.jpg",
-      "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
-      "role": "Ledig et al., arXiv:1609.04802v5, Figure 4 lower panel; original embedded JPEG",
-      "original_path": "docs/research/sources/report_figures/ledig2017_discriminator.jpg"
+      "path": "local_sr/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "docs/research/sources/report_figures/srgan_1609.04802v5.pdf",
-      "sha256": "fb9d65733d75e8332672f06f994fa023082eac50622ec46f62cafcff14a8bc0a",
-      "role": "Downloaded original paper; embedded image source, PDF page 5"
+      "path": "local_sr/__main__.py",
+      "sha256": "97e9838d9766a7e6164e0ab21a87c23b3ec0bda6a828311699f7d9b237c8fb89"
+    },
+    {
+      "path": "local_sr/app.py",
+      "sha256": "8e2f242e95c571d154363e0cd46c0c7caa4f34fc1af3717e466ed85f9f076421"
+    },
+    {
+      "path": "local_sr/inference.py",
+      "sha256": "2c86c2a0a8a47bcdc6ad97fa58bdd01e24a04d7c87bf71963eb76277a87cc8af"
     },
     {
       "path": "local_sr/model_arch.py",
-      "sha256": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
-      "role": "Actual Modified SRResNet architecture for comparison table",
-      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
+      "sha256": "0406dc2c137f14eec403348ebdf28dee2ea2f098eb23e3a0368897d23da84e9d"
     },
     {
-      "path": "outputs/runs/srgan/d9b48f45ab3d4f64a938b5694b42e2f6/sessions/20261125T171208Z_u0400000/payload/source_models.py",
-      "sha256": "13fb936c4533f495e3a307d9942353d351f36c9858dcbbcd2f250c1e1188ba9b",
-      "role": "Executed discriminator/VGG architecture for comparison table",
-      "original_path": "submission/source/training_executed/srgan/source_models.py"
-    },
-    {
-      "path": "submission/results/evaluation/quality_summary.json",
-      "sha256": "7164eda6faecc0c9bfc9df62a58b16bbe322da96b28332c5feac3fe169f75fba",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "submission/results/evaluation/benchmark_summary.json",
-      "sha256": "5cbe641d6e43455500d9765e0a02e7f6a1fcacbaa3eac97db26e2d9e00f2ec2e",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "submission/results/srresnet/config.json",
-      "sha256": "6d3767d25854a49f2b1e1f347003045306a07d871f416ffe7a78e9e92f96665d",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "submission/results/srgan/config.json",
-      "sha256": "50d9efd5452b5efcb19c06e255f3d490f7058b6b6c0751b072491a0be6dfd1e6",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "training/face_sr/config.json",
-      "sha256": "c5c34efd24f1e278bbb88d4150e98d2e6cfe828d4ac28b6a55bc58bbfad34c32",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "training/face_sr/face_workflow.py",
-      "sha256": "819449f4563f84d11cbff47239bd4b58cbd6a0cab1a299f8b6b64429cf3bf234",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "training/face_sr/face_models.py",
-      "sha256": "022ca161c85f3c4396c90650a8849fd9d28ca2338ef33369f7acbfd93bb5fd9b",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "training/face_sr/continue_50k/config.json",
-      "sha256": "fd21585e5749f13e4ff165a4fa2b841ae4a66a07d501c61a85fd80c55e6e8006",
-      "role": "Reported metric, configuration, or implementation evidence",
-      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/source/policy.py",
-      "sha256": "387db1ece5c6866af7b189898975e61c304b3626fa1058416f982f35d8c0c2c4",
-      "role": "Reported metric, configuration, or implementation evidence",
-      "original_path": "training/face_sr/continue_50k/policy.py"
-    },
-    {
-      "path": "training/face_sr/continue_50k/continuation.py",
-      "sha256": "bc7b3e0623e851ff89c2fea87ccff740260621f62e89ceb3a27e7ee29791c71e",
-      "role": "Reported metric, configuration, or implementation evidence",
-      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/manifest.json",
-      "sha256": "f2603a4259319b1333be08df5094e46aa58a00dfb2a6e917a6d785fde7926735",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "outputs/local_web_checks/face50k_20261213T170406Z/summary.json",
-      "sha256": "87bfb5fd840b491c1e29e8fcc438b9534fa6983ce4abcb5fd11f086e09eae399",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "outputs/local_web_validation/face50k_default_20261214/browser.json",
-      "sha256": "bbccd7121f57c9b0484f51629e837b49b937e6e699e17e8f242294f57347a291",
-      "role": "Reported metric, configuration, or implementation evidence"
-    },
-    {
-      "path": "submission/results/evaluation/figures/training_quality_curves.png",
-      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb",
-      "role": "Recorded baseline internal-50 learning curves"
-    },
-    {
-      "path": "submission/results/evaluation/figures/training_loss_lr.png",
-      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238",
-      "role": "Recorded baseline internal-50 learning curves"
-    },
-    {
-      "path": "submission/results/srresnet/history.json",
-      "sha256": "d429483355dbce1d2988e10f6a4c2944bc66b54be33d578136fc525c4717802e",
-      "role": "Original recorded training/validation history; report chart layout only"
-    },
-    {
-      "path": "submission/results/srgan/history.json",
-      "sha256": "bfdf74575bc6794f26330c4ff6b28832cb2bf9d6e8b8964e8cb5cc95971bce08",
-      "role": "Original recorded training/validation history; report chart layout only"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0801/input.png",
-      "sha256": "ae82bc806780bd7b96454360c31284587a1b93cb3713763f521c8c0f7ca6177a",
-      "role": "Official validation 0801, stored input center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0801/bicubic.png",
-      "sha256": "6c042adf1688e7c1ebcdd07fa53aa94420a58245bdce045dcad4c44c6c684789",
-      "role": "Official validation 0801, stored bicubic center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0801/srresnet.png",
-      "sha256": "e0b891252f8ea4fae5e31636bf9299c3134bd8e876e47de9204a4367fcedf7c1",
-      "role": "Official validation 0801, stored srresnet center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0801/srgan.png",
-      "sha256": "1bbf0e2049abbd34e5e832db7d709ba78c8522b54eb49b19f5a9b3b0c916dffe",
-      "role": "Official validation 0801, stored srgan center crop"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_previews/0801.png",
-      "sha256": "a18a50e46f6e54c2607fcdc8992afbf1db8c267519b738eb941a5807e62127c1",
-      "role": "Official validation 0801, stored srgan_face50k center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0801/hr.png",
-      "sha256": "5daf0de0a44ee75f91fd75368fbf40116ef27923af725f7e314d156627b694d2",
-      "role": "Official validation 0801, stored hr center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0860/input.png",
-      "sha256": "0dd9ff98d5f048566195e9c74170c1d7edeb704db9c40cf2372ee7f5b46d6c01",
-      "role": "Official validation 0860, stored input center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0860/bicubic.png",
-      "sha256": "6ef512c11a27f023cf137e2637b9af0511789f8adb07f68fa85dcc3779164e1f",
-      "role": "Official validation 0860, stored bicubic center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0860/srresnet.png",
-      "sha256": "3dce47cfdbce688c3f608e2cc70ed5ae753df7d83ac175b83788a5021ac1c9d4",
-      "role": "Official validation 0860, stored srresnet center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0860/srgan.png",
-      "sha256": "3b386a79921bf02a485b43dac2414003853f33962a8cd5066558430bc839e916",
-      "role": "Official validation 0860, stored srgan center crop"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_previews/0860.png",
-      "sha256": "6c63c21189c979cde595365310c7f8b1f4a26a39fe31c192fa49cafe0029e8e1",
-      "role": "Official validation 0860, stored srgan_face50k center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0860/hr.png",
-      "sha256": "4d826768b07a588c5685c5793fd487008a506dab9e00c8f1391c30005c103f6b",
-      "role": "Official validation 0860, stored hr center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0900/input.png",
-      "sha256": "6a2d39061da288bdbe9ff0e17b2cf4c658eb33cf271c61fd9083a6ee7605eae1",
-      "role": "Official validation 0900, stored input center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0900/bicubic.png",
-      "sha256": "c8adaabfa4368a41836c39e7ed0815af03da30c14b9ecbca995e90d99f4382eb",
-      "role": "Official validation 0900, stored bicubic center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0900/srresnet.png",
-      "sha256": "bfcaa537fe110ee46ea7a66c757323d01854ab27f05ad5e6c0e2922616205dd7",
-      "role": "Official validation 0900, stored srresnet center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0900/srgan.png",
-      "sha256": "48ece8018ed931d58e5d01f771292439643375366397772c25dac044360e1e99",
-      "role": "Official validation 0900, stored srgan center crop"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_previews/0900.png",
-      "sha256": "5dad80b2cfce37cc1d9b05b23870d182b32c7c54779527bd2a73116995a70c4c",
-      "role": "Official validation 0900, stored srgan_face50k center crop"
-    },
-    {
-      "path": "submission/results/evaluation/previews/0900/hr.png",
-      "sha256": "52da8698a27e20cfaea2b3c3f526c0aa4dd772208f5a96445df2285482cb2bd4",
-      "role": "Official validation 0900, stored hr center crop"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_previews/summary.json",
-      "sha256": "696d830ceddca3cf80af78dc7e99ad634c3d945f8af4fa45d57911503637b481",
-      "role": "SRGAN-Face DIV2K crop coordinates, hashes and inference configuration"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.json",
-      "sha256": "f0a8a3a1059748a368f51ae999423fadc353e15601c657c0b0dd7567c5ebe565",
-      "role": "Common RTX 2050 benchmark of deployment checkpoints"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.csv",
-      "sha256": "7bbb333ab9c888af99a483dc97e1e4540a0f9411a8bd359ab47b2159d5f707dc",
-      "role": "Common RTX 2050 benchmark of deployment checkpoints"
-    },
-    {
-      "path": "submission/results/evaluation/face50k_benchmark/benchmark_samples.csv",
-      "sha256": "4d2b35030719f7033f456a2ea941c2029e4d40f1fe6107f62f573d60f4508085",
-      "role": "Common RTX 2050 benchmark of deployment checkpoints"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65000_lr12.png",
-      "sha256": "8c4aa8844d74366ebd71fa46bbde4da542fe0cdc8f387ca79015062e19e06789",
-      "role": "Saved FFHQ test comparison 65000, selected50k; image-only crops, separate labels"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65017_lr16.png",
-      "sha256": "72dbe5fb551ca32848caa143f8045f99ac094ac4a109c95654117eb3af67ffcf",
-      "role": "Saved FFHQ test comparison 65017, selected50k; image-only crops, separate labels"
-    },
-    {
-      "path": "outputs/local_web_validation/face50k_default_20261214/browser.png",
-      "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15",
-      "role": "Current functional UI screenshot with API fixtures; NOT quality evidence"
-    },
-    {
-      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/input.png",
-      "sha256": "16f325a737635a09eb6fe41dd74fcc18543d5a37aa8fa9158c998fb2e472b944",
-      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
-    },
-    {
-      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/srgan.png",
-      "sha256": "450c90c96c6a7a2e653ef28045b849a9afd201606e7e8e79f5640fcc2001fe34",
-      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
-    },
-    {
-      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/srgan_face50k.png",
-      "sha256": "de98ff4dd9a31c89f513ce5ea68bcbaffec354dd47575a43d97756e6c1facb25",
-      "role": "Recorded current50k HTTP output; DIV2K0518 training crop; no matched HR in job"
-    },
-    {
-      "path": "outputs/local_web_checks/face50k_20261213T170406Z/edaf6baa672c406a8a1599a4faa6f691/metadata.json",
-      "sha256": "12d8ec055da12b5501cc5227f6c422f84669e2b5d5a7ac8409dcc7d7781a188c",
-      "role": "Recorded real HTTP job provenance, not a new inference"
-    },
-    {
-      "path": "tools/check_face50k_web.py",
-      "sha256": "49eafa6dcf50b4b2ca68ba70a8b7fc6c5506ede96e13790bae90371bf2904697",
-      "role": "Application crop provenance; script not executed for report",
-      "git_revision": "4d187ba42ba2e0e75bd25c81a9927fdbcfd4a58a"
-    },
-    {
-      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/baseline_validation/complete.json",
-      "sha256": "828b8959b3927d5a35aad08ee6c183c24b3f6d59fd9dbc209228141bd843ddcd",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0005000/complete.json",
-      "sha256": "5caf8627a56487a291e47def3697362ceaf647da6571a5686a5f7ddceec72938",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0010000/complete.json",
-      "sha256": "8a4063e938704521e19f83454fe5c96a78a02b6f39f693b83d6a3c7e3606bd94",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0015000/complete.json",
-      "sha256": "1f001b778f46779adafb58f4d19dd4a44afd7a70ebcef835c96b1fa86b9ffcd3",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/fb0a02ab3aa6650fac5fd67c/sessions/intake_20261212T013541Z_4cde5256/payload/evaluation/update_0020000/complete.json",
-      "sha256": "f8572ae8925167c209f6928af4597e4932a1a06c835cf4e82ed0fb222d27ca5a",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0025000/complete.json",
-      "sha256": "baa81bcee16678c5a0811d466235298d100555a2502d146a55164982d984eb2e",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0030000/complete.json",
-      "sha256": "fcc4f2a922e1de26d1ab6b4d6af64e41d581701388bbc0e5963bcc9fe675df21",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0035000/complete.json",
-      "sha256": "d74c597cef3459f920ff07659478e49c71183320b92a2057c9cb0874293d58ef",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0040000/complete.json",
-      "sha256": "a455e598398f9bcf703f96482f862274933cdd728749e046179052d40926575e",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0045000/complete.json",
-      "sha256": "952d80ddf9bd2bc99bcc947bd4d6eb4cc92390a0eb71089e1a9dd62068bfdb10",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/update_0050000/complete.json",
-      "sha256": "f82ea166bb56b107436b5110b8ece0b31af7e414ba5c3bfd7731e7caa0844c75",
-      "role": "Recorded face/natural validation metrics; no re-evaluation"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/final_report.json",
-      "sha256": "b9c3c53ec9aa89064391cf4e6cf836864790ad592167f2f6e62d2b68c9457dcd",
-      "role": "Completed selected50k final test; selection uses validation only"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/analysis.json",
-      "sha256": "ba69be0c13ca0028b775a0bf3a507f8dd9cbc7026810363043000f6d8d24abf1",
-      "role": "Prior intake audit of CSV means, selection, hashes and checkpoints"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/complete.json",
-      "sha256": "2181052166a876af3b4d1b36416553d005965d6876294d850c669f23ca5c66a6",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/face_per_case.csv",
-      "sha256": "d7970760c9d91c904febd55f86f3b78ca82ac4ab9eb28809451fe92c4061d02e",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/baseline_final_test/natural_per_image.csv",
-      "sha256": "a24192cfa816b4e89acc915d8c0768323eaf5a63f19676ea69405ddac7510859",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/complete.json",
-      "sha256": "e9cf0d275cb20f7da2ec056436823c42c9d038c0054834b44bfd9ae3e40ca450",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/face_per_case.csv",
-      "sha256": "e9fbc368adf6907bb643fa28b3ad40d3dcf91648311692c4878b8ce2d7225b43",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/natural_per_image.csv",
-      "sha256": "e8c301f572dc37566c95d4137e642f0802066186854cf143818602f202ac18ea",
-      "role": "Existing final evaluation data; no model execution"
-    },
-    {
-      "path": "training/mri_sr/models.py",
-      "sha256": "a6fac09ed5e39e6d748447830969c26a75641ee2827cef69d0d37d5c42728d54",
-      "role": "Implemented 2.5D generator and spectral-normalized discriminator"
-    },
-    {
-      "path": "submission/results/mri/summary.json",
-      "sha256": "9f5c83c7c6936181c3dc9328e4783803b21c1f0e69ad5b8b7603fd05ecdcc371",
-      "role": "Held-out MRI point estimates and pooled confidence intervals"
-    },
-    {
-      "path": "submission/results/mri/ablation_2d_vs_25d.json",
-      "sha256": "02aafdcf41802341e6fff108330a80616c0c7a120e5aa1216b54337a3f686279",
-      "role": "Matched single-slice and three-slice MRI evaluation"
-    },
-    {
-      "path": "submission/report/draw_domain_architectures.py",
-      "sha256": "8a36acf4623788de7cd2a8abe5f625c9a233d95979c827910b15e20bca8e4e57",
-      "role": "Vector diagrams for training, MRI architecture, and local inference, with thumbnails cropped from recorded report panels."
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65005_lr16.png",
-      "sha256": "423aeef184183daed4b7d66b5198b9076c268456fc3ce5cb0bd5880be307c1f7",
-      "role": "Saved FFHQ test comparison 65005, selected50k; image-only crops, separate labels"
-    },
-    {
-      "path": "submission/results/mri/ablation_vgg_vs_gan.json",
-      "sha256": "67c66cf0b2afc3fac1b108a4e8e021bc1783f560c919939fb998391be96b0b70",
-      "role": "MRI Stage II loss ablation: test protocol, configurations, subject-macro scores, individual-method intervals, and scores by study site."
-    },
-    {
-      "path": "training/mri_sr/train_srgan.py",
-      "sha256": "d674d08145812b9c7387e20d5a4f127389584d780dfc89aedace7ab312b6e81d",
-      "role": "MRI Stage II implementation with independently configurable VGG and adversarial weights."
-    },
-    {
-      "path": "submission/results/web/report_demo.json",
-      "sha256": "b1f6f508e745ff27ed4cd284ec615b3e1a97eceeb617b6bd31dc54835227524a",
-      "role": "Local browser demonstration using SRGAN-Face with real inference and a verified PNG download."
-    },
-    {
-      "path": "submission/results/web/mri_report_demo.json",
-      "sha256": "5cc0d6bb34f0108d45de3b01bedf3946428133a51bacf302aa7d3399358fe267",
-      "role": "Real MRI application demo with SRResNet-MRI and PNG download."
-    },
-    {
-      "path": "submission/results/web/service_latency.json",
-      "sha256": "7977158a6589d6c0518c3d8e66e9c3240a457ff338456500570c1ce3d58df983",
-      "role": "Actual warm upload-to-PNG HTTP measurement."
-    },
-    {
-      "path": "tools/benchmark_service.py",
-      "sha256": "ba2f4e0de800341e8ec99cbe831e165b0a7fa8452e0025b388361c7e746e9f9e",
-      "role": "Reproducible local HTTP benchmark."
-    },
-    {
-      "path": "submission/results/evaluation/div2k_qualitative.json",
-      "sha256": "908c970622918a952cbda6e65217e94b08e79a346f369cd473bb4611e46e4014",
-      "role": "Held-out crop coordinates, input/model hashes and local inference evidence."
-    },
-    {
-      "path": "submission/results/face50k/feedback_case_statistics.json",
-      "sha256": "d3c78581f88b3f1eac692a36c3b3d2557a0d356e9ba8eb708a7327cb96724980",
-      "role": "Detector coverage, failures, paired NME directions and selected failure preview."
-    },
-    {
-      "path": "submission/report/make_feedback_figures.py",
-      "sha256": "0f0e49798992852996aeddeeaf053397a23bfdae5bb677e085b840db01bc3588",
-      "role": "Natural and face figure generation and evaluation record extraction."
-    },
-    {
-      "path": "submission/results/mri/srgan_history.json",
-      "sha256": "e67d33119e8c4ccee78d317763bd1b8f5ecd342ba8a3489575362009b58f5d4c",
-      "role": "MRI Stage II validation history; validation slice count and SSIM floor."
-    },
-    {
-      "path": "submission/results/mri/srresnet_history.json",
-      "sha256": "486931b420488d4206ab6a03529eb8a37698e16e63f727fb69f41a906981e0e2",
-      "role": "MRI Stage I validation history; validation slice count."
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/selection_0050000.json",
-      "sha256": "bfd3f00391fc39baec648519a1958ea119cca9cfb39fa9619b8a651bb6c23520",
-      "role": "Selected face candidate 50k and accepted guards."
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/parent20k_final_test/complete.json",
-      "sha256": "560bc78d10610d7bb79943045a7d3d5c241972c4e30997ce7ba11d8fa53d6aee",
-      "role": "Saved heatmap 20k final test summary."
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/parent20k_final_test/face_per_case.csv",
-      "sha256": "07859796e41d5c712d94a4e8274a391a732621c4668fcd2ddeeae754534b1578",
-      "role": "Saved equal-budget heatmap 20k per-face scores."
-    },
-    {
-      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65040_lr12.png",
-      "sha256": "8fef6ea6bd540b9aa989c58c79b35fef44a17caef0f0049af002d00712753227",
-      "role": "Measured failure case selected from fixed preview set."
-    },
-    {
-      "path": "submission/results/face50k/feedback_paired_analysis.json",
-      "sha256": "56804a7d96a718cecc08a00e54132884f89bf188550f54bd95ae736be538a461",
-      "role": "Stratified paired bootstrap and detector counts, 5000 fixed test faces."
-    },
-    {
-      "path": "submission/report/analyze_face_feedback.py",
-      "sha256": "acd001088d3f996bb6455af184be35de084bd592577ad5284c86b424fe1113a7",
-      "role": "Reproducible paired face analysis."
-    },
-    {
-      "path": "training/mri_sr/evaluate_feedback.py",
-      "sha256": "4b2a905a33e6e33c19fb999ab316dfd9ef681f7471582e7d7a6d1e7d1720bf70",
-      "role": "Matched Stage II endpoint and MRI adverse-case evaluation (requires original IXI HDF5; not run)."
-    },
-    {
-      "path": "submission/results/web/service_latency_all_models.json",
-      "sha256": "4c2e33978212f82c49f97e6480e028f693c3d10fa042f1ee035afdf71b3f55ab",
-      "role": "Five-model warm HTTP service measurement (50 timed requests)."
-    },
-    {
-      "path": "tools/run_completion_job.py",
-      "sha256": "73190266851050d2befdc4401288f97b22f6d33d46934d8147c7e5b0772a2d4f",
-      "role": "Completion-only task launcher."
-    },
-    {
-      "path": "submission/report/freeze_source_snapshot.py",
-      "sha256": "7227ecd8960208bfb1603720254044e6c0a52fd71e69085561044213699f5405",
-      "role": "Content-addressed source receipt."
-    },
-    {
-      "path": "training/mri_sr/metrics.py",
-      "sha256": "9b4a61a781ba6a00e6eadf414e27eb206dd7a20b00e2e9993ff54af8d3249360",
-      "role": "MRI evaluation metric protocol and original float inference, including ROI PSNR."
-    },
-    {
-      "path": "tools/run_face_ablation.py",
-      "sha256": "a763d685ac0eebdfaf71b1af88b90d9a25e7d765d36e14b32b63c83fd0f80ac6",
-      "role": "Archived control checkpoint and matched face test evaluator."
-    },
-    {
-      "path": "tests/test_mri_feedback_roi.py",
-      "sha256": "8a444a8c54e7ed2bca6aef6b42c048189b4e80c5b8c5392278acfec677f95b1e",
-      "role": "Unit tests for exact foreground ROI evaluation and checkpoint endpoint validation."
+      "path": "local_sr/reference.py",
+      "sha256": "0e6ccaa74358b230ea15a89087bdcf3d7fefebc0138b3f25b1806a8176ae6efc"
     },
     {
       "path": "local_sr/static/app.js",
-      "sha256": "9a71c1263bde320e039bade21169242297f04d57ad9adbfcbc76906ed81cbd36",
-      "role": "Domain-specific browser selection and defaults."
+      "sha256": "9d8eda723f3b8716fa2743feff0e527727600d7d185e0c0a572608ec2c7ded3a"
+    },
+    {
+      "path": "local_sr/static/assets/div2k_0518_crop.png",
+      "sha256": "16f325a737635a09eb6fe41dd74fcc18543d5a37aa8fa9158c998fb2e472b944"
+    },
+    {
+      "path": "local_sr/static/assets/div2k_0518_crop.provenance.json",
+      "sha256": "0648e42948156ea7c70097f2829b13020c115bcafa374016dc346d2d273192a5"
+    },
+    {
+      "path": "local_sr/static/assets/ixi_t1_sample_hr.png",
+      "sha256": "c7863d62a447428bc739abd66b7444f921a7f8fd19f4d2a3e100bfd3ba6b9ee2"
+    },
+    {
+      "path": "local_sr/static/assets/ixi_t1_sample_lr.png",
+      "sha256": "c2a6400e5266c9166d6f07e63c78b6afd119ee822a78e83003938bb62a8de733"
+    },
+    {
+      "path": "local_sr/static/before_after.js",
+      "sha256": "88c476d5f1d85dd52b236741e0fbeeb1b40ff045d10e632211e0451583d41ce6"
+    },
+    {
+      "path": "local_sr/static/favicon.ico",
+      "sha256": "7461f8b319495afddea8bfb4088fd3f938ab191c6d5bc5c072b99bf23d8daf3e"
     },
     {
       "path": "local_sr/static/index.html",
-      "sha256": "38e66b5abd5edfd387f585b1202f65b2f5ed3e52bf28b3c3a537397765e740d7",
-      "role": "Disjoint Natural/MRI method options and descriptions."
+      "sha256": "2d7f76797bb293a1edbe1654c8f0c2bb6338493165c3c6783a1a6b05c39d4cc3"
     },
     {
       "path": "local_sr/static/style.css",
-      "sha256": "4f12dee543310db0eb7bcb534b86c57242f860ec4449125ff632fe8966781f14",
-      "role": "Domain-only hidden controls and responsive styling."
+      "sha256": "4f12dee543310db0eb7bcb534b86c57242f860ec4449125ff632fe8966781f14"
     },
     {
-      "path": "README.md",
-      "sha256": "c32952f687d4acbdfc5ee95fed5f985711bb2de99458c524b50f726c4fa69013",
-      "role": "Project model selection documentation."
+      "path": "models/README.md",
+      "sha256": "215f72cc1a4b80abec31d0e262b8f8aa3a567443f226deeb7315b433a0854213"
     },
     {
-      "path": "docs/LOCAL_WEB.md",
-      "sha256": "5aaa2cdf8f62734c0870014d3d3137ccb23dccae6e7a8386cbad8d7ebb2bc410",
-      "role": "Domain-specific app choices and defaults."
+      "path": "models/manifest.json",
+      "sha256": "502d762d2b6f04f006e645853970367ab52cebeae7a08cd014557a445a7a20f0"
     },
     {
-      "path": "submission/results/web/mri_default_ui.jpg",
-      "sha256": "1b4531c8362dbe37fd3db3ab90889c20fd08e329eec1de549b00728c91fe8997",
-      "role": "Original browser capture of updated MRI selector."
+      "path": "models/srgan_best145k.pt",
+      "sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
     },
     {
-      "path": "submission/results/web/mri_default_output.png",
-      "sha256": "93fc8240148aafe2f3a33ffc2c53171c3c0644f21b89fb05c448eef15b20e01c",
-      "role": "Actual downloadable MRI default PNG from recorded job."
+      "path": "models/srgan_face50k.pt",
+      "sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
     },
     {
-      "path": "tests/test_local_sr_domain_menu.py",
-      "sha256": "868dd7315926ca44c86bcc306270e349c68d9928b514aca30f9d98a20589809d",
-      "role": "Regression tests for disjoint browser model lists."
+      "path": "models/srresnet_best995k.pt",
+      "sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
+    },
+    {
+      "path": "models/srresnet_mri_2d.pt",
+      "sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+    },
+    {
+      "path": "submission/results/evaluation/benchmark_samples.csv",
+      "sha256": "a6e9b4d136222d202961c9d1b7623a6c8caa748a71a718ad779ace1ed81c883d"
+    },
+    {
+      "path": "submission/results/evaluation/benchmark_summary.csv",
+      "sha256": "ddf3e0fcfa9a8ecc7025b9938c60afde31786b9359334166007e52c5b7082b70"
+    },
+    {
+      "path": "submission/results/evaluation/benchmark_summary.json",
+      "sha256": "5cbe641d6e43455500d9765e0a02e7f6a1fcacbaa3eac97db26e2d9e00f2ec2e"
+    },
+    {
+      "path": "submission/results/evaluation/div2k_qualitative.json",
+      "sha256": "908c970622918a952cbda6e65217e94b08e79a346f369cd473bb4611e46e4014"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_samples.csv",
+      "sha256": "4d2b35030719f7033f456a2ea941c2029e4d40f1fe6107f62f573d60f4508085"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.csv",
+      "sha256": "7bbb333ab9c888af99a483dc97e1e4540a0f9411a8bd359ab47b2159d5f707dc"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_benchmark/benchmark_summary.json",
+      "sha256": "f0a8a3a1059748a368f51ae999423fadc353e15601c657c0b0dd7567c5ebe565"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/0801.png",
+      "sha256": "a18a50e46f6e54c2607fcdc8992afbf1db8c267519b738eb941a5807e62127c1"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/0860.png",
+      "sha256": "6c63c21189c979cde595365310c7f8b1f4a26a39fe31c192fa49cafe0029e8e1"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/0900.png",
+      "sha256": "5dad80b2cfce37cc1d9b05b23870d182b32c7c54779527bd2a73116995a70c4c"
+    },
+    {
+      "path": "submission/results/evaluation/face50k_previews/summary.json",
+      "sha256": "696d830ceddca3cf80af78dc7e99ad634c3d945f8af4fa45d57911503637b481"
+    },
+    {
+      "path": "submission/results/evaluation/figures/official_validation_comparison.png",
+      "sha256": "e6504ba4c92d3c2bbab6b6f9a698a3919d26bcb675d50220505821d6ada4ca4e"
+    },
+    {
+      "path": "submission/results/evaluation/figures/official_validation_comparison.svg",
+      "sha256": "e2a46040cf30484f63598a4c36e7bcc037b6728aa7faa54c04d1900cfb9c1ca7"
+    },
+    {
+      "path": "submission/results/evaluation/figures/provenance.json",
+      "sha256": "084805bbdc1e8774c5f2487ad147f6acc2acf91fe056cd1d1f6193a300e1ce61"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_curve_data.csv",
+      "sha256": "2c0b1576d303da621b8d66a3f928a25418c459342466e77120cc560cced566be"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_loss_lr.png",
+      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_loss_lr.svg",
+      "sha256": "8a0b44c5abb0f3c5d2878c942669874f1ac2f46e75aee628adaf4055bfe0e707"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_quality_curves.png",
+      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb"
+    },
+    {
+      "path": "submission/results/evaluation/figures/training_quality_curves.svg",
+      "sha256": "c038deb28d9ea6498e83fb347842ab6c133c177617bca10a9859ddc61515b375"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/bicubic.png",
+      "sha256": "6c042adf1688e7c1ebcdd07fa53aa94420a58245bdce045dcad4c44c6c684789"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/comparison.png",
+      "sha256": "9d8940e2701d0f1016e5a68f91a5c72cd924154b2bef0cf29bd795d98fd53751"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/crop.json",
+      "sha256": "ac86872624c66905aadfbf466ceb0d45ba0f8804e465b1f8049bf4455cd5c016"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/hr.png",
+      "sha256": "5daf0de0a44ee75f91fd75368fbf40116ef27923af725f7e314d156627b694d2"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/input.png",
+      "sha256": "ae82bc806780bd7b96454360c31284587a1b93cb3713763f521c8c0f7ca6177a"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/srgan.png",
+      "sha256": "1bbf0e2049abbd34e5e832db7d709ba78c8522b54eb49b19f5a9b3b0c916dffe"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0801/srresnet.png",
+      "sha256": "e0b891252f8ea4fae5e31636bf9299c3134bd8e876e47de9204a4367fcedf7c1"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/bicubic.png",
+      "sha256": "6ef512c11a27f023cf137e2637b9af0511789f8adb07f68fa85dcc3779164e1f"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/comparison.png",
+      "sha256": "1870f4b809aea20ca5a9d07dca2b218e79e5d450365c1024d7f8d2a4a16bb0e6"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/crop.json",
+      "sha256": "9bd991d7db611842b503694e61caf0665d0871317da4dc89488ec72b03ce3659"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/hr.png",
+      "sha256": "4d826768b07a588c5685c5793fd487008a506dab9e00c8f1391c30005c103f6b"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/input.png",
+      "sha256": "0dd9ff98d5f048566195e9c74170c1d7edeb704db9c40cf2372ee7f5b46d6c01"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/srgan.png",
+      "sha256": "3b386a79921bf02a485b43dac2414003853f33962a8cd5066558430bc839e916"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0860/srresnet.png",
+      "sha256": "3dce47cfdbce688c3f608e2cc70ed5ae753df7d83ac175b83788a5021ac1c9d4"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/bicubic.png",
+      "sha256": "c8adaabfa4368a41836c39e7ed0815af03da30c14b9ecbca995e90d99f4382eb"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/comparison.png",
+      "sha256": "575061aeee3ca0049fccb41612d54e51708f1106e45e7cb14ada9e43d55ba79c"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/crop.json",
+      "sha256": "1175c3421de91407aa2b0cebac38223836aa99f42e0f753a2d1ff6f054bd9633"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/hr.png",
+      "sha256": "52da8698a27e20cfaea2b3c3f526c0aa4dd772208f5a96445df2285482cb2bd4"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/input.png",
+      "sha256": "6a2d39061da288bdbe9ff0e17b2cf4c658eb33cf271c61fd9083a6ee7605eae1"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/srgan.png",
+      "sha256": "48ece8018ed931d58e5d01f771292439643375366397772c25dac044360e1e99"
+    },
+    {
+      "path": "submission/results/evaluation/previews/0900/srresnet.png",
+      "sha256": "bfcaa537fe110ee46ea7a66c757323d01854ab27f05ad5e6c0e2922616205dd7"
+    },
+    {
+      "path": "submission/results/evaluation/quality_config.json",
+      "sha256": "c038e8ec7d6bcab074cb064503bba41e332c62afa24dfa4d094bc7d8de310def"
+    },
+    {
+      "path": "submission/results/evaluation/quality_per_image.csv",
+      "sha256": "718a7f4c042888b636fdf7ca68492953437f6d8f96329a8c728c522da591881f"
+    },
+    {
+      "path": "submission/results/evaluation/quality_summary.csv",
+      "sha256": "37a20998a859a37130ff1de36e651636800ef1c81236bdd6af9b9bc9fc0d0872"
+    },
+    {
+      "path": "submission/results/evaluation/quality_summary.json",
+      "sha256": "7164eda6faecc0c9bfc9df62a58b16bbe322da96b28332c5feac3fe169f75fba"
+    },
+    {
+      "path": "submission/results/evaluation/recorded_validation.csv",
+      "sha256": "b71ad238a65dc706e675551836e0be12bf3dd09acb2a0c6cb0bae89ffa09c397"
+    },
+    {
+      "path": "submission/results/evaluation/recorded_validation.json",
+      "sha256": "cb0b86b97188a35c742fc9f124cbc8ae7b6f1ffa54968ed565f214996b4cabb4"
+    },
+    {
+      "path": "submission/results/evaluation/rigorous_benchmark_rtx4090.json",
+      "sha256": "0084335c55c98091800a0734ef19bb9bb53e2b10db22e383a8ba48d7b21f5292"
+    },
+    {
+      "path": "submission/results/face50k/baseline_final_test/complete.json",
+      "sha256": "2181052166a876af3b4d1b36416553d005965d6876294d850c669f23ca5c66a6"
+    },
+    {
+      "path": "submission/results/face50k/baseline_final_test/face_per_case.csv",
+      "sha256": "d7970760c9d91c904febd55f86f3b78ca82ac4ab9eb28809451fe92c4061d02e"
+    },
+    {
+      "path": "submission/results/face50k/baseline_final_test/natural_per_image.csv",
+      "sha256": "a24192cfa816b4e89acc915d8c0768323eaf5a63f19676ea69405ddac7510859"
+    },
+    {
+      "path": "submission/results/face50k/best_final_test/complete.json",
+      "sha256": "e9cf0d275cb20f7da2ec056436823c42c9d038c0054834b44bfd9ae3e40ca450"
+    },
+    {
+      "path": "submission/results/face50k/best_final_test/face_per_case.csv",
+      "sha256": "e9fbc368adf6907bb643fa28b3ad40d3dcf91648311692c4878b8ce2d7225b43"
+    },
+    {
+      "path": "submission/results/face50k/best_final_test/natural_per_image.csv",
+      "sha256": "e8c301f572dc37566c95d4137e642f0802066186854cf143818602f202ac18ea"
+    },
+    {
+      "path": "submission/results/face50k/feedback_case_statistics.json",
+      "sha256": "d3c78581f88b3f1eac692a36c3b3d2557a0d356e9ba8eb708a7327cb96724980"
+    },
+    {
+      "path": "submission/results/face50k/feedback_paired_analysis.json",
+      "sha256": "56804a7d96a718cecc08a00e54132884f89bf188550f54bd95ae736be538a461"
+    },
+    {
+      "path": "submission/results/face50k/final_report.json",
+      "sha256": "b9c3c53ec9aa89064391cf4e6cf836864790ad592167f2f6e62d2b68c9457dcd"
+    },
+    {
+      "path": "submission/results/face_ablation/summary.json",
+      "sha256": "cdd1a3ed28eaa3ca763414dbeed6fb7c01211174af3862d9217494316f47ac25"
+    },
+    {
+      "path": "submission/results/metrics_summary.csv",
+      "sha256": "da99a45253aab8710187bb37218cc74deaf3afb3c870d5eb5662e4bef6d6e9c2"
+    },
+    {
+      "path": "submission/results/mri/cpu_runner.json",
+      "sha256": "e88f130c22294f4e617ed4cc8822bd511c1a534dd9d79d46dc5b36d38166f0f8"
+    },
+    {
+      "path": "submission/results/mri/crop_metrics.json",
+      "sha256": "3ec51ff80f85a955b5e542ad9d761bfb1a94c91c4dee6a15e95adc808707eada"
+    },
+    {
+      "path": "submission/results/mri/deployed/2d_single_per_slice.csv",
+      "sha256": "2d5d00a0b475261d5410f7548ac9d817ec1542644ccc21e3bbcdd4233f91393f"
+    },
+    {
+      "path": "submission/results/mri/deployed/2d_single_per_subject.csv",
+      "sha256": "eb359050bf6a589e753324b63ba809640e1996cbc26035164bfefe9eecbf93f2"
+    },
+    {
+      "path": "submission/results/mri/deployed/bicubic_per_slice.csv",
+      "sha256": "6afd180c513edb3752b6f01e602c853b4790e3097149f3a0de188ce5e9e2d3f4"
+    },
+    {
+      "path": "submission/results/mri/deployed/bicubic_per_subject.csv",
+      "sha256": "e634deca73d989996233ad8daab166be033db8876d157581bb8a39f2713a69c6"
+    },
+    {
+      "path": "submission/results/mri/deployed/deployed_summary.json",
+      "sha256": "26d6acbf80702eedb55cabd04f0dd6b357bea4e2561a1bbf06369750faa21910"
+    },
+    {
+      "path": "submission/results/mri/deployed/mri_2d_examples.png",
+      "sha256": "69c8efce3769ae682644bee9f0299a03f7f62bd84ab9b043bdaa74ce2bf04e00"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/config.json",
+      "sha256": "ab5f4d803afb16a09b0ded029ac45e2ada1ffbb307738bee352a1af70f632e2f"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/history.json",
+      "sha256": "9f1040cd0131faea7c0e19dd103b21b64403335f56c0617d81089d6b10c30148"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/init_provenance.json",
+      "sha256": "3d92814c22830e8f1fc682dc4cec3dc4da5b16ff69810288bb5f1c7543d55b16"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/per_subject_bicubic.csv",
+      "sha256": "f070a8e1386fe9a6bb37545553bae48975c8f98473b91edbfb9e65e3dd85a551"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/per_subject_kspace_zf.csv",
+      "sha256": "ced4bc9b97815ee13d3e4c2453814738a7ee9467d5363afd7cc2fc29217a9714"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/per_subject_srgan_div2k.csv",
+      "sha256": "61ce9b68291ea39225b6d0d44bb0b2fe6f2b10f849d2a7aeb5e91f0b6c1ddc3e"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/per_subject_srresnet_div2k.csv",
+      "sha256": "ac3f09195a95e19db565013570366f94f92bfecde5a63635f0a1b1135dc897f2"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/site_summary.csv",
+      "sha256": "130dccc6672dfcad764ce920054ad4a909b1551f7dd0dd7f9c4591262d75ee77"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/summary.json",
+      "sha256": "a97d87e8af1030517fba8dffaba5d469ace31f3a9e044d30076f4ddb0456c50a"
+    },
+    {
+      "path": "submission/results/mri/srresnet_2d/train_losses.jsonl",
+      "sha256": "89c1a9728f4ad78400f94930500962fd172880ef38c6c80d969026f239ca3b7c"
+    },
+    {
+      "path": "submission/results/srgan/best_per_image.csv",
+      "sha256": "dc31db7a5eff96f4904c2303cf6c18b429005a77887ebb3f776e77deb52335bd"
+    },
+    {
+      "path": "submission/results/srgan/best_previews/0007.png",
+      "sha256": "4927b810e581d3ea39ebb93d7354ce9f748239b6640be0906c832b89ebf13af8"
+    },
+    {
+      "path": "submission/results/srgan/best_previews/0518.png",
+      "sha256": "4fbb10d00578b18c993da842932fab2edbc82101e81c491e217365f0041b2b08"
+    },
+    {
+      "path": "submission/results/srgan/best_previews/0575.png",
+      "sha256": "e498781d853e7ea720d2cdc2e662b6bb0fbdd85df0a6bf66ee8d734d87b8a7db"
+    },
+    {
+      "path": "submission/results/srgan/config.json",
+      "sha256": "50d9efd5452b5efcb19c06e255f3d490f7058b6b6c0751b072491a0be6dfd1e6"
+    },
+    {
+      "path": "submission/results/srgan/data_source.json",
+      "sha256": "710a8ad46dd0eb825627275f11127cc5a4b4ca4a1ebe1698d128dadea2267184"
+    },
+    {
+      "path": "submission/results/srgan/history.json",
+      "sha256": "bfdf74575bc6794f26330c4ff6b28832cb2bf9d6e8b8964e8cb5cc95971bce08"
+    },
+    {
+      "path": "submission/results/srgan/reference.json",
+      "sha256": "8ade7553a0c6136708b7229220d6f0b269e5889fd8504754b15ac815e54dc272"
+    },
+    {
+      "path": "submission/results/srgan/runtime.json",
+      "sha256": "6cc0102884564e2b209d1e0330f75266b87d788378e04c3350da0fe92d261f2a"
+    },
+    {
+      "path": "submission/results/srgan/split.json",
+      "sha256": "f910fbac8fda2d1fa083856ffd45d56785ac7aa66e98482290f88f6d4697aa45"
+    },
+    {
+      "path": "submission/results/srgan/status.json",
+      "sha256": "854fce7b93da791fe8b4affba67bfb5a82fb59af3f7202ca2e8e23fe98b2184d"
+    },
+    {
+      "path": "submission/results/srresnet/best_per_image.csv",
+      "sha256": "3fdf35615c03d55d7c9ba920a53d7d1d7660fb51b8cc3c67d24adf4b8f5da0fe"
+    },
+    {
+      "path": "submission/results/srresnet/best_previews/0007.png",
+      "sha256": "3c83fd1275be6908db84eea34438aaae53dc1c94675682becb0fe72be461da12"
+    },
+    {
+      "path": "submission/results/srresnet/best_previews/0518.png",
+      "sha256": "3b58aca6d60c55c7b42ea8ac3e3fe8b4db10773a3d7f3cf050deb327518b48b5"
+    },
+    {
+      "path": "submission/results/srresnet/best_previews/0575.png",
+      "sha256": "1e198c2712e731d8fceb7b848c890877db4ea7d4f3d6bceca870d1c7072084a9"
+    },
+    {
+      "path": "submission/results/srresnet/config.json",
+      "sha256": "6d3767d25854a49f2b1e1f347003045306a07d871f416ffe7a78e9e92f96665d"
+    },
+    {
+      "path": "submission/results/srresnet/data_source.json",
+      "sha256": "54fa8d7eb613fc8cd0e0d27ba64a01ea7d0b78358a0b4096e4fa4bab621528d1"
+    },
+    {
+      "path": "submission/results/srresnet/history.json",
+      "sha256": "d429483355dbce1d2988e10f6a4c2944bc66b54be33d578136fc525c4717802e"
+    },
+    {
+      "path": "submission/results/srresnet/reference.json",
+      "sha256": "64f5917771e2bc78e875c20a6d2399a7e1f33e2eabc2228ac4018a73323c7606"
+    },
+    {
+      "path": "submission/results/srresnet/runtime.json",
+      "sha256": "b2c4d0de38e0d64dfbba5f87c035258e108c4114b6f2e9921eadb92a0522f6e5"
+    },
+    {
+      "path": "submission/results/srresnet/split.json",
+      "sha256": "f910fbac8fda2d1fa083856ffd45d56785ac7aa66e98482290f88f6d4697aa45"
+    },
+    {
+      "path": "submission/results/srresnet/status.json",
+      "sha256": "4d81dab56f6bb54d9f0988cf89f62516e8c11a2c1fb4956c1c1d828127965395"
+    },
+    {
+      "path": "submission/results/web/browser.json",
+      "sha256": "9b204fd2ed1685110bff6c88ecb1e11fc41f69527f1daefbc0c052502265e241"
+    },
+    {
+      "path": "submission/results/web/browser.png",
+      "sha256": "b84fecff8a722ac429a282cb8b7158bad9f703c97a647ee244467845289508ff"
+    },
+    {
+      "path": "submission/results/web/mri_report_demo.json",
+      "sha256": "4399f0890e58f1798121cb012cc08f6fe419799435cc1ae0763c1cbacf9d2c85"
+    },
+    {
+      "path": "submission/results/web/packaged_demo.json",
+      "sha256": "ce53e78e0c0ac9f48c4ae730102ff4249e720eb873144d78abf3ed36c5bc599a"
+    },
+    {
+      "path": "submission/results/web/report_demo.json",
+      "sha256": "b1f6f508e745ff27ed4cd284ec615b3e1a97eceeb617b6bd31dc54835227524a"
+    },
+    {
+      "path": "submission/results/web/service_latency.json",
+      "sha256": "d59c61b070e050b27757289745bab0d9b6d05dce71a8028151ac8dfbdc871781"
+    },
+    {
+      "path": "submission/results/web/service_latency_all_models.json",
+      "sha256": "85f3708c6c9ed0d999b006678f446f1311f659fbfe4636a8b666c12c53774db5"
+    },
+    {
+      "path": "tools/benchmark_mri_cpu.py",
+      "sha256": "3781a305acc684a41aca660fe02b040a72c8efdc75ba9e478490fa07383b0e79"
+    },
+    {
+      "path": "tools/benchmark_rigorous.py",
+      "sha256": "54945bed410028011f3055c49b78ecf6b7d80ba163a72647ec90a5466720a49f"
+    },
+    {
+      "path": "tools/benchmark_service.py",
+      "sha256": "de22d099998fcbf3366f6f06fbbec55844fb3a678a8d429d632074bfed66e184"
+    },
+    {
+      "path": "tools/check_mri_demo.py",
+      "sha256": "0a306b2e70102f5e4b7f90db84c45f6975e02c2e53b262b47222db05c2533748"
+    },
+    {
+      "path": "tools/evaluate_project.py",
+      "sha256": "e7a02ed2615ef255d790d1568792505d820ba3ebab8db221533ab8f44c3532dd"
+    },
+    {
+      "path": "tools/render_mri_figures.py",
+      "sha256": "91051a6bc6a2c196212c938a2ab94d00dbdd6e885d9ffb81c9401349c1241ca2"
+    },
+    {
+      "path": "tools/run_face_ablation.py",
+      "sha256": "e219526611dc03cabc64ef40016d62449d6300f883e0672d5ff2a12356971e11"
+    },
+    {
+      "path": "training/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "training/face_sr/LICENSE.BasicSR.txt",
+      "sha256": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415"
+    },
+    {
+      "path": "training/face_sr/LICENSE.FAN.txt",
+      "sha256": "cc001863f05fce94105ec8488ee55a273e1a85bffc788920705c63f2e7aeac0f"
+    },
+    {
+      "path": "training/face_sr/LICENSE.FaceXLib.txt",
+      "sha256": "db131d6ba4392941108e6adea4216475221b30accd1f59c20f69de619fd39fd8"
+    },
+    {
+      "path": "training/face_sr/README.md",
+      "sha256": "147937d539fee2c3f9dce0729b5aeca7061b61814313d54842b46230dcff3f01"
+    },
+    {
+      "path": "training/face_sr/__init__.py",
+      "sha256": "655648a34ae0cbd30a0f480812a5d5dedeabc6df8cd99f5c6f5737e8d1d199a2"
+    },
+    {
+      "path": "training/face_sr/config.json",
+      "sha256": "a0b23fe9e0c30118aff9e69a74825acbc89cb74bd3d1e728cd407ff8fe20cc9f"
+    },
+    {
+      "path": "training/face_sr/face_data.py",
+      "sha256": "64f35b9174d2eb3b2bb0b5501dfa724c3d5421e87e1919b525a63631308d4542"
+    },
+    {
+      "path": "training/face_sr/face_evaluation.py",
+      "sha256": "4c326a9ca71025dbc0c6f0da4928bae934c15b6b822f65d62076555f60c50b38"
+    },
+    {
+      "path": "training/face_sr/face_models.py",
+      "sha256": "dba157112af818df6c484f2d4056a711e08e86e1c2d49cf7af300c8b351aca19"
+    },
+    {
+      "path": "training/face_sr/fan68_arch.py",
+      "sha256": "14ac257b0e3d82eae747ad2f4bdbd3d761b00ab0aaf6c11b1f25beeee331e5c0"
+    },
+    {
+      "path": "training/face_sr/fan98_arch.py",
+      "sha256": "ecd3c9a89d28f46389a6069647313df031e93e3d994d7e6ecac4da8b286cb039"
+    },
+    {
+      "path": "training/face_sr/policy.py",
+      "sha256": "54b25aebc937616d0e685910ff6586079d4f372ebfdf21f8b0c18212bf5061a4"
+    },
+    {
+      "path": "training/face_sr/prepare_assets.py",
+      "sha256": "a9cc6af8c61a4d3bdc4c6b1658b23aa9e6eb77404ee5a3c11b608d273c5aa66b"
+    },
+    {
+      "path": "training/face_sr/test_face_recipe.py",
+      "sha256": "1d45489b07aae374a67fafe1aa0c0761a4770e7879007eb27c633d24662f8ce0"
+    },
+    {
+      "path": "training/face_sr/train_face.py",
+      "sha256": "d07e33d84346705871967761b62d3d46bc03ca0da6db0f5c53c11a0d32abb7a7"
+    },
+    {
+      "path": "training/mri_sr/README.md",
+      "sha256": "5369c4a9c2ee1001a9ad4ead2a263004e2a9e4947f51ad790a6b683a51ac72d6"
+    },
+    {
+      "path": "training/mri_sr/__init__.py",
+      "sha256": "c802f8c40e7d25a8afeb7bd4dae1b098acca240a94a3fbafdb6eb2f87ae19419"
+    },
+    {
+      "path": "training/mri_sr/checkpoint.py",
+      "sha256": "82b32a24d70d22458e22ee30a66970ae178c0a0ae5b5d6dd51e51cca4f0a2e4c"
+    },
+    {
+      "path": "training/mri_sr/config.py",
+      "sha256": "60086c84dba6a1ef6a96ac6bd733cf8cf8f3c5139bd6f2b000e1ceb9c80c3046"
+    },
+    {
+      "path": "training/mri_sr/dataset.py",
+      "sha256": "50f0a27963c9828710b460aaa42ee89dacf691298ee7afe449cf72fbee59e52d"
+    },
+    {
+      "path": "training/mri_sr/evaluate_deployed.py",
+      "sha256": "25eecb1f6adb9a1dcf5ac5e9544f8d9729a53daa64980dca85c793b8bd052052"
+    },
+    {
+      "path": "training/mri_sr/evaluate_mri.py",
+      "sha256": "1d065dba0fc69cd2491c1dab508980d2ff94391e82221c1590d0b3a537426201"
+    },
+    {
+      "path": "training/mri_sr/metrics.py",
+      "sha256": "798d952a9590d3c64f1dcd4d2a5f38c6ab300050372ffe8eb0060cb5e3098145"
+    },
+    {
+      "path": "training/mri_sr/models.py",
+      "sha256": "c438b24879bea119574d2b6e48ebf2948c6b60bfce843dbad12da94e4b44775c"
+    },
+    {
+      "path": "training/mri_sr/prepare_ixi.py",
+      "sha256": "61c6590b892beef877fac079891e24867a96d5b131f7708e7df4578bb06b5df1"
+    },
+    {
+      "path": "training/mri_sr/train_srresnet.py",
+      "sha256": "75ab4d42d4ad4216282f364787fc21602add2e86b95b22bbc0cde41b6318625c"
+    },
+    {
+      "path": "training/natural_sr/__init__.py",
+      "sha256": "4ed9b6d55d527c4d69497e01868288427683ded24ec1df13016a8e0b37c69347"
+    },
+    {
+      "path": "training/natural_sr/common.py",
+      "sha256": "0c5dedb3ec1e99d08e8133c92133974773341f4ea5fad656bbe3f7ec831b4372"
+    },
+    {
+      "path": "training/natural_sr/train_srgan.py",
+      "sha256": "a7e90c73cbd3026c254ec9f63f4136296742d139c4d06313414b192277e4ea02"
+    },
+    {
+      "path": "training/natural_sr/train_srresnet.py",
+      "sha256": "499985cb0c91e87968160ba3e0bee69b36521dfec906cc1a732074f117a1ad02"
+    },
+    {
+      "path": "training/prepare_data.py",
+      "sha256": "3634e12f2858ed5c4d0f7440fdab1bf08f95c51166b52cd1edb6d67f01888bcd"
     }
   ],
   "assets": [
     {
       "name": "application_example.png",
-      "sha256": "c4d30823bd9a8849ad3f495735b5f665e698f9eb062d3bfdfa212ab31a065322",
-      "bytes": 1246961
+      "sha256": "c4d30823bd9a8849ad3f495735b5f665e698f9eb062d3bfdfa212ab31a065322"
     },
     {
       "name": "application_pipeline.pdf",
-      "sha256": "269f8dc6b01fff5ac448eed956cbd5b20e4f4dd63a6eb4d6ed99c5a2deae1805",
-      "bytes": 55087
+      "sha256": "269f8dc6b01fff5ac448eed956cbd5b20e4f4dd63a6eb4d6ed99c5a2deae1805"
     },
     {
       "name": "baseline_crops.png",
-      "sha256": "bf5e7d278016987dabd6295720d7ae7858a14f3c1bda4ce98c1a8da6e23644ff",
-      "bytes": 1709730
-    },
-    {
-      "name": "face_examples.png",
-      "sha256": "2981ba62c24577a7cd2b883790c606f05a05fe8b01e8b97ab52d01d4e47e069f",
-      "bytes": 123411
-    },
-    {
-      "name": "face_tradeoff.pdf",
-      "sha256": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0",
-      "bytes": 15249
-    },
-    {
-      "name": "generator_architecture.pdf",
-      "sha256": "a03dc6de9bc723f90156c5399cef39e3337db0fae960dd90de435155f31f1e72",
-      "bytes": 26431
-    },
-    {
-      "name": "hust_logo.png",
-      "sha256": "e34cc79011c2b2a3091aaaedc6525daef57ba7a94144f8474c6afd999ed23fae",
-      "bytes": 19399
-    },
-    {
-      "name": "implemented_generator.pdf",
-      "sha256": "fb25732c00bb930c67251e9bf0fe031ae09b6fed796f400e89d4e3821353aa12",
-      "bytes": 17312
-    },
-    {
-      "name": "modified_srresnet_architecture.pdf",
-      "sha256": "a532397c8003ea6537b67cd5b15ea2ad1404d54c43e5619329e1a2313c5bb9ab",
-      "bytes": 63701
-    },
-    {
-      "name": "mri_25d_architecture.pdf",
-      "sha256": "76e96ddef72e4e1d667e1aef08a3878b578735d6e9c86d3126302fb0a4bb7522",
-      "bytes": 67483
-    },
-    {
-      "name": "srgan_face_training.pdf",
-      "sha256": "9544f3577f0ef06016b308c645cb083dfda6a115d8e7a0a98ef9300bbb9814f7",
-      "bytes": 59379
-    },
-    {
-      "name": "srgan_natural_training.pdf",
-      "sha256": "35e3099dac1f400d53c6995a13ac376b0c0982e36551f88165eb3f83be17ffd7",
-      "bytes": 49977
-    },
-    {
-      "name": "srgan_reference_discriminator.jpg",
-      "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682",
-      "bytes": 179498
-    },
-    {
-      "name": "srgan_reference_generator.jpg",
-      "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3",
-      "bytes": 152579
-    },
-    {
-      "name": "training_loss_lr.png",
-      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238",
-      "bytes": 229012
-    },
-    {
-      "name": "training_loss_report.pdf",
-      "sha256": "e511f527302ff4cfab125d2cf27d134281afdd31911a814048ac4818a07586dc",
-      "bytes": 18541
-    },
-    {
-      "name": "training_quality_curves.png",
-      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb",
-      "bytes": 281959
-    },
-    {
-      "name": "training_quality_report.pdf",
-      "sha256": "23722bcd66e098e273054fb2df0dc60d9575eef7ead82f780a8c2e6fde7a554c",
-      "bytes": 23443
-    },
-    {
-      "name": "training_roles.pdf",
-      "sha256": "a4c9c62ca6d93d6e01d7f49d2ad3417ce7533b47cf1fda18a6d78ed33e7fd7ec",
-      "bytes": 27380
-    },
-    {
-      "name": "web_interface.png",
-      "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15",
-      "bytes": 104462
-    },
-    {
-      "name": "live_application_demo.png",
-      "sha256": "10909469ddb106d428d855bb258a7c0040d9c565aa526b99a890f9e69cf3f2a5",
-      "bytes": 543065
+      "sha256": "bf5e7d278016987dabd6295720d7ae7858a14f3c1bda4ce98c1a8da6e23644ff"
     },
     {
       "name": "div2k_baseline_detail.png",
-      "sha256": "f75c975482f924081aed4a049d7ab42ccf421c74f4249ed21fd04ac62867e8e8",
-      "bytes": 372836
-    },
-    {
-      "name": "mri_application_demo.png",
-      "sha256": "638f4ba22b7ae230b1cdfe22fd9eedee2be630b4949f2aaa264b91fb0aef906d",
-      "bytes": 192968
+      "sha256": "f75c975482f924081aed4a049d7ab42ccf421c74f4249ed21fd04ac62867e8e8"
     },
     {
       "name": "div2k_qualitative.png",
-      "sha256": "d16c178c3bb32c3460ae409c5e7134e2bb03db9e19644d42121a2ecfed40e5fc",
-      "bytes": 2379200
+      "sha256": "d16c178c3bb32c3460ae409c5e7134e2bb03db9e19644d42121a2ecfed40e5fc"
+    },
+    {
+      "name": "face_ablation_chart.pdf",
+      "sha256": "479d1d13e876f719b6f4c933740167cf22e77b44d1cb57d8fb3c99a403f12bad"
     },
     {
       "name": "face_div2k_retention.png",
-      "sha256": "4f44605916754eefdbf29740b86f2358cb29388a566f66df688dc4a04b1fee9f",
-      "bytes": 1881323
+      "sha256": "4f44605916754eefdbf29740b86f2358cb29388a566f66df688dc4a04b1fee9f"
+    },
+    {
+      "name": "face_examples.png",
+      "sha256": "2981ba62c24577a7cd2b883790c606f05a05fe8b01e8b97ab52d01d4e47e069f"
     },
     {
       "name": "face_failure_case.png",
-      "sha256": "bb47f2a3199ca36aa164514ebef317840010653e746e7e7f46799718ddc07092",
-      "bytes": 39210
+      "sha256": "bb47f2a3199ca36aa164514ebef317840010653e746e7e7f46799718ddc07092"
+    },
+    {
+      "name": "face_landmark_overlay.png",
+      "sha256": "1e984a52c9ca505fa485e3d859042527c8b1b45c22fa1c071e32e329ec6339ea"
     },
     {
       "name": "face_nme_delta.pdf",
-      "sha256": "34f50bfa3a2e1551f2c014274b5b1941f7e4e68baecf58a5b1e82e6fb5a77715",
-      "bytes": 17170
+      "sha256": "34f50bfa3a2e1551f2c014274b5b1941f7e4e68baecf58a5b1e82e6fb5a77715"
+    },
+    {
+      "name": "face_tradeoff.pdf",
+      "sha256": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0"
+    },
+    {
+      "name": "generator_architecture.pdf",
+      "sha256": "a03dc6de9bc723f90156c5399cef39e3337db0fae960dd90de435155f31f1e72"
+    },
+    {
+      "name": "hust_logo.png",
+      "sha256": "e34cc79011c2b2a3091aaaedc6525daef57ba7a94144f8474c6afd999ed23fae"
+    },
+    {
+      "name": "implemented_discriminator.pdf",
+      "sha256": "20a6bf28096be586b295d0142727ee36667cc634f301fd2252b9b5c1963bdb0e"
+    },
+    {
+      "name": "implemented_generator.pdf",
+      "sha256": "fb25732c00bb930c67251e9bf0fe031ae09b6fed796f400e89d4e3821353aa12"
+    },
+    {
+      "name": "live_application_demo.png",
+      "sha256": "10909469ddb106d428d855bb258a7c0040d9c565aa526b99a890f9e69cf3f2a5"
+    },
+    {
+      "name": "modified_srresnet_architecture.pdf",
+      "sha256": "a532397c8003ea6537b67cd5b15ea2ad1404d54c43e5619329e1a2313c5bb9ab"
+    },
+    {
+      "name": "mri_2d_architecture.pdf",
+      "sha256": "8922a5a48bc605532f6deaf7bd5f77a4d55dd51009d74763e90ab0e98a538b9a"
+    },
+    {
+      "name": "mri_application_demo.png",
+      "sha256": "830d5e6e867c362bd6de122ea4ad7ec7d2c363e3d9bbb69231387d837042b02c"
+    },
+    {
+      "name": "mri_ixi_comparison.png",
+      "sha256": "1ce5147f82354a030d64a5ec9c04152ecb5cc0d19685c97dbf507b38738bc01b"
+    },
+    {
+      "name": "mri_ixi_sites_zoom.png",
+      "sha256": "86f6c892edf0a7de696b4fdedca49defecab7d9108a6d422b3f32daf06f38748"
+    },
+    {
+      "name": "srgan_face_training.pdf",
+      "sha256": "9544f3577f0ef06016b308c645cb083dfda6a115d8e7a0a98ef9300bbb9814f7"
+    },
+    {
+      "name": "srgan_natural_training.pdf",
+      "sha256": "35e3099dac1f400d53c6995a13ac376b0c0982e36551f88165eb3f83be17ffd7"
+    },
+    {
+      "name": "srgan_reference_discriminator.jpg",
+      "sha256": "30f7d7900e4d98d435319b42b0758cb0889268395a7cd60de2cb89a058340682"
+    },
+    {
+      "name": "srgan_reference_generator.jpg",
+      "sha256": "fb1d746c482de4b669ae31ef2f1befaef2dc4a214a8e8d62eaa862e0833245c3"
+    },
+    {
+      "name": "srresnet_2d_training_curves.png",
+      "sha256": "9c4ff20d8bef2208b008beafd1099a220ecf0472bb6171ff20330b2ec816a024"
+    },
+    {
+      "name": "training_loss_lr.png",
+      "sha256": "9c7fac0b1260260632a7273dd67c896bfea5bbe92844d40554d1e16558e5c238"
+    },
+    {
+      "name": "training_loss_report.pdf",
+      "sha256": "e511f527302ff4cfab125d2cf27d134281afdd31911a814048ac4818a07586dc"
+    },
+    {
+      "name": "training_quality_curves.png",
+      "sha256": "03ae023ea82625b5180ad604fa74fa776664a0b8b55ea9c964244fdbb56889cb"
+    },
+    {
+      "name": "training_quality_report.pdf",
+      "sha256": "23722bcd66e098e273054fb2df0dc60d9575eef7ead82f780a8c2e6fde7a554c"
+    },
+    {
+      "name": "training_roles.pdf",
+      "sha256": "a4c9c62ca6d93d6e01d7f49d2ad3417ce7533b47cf1fda18a6d78ed33e7fd7ec"
+    },
+    {
+      "name": "web_interface.png",
+      "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15"
     }
   ],
   "logo": {
@@ -783,5 +896,10 @@
     "accessed": "2026-12-13",
     "use": "Unmodified institutional cover emblem"
   },
-  "benchmark_executed": true
+  "benchmark_executed": true,
+  "benchmark_checkpoints": {
+    "srresnet": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
+    "srgan": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33",
+    "srgan_face50k": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+  }
 }

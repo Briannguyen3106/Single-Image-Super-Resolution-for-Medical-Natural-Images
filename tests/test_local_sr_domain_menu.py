@@ -32,7 +32,6 @@ def test_domain_menu_is_disjoint_on_initial_render():
         'srgan': ('natural', False, False),
         'srgan_face50k': ('natural', False, True),
         'srresnet_mri_2d': ('mri', True, False),
-        'srgan_mri': ('mri', True, False),
         'bicubic': ('natural', False, False),
     }
 

@@ -151,26 +151,20 @@ class MSRResNet(nn.Module):
         return out
 
 
-class MSRResNet25D(nn.Module):
-    """2.5D MRI variant: 3 adjacent (or repeated single) grayscale slices -> 1 center slice x4.
+class MSRResNetMRI(nn.Module):
+    """Single grayscale image with a bilinear skip connection."""
 
-    Same BasicSR MSRResNet noBN trunk (64 feat, 16 blocks, x4 PixelShuffle), but the
-    bilinear skip uses the center input slice x[:, center, center+1] so the model can
-    use through-slice context while reconstructing only the center slice.
-    """
-
-    def __init__(self, num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4):
+    def __init__(self, num_in_ch=1, num_out_ch=1, num_feat=64, num_block=16, upscale=4):
         super().__init__()
         if upscale not in (2, 3, 4):
-            raise ValueError(f"MSRResNet25D supports upscale 2/3/4, got {upscale}")
+            raise ValueError(f"MSRResNetMRI supports upscale 2/3/4, got {upscale}")
         if num_out_ch != 1:
-            raise ValueError(f"MSRResNet25D requires num_out_ch=1 (got {num_out_ch})")
-        if num_in_ch < 1 or num_in_ch % 2 != 1:
-            raise ValueError(f"MSRResNet25D requires odd num_in_ch >= 1 (got {num_in_ch})")
+            raise ValueError(f"MSRResNetMRI requires num_out_ch=1 (got {num_out_ch})")
+        if num_in_ch != 1:
+            raise ValueError(f"MSRResNetMRI requires num_in_ch=1 (got {num_in_ch})")
         self.num_in_ch = num_in_ch
         self.num_out_ch = num_out_ch
         self.upscale = upscale
-        self.center_idx = num_in_ch // 2
 
         self.conv_first = nn.Conv2d(num_in_ch, num_feat, 3, 1, 1)
         self.body = make_layer(ResidualBlockNoBN, num_block, num_feat=num_feat)
@@ -198,6 +192,5 @@ class MSRResNet25D(nn.Module):
         else:
             out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
         out = self.conv_last(self.lrelu(self.conv_hr(out)))
-        center = x[:, self.center_idx:self.center_idx + 1]
-        base = F.interpolate(center, scale_factor=self.upscale, mode='bilinear', align_corners=False)
+        base = F.interpolate(x, scale_factor=self.upscale, mode='bilinear', align_corners=False)
         return out + base

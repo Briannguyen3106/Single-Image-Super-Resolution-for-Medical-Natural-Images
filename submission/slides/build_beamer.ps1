@@ -9,7 +9,7 @@ try {
     if (-not (Test-Path -LiteralPath 'project28_beamer.pdf')) {
         throw 'Compilation did not produce the PDF.'
     }
-    Write-Host 'Created project28_beamer.pdf (18 main + 7 backup frames).'
+    Write-Host 'Created project28_beamer.pdf (18 main + 4 backup frames).'
     if (Test-Path -LiteralPath 'project28_beamer.log') {
         $overfull = Select-String -LiteralPath 'project28_beamer.log' -Pattern 'Overfull \\[hv]box'
         if ($overfull) {

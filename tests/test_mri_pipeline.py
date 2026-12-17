@@ -16,14 +16,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from training.mri_sr.checkpoint import atomic_torch_save, capture_rng_state, load_safe_checkpoint, restore_rng_state
-from training.mri_sr.config import MRIPrepareConfig, MRISrGanConfig, MRISrResNetConfig
+from training.mri_sr.config import MRIPrepareConfig, MRISrResNetConfig
 from training.mri_sr.dataset import MRIEvalDataset, MRITrainDataset, UpdateBatchSampler
 from training.mri_sr.metrics import MRIComputeMetrics, evaluate_predictor_on_dataset, infer_float_batch
 from training.mri_sr.models import (
-    MSRResNet25D,
+    MSRResNetMRI,
     ModelEMA,
-    ShallowVGG19Perceptual,
-    UNetDiscriminatorSN,
     charbonnier_fft_ssim_loss,
     count_parameters,
 )
@@ -57,16 +55,14 @@ def _make_synthetic_psr_nifti(path: Path, seed: int) -> None:
 
 
 def test_models_and_shapes():
-    g = MSRResNet25D(num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
-    # 1,517,571 (RGB) - 2*3*3*(64+64) + ... check expected ~1.516M
+    g = MSRResNetMRI(num_in_ch=1, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
     p = count_parameters(g)
-    assert 1_510_000 < p < 1_520_000
-    d = UNetDiscriminatorSN(num_in_ch=1, num_feat=64, skip_connection=True)
-    x = torch.rand(2, 3, 32, 32)
+    assert p == 1_515_265
+    with pytest.raises(ValueError):
+        MSRResNetMRI(num_in_ch=3)
+    x = torch.rand(2, 1, 32, 32)
     sr = g(x)
     assert sr.shape == (2, 1, 128, 128)
-    logits = d(sr)
-    assert logits.shape == (2, 1, 128, 128)
     loss, parts = charbonnier_fft_ssim_loss(sr, torch.rand(2, 1, 128, 128))
     assert torch.isfinite(loss)
     assert "charb" in parts and "fft" in parts and "ssim_loss" in parts
@@ -112,7 +108,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
     assert batch_indices == [[0, 1], [2, 3]]
     item0 = train_ds[0]
     item0_repeat = train_ds[0]
-    assert item0["lr"].shape == (3, 32, 32)
+    assert item0["lr"].shape == (1, 32, 32)
     assert item0["hr"].shape == (1, 128, 128)
     assert torch.allclose(item0["lr"], item0_repeat["lr"])
     assert torch.allclose(item0["hr"], item0_repeat["hr"])
@@ -120,7 +116,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
     # Save / Resume equivalence check (4 uninterrupted steps vs 2 + save + load + 2)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(0)
-    m_full = MSRResNet25D(3, 1, 16, 2, 4).to(device)
+    m_full = MSRResNetMRI(1, 1, 16, 2, 4).to(device)
     opt_full = torch.optim.Adam(m_full.parameters(), lr=2e-4)
     for step in range(4):
         b = [train_ds[step * 2 + j] for j in range(2)]
@@ -132,7 +128,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
         opt_full.step()
 
     torch.manual_seed(0)
-    m_split = MSRResNet25D(3, 1, 16, 2, 4).to(device)
+    m_split = MSRResNetMRI(1, 1, 16, 2, 4).to(device)
     opt_split = torch.optim.Adam(m_split.parameters(), lr=2e-4)
     for step in range(2):
         b = [train_ds[step * 2 + j] for j in range(2)]
@@ -155,7 +151,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
         ckpt_path,
     )
     loaded = load_safe_checkpoint(ckpt_path, expected_kind="test_last", expected_config_digest="abc")
-    m_res = MSRResNet25D(3, 1, 16, 2, 4).to(device)
+    m_res = MSRResNetMRI(1, 1, 16, 2, 4).to(device)
     m_res.load_state_dict(loaded["model"])
     opt_res = torch.optim.Adam(m_res.parameters(), lr=2e-4)
     opt_res.load_state_dict(loaded["opt"])
@@ -179,6 +175,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
 
     # Metrics + Evaluation pass
     val_ds = MRIEvalDataset(h5_path, split="val", degradation="kspace")
+    assert val_ds[0]["lr"].shape == (1, 32, 32)
     engine = MRIComputeMetrics(device, include_lpips=True, include_fsim=True)
     res = evaluate_predictor_on_dataset(
         val_ds,
@@ -210,3 +207,12 @@ def test_charbonnier_fft_ssim_loss_is_autocast_safe():
     loss_amp.backward()
     assert abs(float(loss_amp.detach()) - float(loss_fp32.detach())) < 1e-6
     assert torch.allclose(sr_amp.grad, grad_fp32, atol=1e-5)
+
+
+def test_packaged_mri_matches_recipe():
+    cfg = MRISrResNetConfig()
+    checkpoint = load_safe_checkpoint(ROOT / "models/srresnet_mri_2d.pt", cfg.kind + "_inference", cfg.digest())
+    assert checkpoint["config"] == cfg.to_dict()
+    assert checkpoint["step"] == cfg.total_updates
+    assert checkpoint["model"]["conv_first.weight"].shape == (64, 1, 3, 3)
+    assert checkpoint["model"]["conv_last.weight"].shape == (1, 64, 3, 3)

@@ -33,9 +33,7 @@ class Mode(str, Enum):
     srresnet = "srresnet"
     srgan = "srgan"
     srgan_face50k = "srgan_face50k"
-    srresnet_mri = "srresnet_mri"
     srresnet_mri_2d = "srresnet_mri_2d"
-    srgan_mri = "srgan_mri"
     bicubic = "bicubic"
     both = "both"
     all = "all"
@@ -43,12 +41,10 @@ class Mode(str, Enum):
 
 METHODS = {Mode.srresnet: ("srresnet",), Mode.bicubic: ("bicubic",),
            Mode.srgan_face50k: ("srgan_face50k",),
-           Mode.srresnet_mri: ("srresnet_mri",),
            Mode.srresnet_mri_2d: ("srresnet_mri_2d",),
-           Mode.srgan_mri: ("srgan_mri",),
            Mode.srgan: ("srgan",), Mode.both: ("srresnet", "bicubic"),
            Mode.all: ("srresnet", "srgan", "bicubic")}
-METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "srresnet_mri", "srresnet_mri_2d", "srgan_mri", "bicubic")
+METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "srresnet_mri_2d", "bicubic")
 
 
 def selected_methods(methods: tuple[str, ...] | list[str] | Mode) -> tuple[str, ...]:
@@ -118,20 +114,15 @@ def _checkpoint_display_path(path: Path) -> str:
 class JobStore:
     def __init__(self, output_root: Path, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
                  references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
-                 mri_resnet_runner: SRRunner | None = None, mri_gan_runner: SRRunner | None = None,
                  mri_resnet_2d_runner: SRRunner | None = None):
         self.root = output_root
         self.runner = runner or SRRunner()
         self.gan_runner = gan_runner or SRRunner(method="srgan")
         self.face_runner = face_runner or SRRunner(method="srgan_face50k")
-        self.mri_resnet_runner = mri_resnet_runner or SRRunner(method="srresnet_mri")
         self.mri_resnet_2d_runner = mri_resnet_2d_runner or SRRunner(method="srresnet_mri_2d")
-        self.mri_gan_runner = mri_gan_runner or SRRunner(method="srgan_mri")
         self.runners = {"srresnet": self.runner, "srgan": self.gan_runner,
                         "srgan_face50k": self.face_runner,
-                        "srresnet_mri": self.mri_resnet_runner,
-                        "srresnet_mri_2d": self.mri_resnet_2d_runner,
-                        "srgan_mri": self.mri_gan_runner}
+                        "srresnet_mri_2d": self.mri_resnet_2d_runner}
         self.references = references or DatasetReferences(ROOT / "data/DIV2K")
         self.reference_previews: dict[str, Path] = {}
         self.jobs: dict[str, Job] = {}
@@ -226,7 +217,7 @@ class JobStore:
         finally:
             metadata = self.get(job_id)
             metadata["provenance"] = {
-                "architecture": "Modified SRResNet / MSRResNet25D noBN, 64 features, 16 blocks, x4",
+                "architecture": "Modified SRResNet / MSRResNet MRI single-slice noBN, 64 features, 16 blocks, x4",
                 "models": {method: {"label": MODEL_SPECS[method]["label"],
                            "checkpoint": _checkpoint_display_path(MODEL_SPECS[method]["checkpoint"]),
                            "checkpoint_step": MODEL_SPECS[method]["step"],
@@ -251,11 +242,9 @@ class JobStore:
 
 def create_app(output_root: Path | None = None, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
                references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
-               mri_resnet_runner: SRRunner | None = None, mri_gan_runner: SRRunner | None = None,
                mri_resnet_2d_runner: SRRunner | None = None):
     store = JobStore(output_root or ROOT / "outputs/local_web", runner, gan_runner, references,
-                     face_runner=face_runner, mri_resnet_runner=mri_resnet_runner,
-                     mri_gan_runner=mri_gan_runner, mri_resnet_2d_runner=mri_resnet_2d_runner)
+                     face_runner=face_runner, mri_resnet_2d_runner=mri_resnet_2d_runner)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -289,7 +278,7 @@ def create_app(output_root: Path | None = None, runner: SRRunner | None = None, 
                 "default_method": "srgan_face50k",
                 "methods": list(METHOD_ORDER),
                 "portrait": {"ready": False},
-                "features": {"multiple_methods": True, "dataset_hr": True, "portrait": False, "mri_25d": True, "mri_2d": True},
+                "features": {"multiple_methods": True, "dataset_hr": True, "portrait": False, "mri_2d": True},
                 "model": MODEL_SPECS["srgan_face50k"]["label"], "model_loaded": store.face_runner.model is not None,
                 "checkpoint_exists": MODEL_SPECS["srgan_face50k"]["checkpoint"].is_file(),
                 "models": {method: {"label": spec["label"],

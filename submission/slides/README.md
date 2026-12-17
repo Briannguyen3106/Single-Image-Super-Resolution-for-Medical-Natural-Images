@@ -1,13 +1,12 @@
-# Slide thuyết trình
+# Project 28 presentation
 
-Mở [project28_slides.pptx](project28_slides.pptx) (11 slide tiếng Anh widescreen 16:9 kèm speaker notes, đồng bộ với bản báo cáo 43 trang [report.pdf](../report/report.pdf)).
+Use the [audience PDF](project28_beamer.pdf) or [PowerPoint](project28_slides.pptx). The [speaker script](PRESENTATION_SCRIPT.md) covers 18 main slides and four Q&A slides. The [Beamer source](project28_beamer.tex) is editable.
 
-- Slide 1–4: Bài toán $\times4$ đa miền, split không rò rỉ dữ liệu (DIV2K, FFHQ128, IXI T1), kiến trúc `MSRResNet` / `MSRResNet25D` / `UNetDiscriminatorSN`, sửa lỗi `1.5 px` FFT alignment và `BF16` SSIM.
-- Slide 5–6: Kết quả Natural RGB (DIV2K 100) và Controlled Face Ablation ($n=5{,}000$: `SRGAN` vs `SRResNet` vs `Control λ_hm=0` vs `SRGAN-Face`).
-- Slide 7–9: Kết quả IXI T1 Brain MRI 7-comparator (gồm baseline 2D 1-slice vs 2.5D 3-slice, `60/60` bệnh nhân), đối chiếu đa bệnh viện (`Guy's 1.5T`, `HH 3T`, `IOP 1.5T`), và đường cong hội tụ / ablation Stage II.
-- Slide 10–11: Benchmark RTX 2050 & RTX 4090 (30× repeats, kiểm chứng float32 tiled-vs-full) và hướng dẫn demo Web 2-tab (`Natural RGB` | `Brain MRI 2.5D`).
+The local PDF preserves the first 12 previously compiled frames and renders the updated frames from their LaTeX content using a standalone layout. The offline TeX cache lacks the Beamer class. A full Beamer build can differ slightly in typography. See [build instructions](README_BEAMER.md).
 
-Để tái tạo lại file `.pptx` từ số liệu JSON/hình ảnh:
-```bash
-node submission/slides/make_slides.mjs /tmp/pptx_tool/node_modules/pptxgenjs/dist/pptxgen.cjs.js submission/slides
-```
+PowerPoint uses one high-resolution image per slide with speaker notes. Edit the LaTeX source and rebuild the PDF before exporting. Install Poppler and Node.js, then run these commands in this directory.
+
+~~~sh
+npm install --no-save --package-lock=false pptxgenjs@4.0.1
+node make_slides.mjs
+~~~

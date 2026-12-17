@@ -25,29 +25,13 @@
       "config_kind": "face_sr_frozen_geometry_v1",
       "sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
     },
-    "srresnet_mri": {
-      "file": "srresnet_mri_25d.pt",
-      "step": 60000,
-      "run_id": "mri_srresnet_bicubic_v1",
-      "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-      "config_kind": "mri_msrresnet25d_ixi_t1_v1",
-      "sha256": "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1"
-    },
     "srresnet_mri_2d": {
       "file": "srresnet_mri_2d.pt",
       "step": 60000,
       "run_id": "mri_srresnet_bicubic_2d_v1",
-      "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-      "config_kind": "mri_msrresnet25d_ixi_t1_v1",
-      "sha256": "8672481253b3c1ea7a693822c7e88415768ae884fc1988314cbfcc493842a752"
-    },
-    "srgan_mri": {
-      "file": "srgan_mri_25d.pt",
-      "step": 20000,
-      "run_id": "mri_srgan_bicubic_v1",
-      "kind": "mri_srgan25d_ixi_t1_v1_inference",
-      "config_kind": "mri_srgan25d_ixi_t1_v1",
-      "sha256": "0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede"
+      "kind": "mri_msrresnet_ixi_t1_v1_inference",
+      "config_kind": "mri_msrresnet_ixi_t1_v1",
+      "sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
     }
   }
 }

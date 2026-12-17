@@ -9,7 +9,7 @@ Let $x\in[0,1]^{C_{\mathrm{in}}\times H\times W}$ be a low-resolution (LR) input
 \hat y = G_\theta(x),\qquad \hat y\in\mathbb{R}^{C_{\mathrm{out}}\times4H\times4W}.
 \label{eq:mapping}
 \end{equation}
-Natural RGB uses $(C_{\mathrm{in}},C_{\mathrm{out}})=(3,3)$ (color channels); 2.5D MRI uses $(3,1)$ (neighboring grayscale slices to center slice), and 2D MRI uses $(1,1)$. A web MRI upload repeats one slice three times, without adding context.
+Natural RGB uses $(C_{\mathrm{in}},C_{\mathrm{out}})=(3,3)$ (color channels); 2D MRI uses $(1,1)$ (a single grayscale slice). The MRI application accepts one slice per request.
 
 The output is clamped to $[0,1]$ for evaluation and export. With paired data $\mathcal D_{\mathrm{train}}$, reconstruction training solves
 \begin{equation}
@@ -19,7 +19,7 @@ The output is clamped to $[0,1]$ for evaluation and export. With paired data $\m
 \end{equation}
 SRGAN adds feature and adversarial terms and alternates generator and discriminator updates (Section~\ref{sec:gan_losses}).
 
-The natural-image benchmark uses $x=\mathcal{D}_{\mathrm{bicubic},4}(y)$. For MRI, $x_z=\mathcal D_{\mathrm{bicubic},4}(y_z)$ is the degraded plane $z$; adjacent-slice input stacks $x_{z-1},x_z,x_{z+1}$ and supervises only $y_z$. Chapters~\ref{ch:natural} and~\ref{ch:mri} describe the datasets.
+The natural-image benchmark uses $x=\mathcal{D}_{\mathrm{bicubic},4}(y)$. For MRI, $x_z=\mathcal D_{\mathrm{bicubic},4}(y_z)$ is the degraded plane $z$ and the sole input for predicting $y_z$. Chapters~\ref{ch:natural} and~\ref{ch:mri} describe the datasets.
 
 If distinct HR images satisfy $\mathcal D(y_1)=\mathcal D(y_2)$, reconstruction is ill-posed: LR does not determine the source. Learned priors favor plausible outputs, but generated texture may differ from the original scene.
 

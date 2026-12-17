@@ -92,7 +92,7 @@ class BeforeAfterViewer {
     this.after.src = after.url;
     const labelMap = {
       srgan_face50k: "SRGAN-Face", srgan: "SRGAN", srresnet: "SRResNet",
-      srresnet_mri: "SRResNet-MRI 2.5D", srresnet_mri_2d: "SRResNet-MRI 2D", srgan_mri: "SRGAN-MRI", bicubic: "Bicubic",
+      srresnet_mri_2d: "SRResNet-MRI 2D", bicubic: "Bicubic",
     };
     const label = labelMap[after.method] || after.method;
     this.root.querySelector(".wipe-label-after").textContent = `Sau · ${label}`;

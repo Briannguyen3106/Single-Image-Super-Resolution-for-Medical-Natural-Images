@@ -15,11 +15,11 @@ The browser combines the natural-image and MRI workflows in one local \(\times4\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{mri_application_demo.png}
-\caption{MRI demonstration with the browser selector (top) and the held-out IXI019 input, downloaded SRResNet-MRI output and matched HR from the completed run. The single $64\times64$ slice yields a $256\times256$ result; the offline three-slice benchmark is reported separately.}
+\caption{Built-in IXI019 sample through the packaged CPU runner. From left to right, the $64\times64$ input, $256\times256$ SRResNet-MRI output and paired HR image.}
 \label{fig:mri_application}
 \end{figure}
 
-The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers only SRResNet-MRI (2D, default) and SRGAN-MRI; the domain-specific choices simplify selection for users. Users can select one or multiple methods and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance. The 2D generator uses that single channel directly; the SRGAN-MRI 2.5D generator receives the repeated input $[I,I,I]$. Both export an RGB PNG. The offline 2.5D benchmark takes three neighboring retained LR slices and reconstructs the central HR slice. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
+The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers only SRResNet-MRI (2D, default). Users can select one or multiple methods and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and the 2D generator uses that single channel directly. It exports an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
 
 For large images, inference is divided into LR tiles (core 192, halo 48) so only each tile's core output is written into the CPU buffer, bounding peak GPU activation memory while preserving $O(HW)$ host output storage. The halo supplies neighboring context for boundary convolutions. The first $3\times3$ convolution and the 32 residual-block convolutions contribute 33 LR pixels of receptive-field radius. For the two upsampling convolutions and two output convolutions, the furthest contributing index is bounded by backtracking through PixelShuffle on the 1, 2 and 4 times finer grids: $1+2(16)+1+1/2+1/4+1/4=35$ LR pixels. The bilinear shortcut has smaller support. The configured 48-pixel halo exceeds this conservative bound; the numerical audit covers only two recorded input sizes. Outputs are clamped, rounded to uint8, and saved as PNG; the browser workbench provides a before/after slider, synchronized zoom/pan, side-by-side methods, and an optional matched HR reference.
 
@@ -49,7 +49,7 @@ Precision determines bytes per element. For full-image inference at fixed archit
 \subsection{Training versus inference}
 SRResNet training adds backward computation, parameter gradients, and Adam states to the generator forward pass. SRGAN training additionally runs D on real/generated patches, updates D, and propagates VGG and D input gradients to G. Frozen VGG weights save parameter updates but do not remove the feature computations or the SR branch's backward path. The face extension instead adds frozen FAN/VGG guidance and a frozen teacher for retention, with only G optimized. Saved activations, trainable/frozen weights, gradients, and optimizer states all contribute to training memory; their lifetimes and precision affect the peak.
 
-At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI 2.5D generator has 1,516,417 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. The discriminator counts for the training workloads appear in Chapters~\ref{ch:natural} and~\ref{ch:mri}. Section~\ref{sec:runtime_results} reports measured costs.
+At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI 2D generator has 1,515,265 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. Discriminator counts for the Natural SRGAN training workload appear in Chapter~\ref{ch:natural}. Section~\ref{sec:runtime_results} reports measured costs.
 
 \section{Inference latency and memory}
 \label{sec:runtime_results}
@@ -91,13 +91,13 @@ LR side & CUDA alloc. & CUDA reserved & SRResNet RSS & SRGAN RSS & Face RSS \\
 
 Each Natural generator has 1,517,571 parameters (5.8\,MiB of FP32 weights) and the same convolution count. On the RTX 2050, peak CUDA allocation rises from 42.8 to 598.5\,MiB between LR sides 64 and 256. At LR side 256, the three median times range from 194.30 to 208.59\,ms in the five-repetition test.
 
-On an RTX 4090, we use five warm-ups and 30 timed calls. The Natural full-image path returns CPU float patches. The tiled path assembles and rounds the result to uint8. For SRGAN-Face at LR $256\times256$, tiling lowers peak CUDA allocation from 598.6 to 526.8\,MiB and increases mean processing time from 29.48 to 66.69\,ms under these execution paths. At $384\times512$, the tiled peaks are 631.0\,MiB. The MRI rows time a forward pass for an initialized 2.5D architecture using a synthetic $64\times64$ tensor already on the GPU. Those rows use a narrower timing scope than the Natural runner.
+On an RTX 4090, we use five warm-ups and 30 timed calls. The Natural full-image path returns CPU float patches. The tiled path assembles and rounds the result to uint8. For SRGAN-Face at LR $256\times256$, tiling lowers peak CUDA allocation from 598.6 to 526.8\,MiB and increases mean processing time from 29.48 to 66.69\,ms under these execution paths. At $384\times512$, the tiled peaks are 631.0\,MiB.
 
 For the Natural checkpoints, a separate numerical audit compares full and tiled outputs after clamping to $[0,1]$ (core 192, halo 48). The maximum absolute difference is zero in the recorded cases at LR $256\times256$ and $384\times512$. The RGB outputs contain 3,145,728 and 9,437,184 scalar values, respectively. Both cases have identical uint8 values after rounding.
 
 \begin{table}[htbp]
 \centering\small
-\caption{RTX 4090 system measurements with 30 repetitions. The first group measures the Natural processing paths, including CPU Bicubic. The second measures the MRI generator alone. Both scopes exclude HTTP transport and browser rendering.}
+\caption{RTX 4090 system measurements with 30 repetitions. Natural processing paths include CPU Bicubic and exclude HTTP transport and browser rendering.}
 \label{tab:rigorous_benchmark}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -113,16 +113,12 @@ SRGAN-Face & Tiled (192/48) & $256\times256$ & $66.69 \pm 4.32$ & 74.04 & 526.8 
 SRResNet & Tiled (192/48) & $384\times512$ & $175.84 \pm 1.18$ & 176.88 & 631.0 \\
 SRGAN & Tiled (192/48) & $384\times512$ & $176.51 \pm 2.31$ & 180.17 & 631.0 \\
 SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.0 \\
-\midrule
-\multicolumn{6}{@{}l}{\textbf{MRI generator forward pass (synthetic input already on GPU)}} \\
-MRI 2.5D architecture & Forward FP32 & $64\times64$ & $3.81 \pm 0.68$ & 5.34 & 42.8 \\
-MRI 2.5D architecture & Forward BF16 & $64\times64$ & $3.87 \pm 0.64$ & 5.17 & 41.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{End-to-end local service latency}
-We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on the RTX 2050 (PyTorch 2.9.1+cu128, FP32). The natural workload is the built-in DIV2K 0518 demonstration crop; the MRI workload is the built-in IXI019 single slice. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
+We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on the RTX 2050 (PyTorch 2.9.1+cu128, FP32). The natural workload is the built-in DIV2K 0518 demonstration crop. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
 
 \begin{table}[htbp]
 \centering\small
@@ -135,17 +131,16 @@ Method & LR size & Runner median & API median & API range \\
 SRResNet & $192\times128$ & 75.0 & 210.4 & 179.6--385.3 \\
 SRGAN & $192\times128$ & 75.0 & 206.8 & 183.4--225.9 \\
 SRGAN-Face & $192\times128$ & 92.0 & 236.1 & 188.8--261.2 \\
-\midrule
-SRResNet-MRI & $64\times64$ & 19.5 & 93.3 & 63.8--103.5 \\
-SRGAN-MRI & $64\times64$ & 22.5 & 93.3 & 75.0--103.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
-The additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. Because natural and MRI inputs differ in size, the rows do not rank the models by intrinsic computational speed. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
+A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table covers natural images only.
+
+For the Natural API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
 
 \section{Choosing a method in the application}
 
-Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI is the MRI default because its reconstruction-oriented objective prioritizes fidelity to the reference. For single-slice uploads, the deployed 2D model achieves a higher full-test mean FG-ROI PSNR and SSIM (26.15\,dB and 0.8404) than the 2.5D checkpoint with repeated input (25.68\,dB and 0.8248; Section~\ref{sec:mri_results}). On adjacent three-slice inputs, the 2.5D model reaches 26.56\,dB and 0.8553. SRGAN-MRI offers an optional feature-similarity-oriented comparison. Section~\ref{sec:mri_results} distinguishes the offline and web input formats.
+Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI 2D is the sole MRI option because it achieves the highest IXI FG-ROI PSNR and SSIM among the single-slice Bicubic-input methods (26.16\,dB and 0.8421; Section~\ref{sec:mri_results}).
 
 \begin{center}\small
 \captionof{table}{Model choices for the application and observations under the evaluated protocols.}
@@ -158,8 +153,7 @@ Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventio
 SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
 SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
 \Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
-SRResNet-MRI 2D & Highest single-slice IXI FG-ROI PSNR and SSIM (adjacent 2.5D offline: 26.56\,dB) & Higher DISTS and LPIPS than SRGAN-MRI & MRI research visualization prioritizing reference fidelity \\
-SRGAN-MRI & Lowest IXI DISTS and LPIPS & Lower mean FG-ROI PSNR than SRResNet-MRI & MRI research visualization prioritizing apparent detail \\
+SRResNet-MRI 2D & Highest IXI FG-ROI PSNR and SSIM among Bicubic-input methods; lowest HFEN and highest FSIM & Higher DISTS and LPIPS than SRGAN-DIV2K & Single-slice MRI research visualization prioritizing paired reconstruction fidelity \\
 \bottomrule
 \end{tabularx}
 \end{center}

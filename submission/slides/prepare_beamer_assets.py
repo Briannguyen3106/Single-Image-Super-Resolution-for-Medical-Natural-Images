@@ -29,17 +29,8 @@ with Image.open(FIG / "div2k_qualitative.png") as image:
         for model, left in columns.items():
             image.crop((left, top, left + 385, top + 385)).save(
                 OUT / f"div2k_{row}_{model}.png")
-with Image.open(FIG / "mri_ixi_comparison.png") as image:
-    # Retain HR, Bicubic and both MRI-specific models, including their exact
-    # paired absolute-error maps. The original zero-shot columns stay in the report.
-    for model, left in (("hr", 56), ("bicubic", 607),
-                        ("srresnet", 2261), ("srgan", 2812)):
-        image.crop((left, 189, left + 508, 697)).save(OUT / f"mri_crop_{model}.png")
-        image.crop((left, 804, left + 508, 1312)).save(OUT / f"mri_error_{model}.png")
-    # Reuse the original figure's shared error scale; labels are native LaTeX.
-    image.crop((3361, 739, 3399, 1214)).save(OUT / "mri_error_scale.png")
-with Image.open(FIG / "mri_application_demo.png") as image:
-    image.crop((538, 329, 794, 584)).save(OUT / "sample_ixi.png")
+with Image.open(HERE.parents[1] / "local_sr/static/assets/ixi_t1_sample_hr.png") as image:
+    image.save(OUT / "sample_ixi.png")
 
 # Same recorded PSNR points as report Figure 4.3; separate axis for the talk.
 history = json.loads((HERE.parent / "results" / "srresnet" / "history.json").read_text(encoding="utf-8"))

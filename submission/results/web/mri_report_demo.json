@@ -1,20 +1,19 @@
 {
-  "scope": "Functional browser demonstration of the updated MRI selector, with SRResNet-MRI alone selected at default. Figure combines cropped browser capture with actual input, downloaded PNG and matched HR from the same completed job.",
-  "input": "Built-in IXI019 test slice, 64 x 64",
+  "transport": "in-process ASGI",
+  "method": "srresnet_mri_2d",
+  "device": "cpu",
+  "step": 60000,
+  "reference": "IXI T1 test",
+  "input_size": [
+    64,
+    64
+  ],
   "output_size": [
     256,
     256
   ],
-  "method": "srresnet_mri",
-  "checkpoint_step": 60000,
-  "checkpoint_sha256": "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1",
-  "device": "cuda",
-  "png_download_verified": true,
-  "output_sha256": "93fc8240148aafe2f3a33ffc2c53171c3c0644f21b89fb05c448eef15b20e01c",
-  "screenshot_sha256": "638f4ba22b7ae230b1cdfe22fd9eedee2be630b4949f2aaa264b91fb0aef906d",
-  "original_browser_capture": "submission/results/web/mri_default_ui.jpg",
-  "original_browser_capture_sha256": "1b4531c8362dbe37fd3db3ab90889c20fd08e329eec1de549b00728c91fe8997",
-  "displayed_output": "submission/results/web/mri_default_output.png",
-  "browser_job_id": "154bfa2c980546728e2934bb75038592",
-  "elapsed_seconds": 0.759
+  "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41",
+  "input_sha256": "c2a6400e5266c9166d6f07e63c78b6afd119ee822a78e83003938bb62a8de733",
+  "png_sha256": "ed89d7a69365eb6aaf37ab29b5fe5b36b430492b5673d526aad05a5807d7d0c7",
+  "matches_runner": true
 }

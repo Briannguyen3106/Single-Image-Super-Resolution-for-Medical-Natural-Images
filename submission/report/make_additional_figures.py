@@ -1,7 +1,4 @@
-"""Generate additional figures for the report:
-1. implemented_discriminator.pdf (BasicSR VGGStyleDiscriminator128 + MRI UNetDiscriminatorSN)
-2. mri_stage2_fidelity.pdf (from the recorded validation history)
-"""
+"""Render natural-image discriminator and face figures."""
 from __future__ import annotations
 
 import json
@@ -42,13 +39,13 @@ def _arrow(ax, p0, p1, color=BLUE):
 
 
 def make_discriminator_diagram() -> None:
-    fig, ax = plt.subplots(figsize=(9.2, 4.6))
+    fig, ax = plt.subplots(figsize=(9.2, 2.1))
     fig.subplots_adjust(left=0.02, right=0.98, bottom=0.04, top=0.95)
-    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.set(xlim=(0, 1), ylim=(0.56, 1))
     ax.axis("off")
 
     # Top row: Natural-image BasicSR VGGStyleDiscriminator128
-    ax.text(0.01, 0.94, "(a) Natural-Image SRGAN Discriminator: BasicSR VGGStyleDiscriminator128 (14.50M params, 4.45 GFLOPs)",
+    ax.text(0.01, 0.94, "Natural-Image SRGAN Discriminator: BasicSR VGGStyleDiscriminator128 (14.50M params, 4.45 GFLOPs)",
             fontsize=9.5, fontweight="bold", color=BLUE)
     top_nodes = [
         (0.01, 0.145, "Input Crop\n$3\\times128\\times128$"),
@@ -65,64 +62,11 @@ def make_discriminator_diagram() -> None:
             prev_x, prev_w = top_nodes[idx - 1][0], top_nodes[idx - 1][1]
             _arrow(ax, (prev_x + prev_w, 0.75), (x, 0.75))
 
-    # Bottom row: MRI Track UNetDiscriminatorSN
-    ax.text(0.01, 0.515, "(b) Medical MRI SRGAN Discriminator: Real-ESRGAN UNetDiscriminatorSN (4.38M params, 12.92 GFLOPs)",
-            fontsize=9.5, fontweight="bold", color=RED)
-    bot_nodes = [
-        (0.01, 0.145, "MRI Slice Crop\n$1\\times128\\times128$"),
-        (0.18, 0.19, "Encoder (SN+LReLU)\nConv $3\\times3$ (64) +\n3$\\times$ Strided $4\\times4$"),
-        (0.395, 0.195, "Decoder + Skip Adds\n3$\\times$ Bilinear $\\times2$ + SN\n(512→256→128→64)"),
-        (0.615, 0.155, "2$\\times$ SN Conv $3\\times3$\n+ Conv $3\\times3$ (1)\n(Pixel-Level Map)"),
-        (0.795, 0.19, "Dense Logit Map\n$1\\times128\\times128$\nDense BCE", TEAL),
-    ]
-    for idx, item in enumerate(bot_nodes):
-        x, w, label = item[0], item[1], item[2]
-        col = item[3] if len(item) > 3 else GRAY
-        _box(ax, x, 0.10, w, 0.27, label, color=col, ec=RED, size=8.0)
-        if idx > 0:
-            prev_x, prev_w = bot_nodes[idx - 1][0], bot_nodes[idx - 1][1]
-            _arrow(ax, (prev_x + prev_w, 0.235), (x, 0.235), color=RED)
-
-    # Skip connection arc over Encoder -> Decoder
-    ax.annotate(
-        "",
-        xy=(0.492, 0.378),
-        xytext=(0.275, 0.378),
-        arrowprops={"arrowstyle": "->", "color": RED, "lw": 1.1, "connectionstyle": "arc3,rad=-0.16"},
-    )
-    ax.text(0.384, 0.448, "U-Net Skip Connections ($x_0, x_1, x_2$)", ha="center", fontsize=8.0, color=RED)
-
     fig.savefig(FIG / "implemented_discriminator.pdf", bbox_inches="tight", pad_inches=0.08)
     preview = REPORT / "review/diagrams"
     preview.mkdir(parents=True, exist_ok=True)
     fig.savefig(preview / "implemented_discriminator.png", dpi=180, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
-
-
-def make_mri_stage2_fidelity() -> bool:
-    history_path = ROOT / "submission/results/mri/srgan_history.json"
-    if not history_path.is_file():
-        return False
-    history = json.loads(history_path.read_text("utf-8"))
-    updates = [entry["step"] / 1000 for entry in history]
-
-    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(3.66, 2.84), layout="constrained")
-    fig.suptitle("Stage II (SRGAN-MRI): Validation fidelity", fontsize=10.8)
-    for axis, metric, label, color in zip(
-        axes,
-        ("PSNR_roi", "SSIM_roi"),
-        ("FG-ROI PSNR (dB)", "FG-ROI SSIM"),
-        (BLUE, "#7a5195"),
-    ):
-        scores = [entry["subject_macro"][metric] for entry in history]
-        axis.plot(updates, scores, "-o", ms=3.0, lw=1.35, color=color)
-        axis.set_ylabel(label)
-        axis.grid(alpha=0.25)
-        axis.locator_params(axis="y", nbins=4)
-    axes[1].set_xlabel("Updates (k)")
-    fig.savefig(FIG / "mri_stage2_fidelity.pdf")
-    plt.close(fig)
-    return True
 
 
 def make_face_ablation_chart() -> bool:
@@ -279,7 +223,6 @@ def make_face_landmark_overlay() -> bool:
 
 if __name__ == "__main__":
     make_discriminator_diagram()
-    made_mri = make_mri_stage2_fidelity()
     made_face = make_face_ablation_chart()
     made_lm = make_face_landmark_overlay()
-    print(f"Generated implemented_discriminator.pdf | mri_stage2_fidelity={made_mri} | face_ablation_chart={made_face} | face_landmark_overlay={made_lm}")
+    print(f"Generated implemented_discriminator.pdf | face_ablation_chart={made_face} | face_landmark_overlay={made_lm}")

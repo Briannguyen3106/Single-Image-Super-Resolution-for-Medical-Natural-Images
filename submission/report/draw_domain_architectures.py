@@ -1,4 +1,4 @@
-"""Render the report's training, MRI architecture, and application diagrams."""
+"""Render the report's training and application diagrams."""
 import argparse
 from datetime import datetime, timezone
 from math import hypot
@@ -158,23 +158,24 @@ def srgan_face(output, assets):
 
 
 def mri(output, assets):
-    d = Diagram(244)
-    d.heading(229,"a","2.5D MRI generator","Three LR slices → one central SR slice")
-    d.line((7,218),(446,218),color=RULE,thickness=0.65)
-    # Same IXI363 image region as in the full benchmark illustration, cropped below the PSNR labels.
-    with Image.open(assets/"mri_ixi_comparison.png") as panel:
-        low = panel.crop((649,264,1049,664)).resize((86,86),Image.Resampling.BOX)
-        high = panel.crop((2308,264,2708,664)).resize((86,86),Image.Resampling.BOX)
-    for x,y in ((9,156),(16,163)):
-        d.ax.add_patch(Rectangle((x,y),54,54,facecolor=LEARNED,edgecolor=BLUE,linewidth=0.7,zorder=3))
+    """Show the single-image residual and bilinear paths using the IXI019 demo."""
+    d = Diagram(108)
+    d.ax.set_ylim(108, 216)
+    with Image.open(assets / "mri_application_demo.png") as panel:
+        # Each third contains one 256-pixel display panel with its title above.
+        third = panel.width // 3
+        size = third - 12
+        top = panel.height - size - 8
+        low = panel.crop((6, top, 6 + size, top + size))
+        high = panel.crop((third + 6, top, third + 6 + size, top + size))
     d.image(23,148,54,54,low)
-    d.label(49,136,"LR triplet",8.1,True,align="center")
-    d.label(49,125,"$[z-1, z, z+1]$",7.8,align="center")
-    d.box(93,156,62,38,"3 × 3 Conv","3 to 64",LEARNED)
+    d.label(49,136,"LR image",8.1,True,align="center")
+    d.label(49,125,"64 × 64",7.8,align="center")
+    d.box(93,156,62,38,"3 × 3 Conv","1 to 64",LEARNED)
     d.box(171,158,92,36,"","",LEARNED)
     d.label(217,185,"16 residual blocks",8.1,True,align="center")
     for x,t in ((178,"1"),(196,"2"),(215,"…"),(238,"16")):
-        d.box(x,163,17,15,t,fill="white")
+        d.box(x,163,19 if t == "16" else 17,15,t,fill="white")
     d.box(279,156,68,38,"PixelShuffle","×2, then ×2",LEARNED)
     d.line((77,175),(93,175),arrow=True)
     d.line((155,175),(171,175),arrow=True)
@@ -185,33 +186,10 @@ def mri(output, assets):
     d.add(372,169,6)
     d.line((378,169),(392,169),arrow=True)
     d.image(392,142,54,54,high)
-    d.label(419,130,"SR center",8.0,True,align="center")
+    d.label(419,130,"SR image",8.0,True,align="center")
     d.line((77,152),(82,152),(82,120),(372,120),(372,163),color=WARM,arrow=True)
-    d.label(214,124,"Bilinear ×4 of central slice z only",8.1,align="center",color=WARM)
-    d.line((7,109),(446,109),color=RULE,thickness=0.65)
-    d.heading(97,"b","MRI discriminator","Training only · Real-ESRGAN U-Net")
-    d.label(37,77,"SR or HR",8.0,True,align="center")
-    d.label(140,77,"Encoder",7.8,align="center",color=SECONDARY)
-    d.label(313,77,"Decoder",7.8,align="center",color=SECONDARY)
-    d.label(423,77,"Dense logits",8.0,True,align="center")
-    d.line((37,70),(37,62),(64,62),arrow=True)
-    downs = [(64,52, "128²"),(117,39,"64²"),(169,26,"32²")]
-    ups = [(243,26,"32²"),(294,39,"64²"),(347,52,"128²")]
-    for x,y,t in downs+ups:
-        d.box(x,y,43,18,t,fill=LEARNED)
-    for (x0,y0,_),(x1,y1,_) in zip(downs,downs[1:]):
-        d.line((x0+43,y0+9),(x1,y1+9),arrow=True)
-    for (x0,y0,_),(x1,y1,_) in zip(ups,ups[1:]):
-        d.line((x0+43,y0+9),(x1,y1+9),arrow=True)
-    d.box(192,5,43,17,"16²",fill=LEARNED)
-    d.line((190,26),(192,13.5),arrow=True)
-    d.line((235,13.5),(243,35),arrow=True)
-    for (x0,y,_),(x1,_,_) in zip(downs,reversed(ups)):
-        d.line((x0+43,y+13),(x1,y+13),arrow=True,color=WARM,dashed=True)
-    d.line((390,61),(415,61),(415,45),arrow=True)
-    d.box(398,26,48,19,"128²",fill=MINT,color=TEAL)
-    d.label(437,10,"Dashed lines: additive skips",7.45,align="right",color=WARM)
-    d.save(output/"mri_25d_architecture.pdf","MRI 2.5D generator and multiscale discriminator")
+    d.label(214,124,"Bilinear ×4 of the input image",8.1,align="center",color=WARM)
+    d.save(output / "mri_2d_architecture.pdf", "Single-image MRI generator")
 
 
 def application(output, assets):

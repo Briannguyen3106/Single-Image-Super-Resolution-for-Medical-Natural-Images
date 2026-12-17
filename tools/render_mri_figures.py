@@ -1,14 +1,4 @@
-"""Generate readable multi-patient IXI T1 MRI comparison figures with quantitative crop metrics.
-
-Produces two publication-grade figures for the final report:
-1. outputs/evaluation/mri/figures/mri_ixi_comparison.png
-   - Unseen HH 3T patient: zoomed cortical ROI across all 5 comparators + Ground Truth,
-     paired with absolute error maps and exact crop PSNR / MAE metrics.
-2. outputs/evaluation/mri/figures/mri_ixi_sites_zoom.png
-   - Cross-scanner qualitative comparison across 3 unseen test patients (one per hospital:
-     Guy's 1.5T, HH 3T, IOP 1.5T) with full-slice context + zoomed cortical ROI and exact
-     crop PSNR / MAE printed on each panel.
-"""
+"""Generate the report and presentation figures from single-image IXI pairs."""
 from __future__ import annotations
 
 import json
@@ -25,35 +15,40 @@ import matplotlib.patches as patches
 import numpy as np
 import torch
 
-from local_sr.model_arch import MSRResNet
-from training.mri_sr.checkpoint import load_safe_checkpoint
+from PIL import Image
+from local_sr.inference import SRRunner
 from training.mri_sr.dataset import MRIEvalDataset
+from training.mri_sr.evaluate_mri import _load_div2k_frozen, _load_mri_model
 from training.mri_sr.metrics import bicubic_x4_batch, infer_float_batch
-from training.mri_sr.models import MSRResNet25D
 
 H5_PATH = ROOT / "data/IXI/prepared/ixi_t1_x4.h5"
-FIG_DIR = ROOT / "outputs/evaluation/mri/figures"
+FIG_DIR = ROOT / "submission/report/figures"
 
 
-def load_div2k_frozen(ckpt_path: Path, device: torch.device) -> torch.nn.Module:
-    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-    m = MSRResNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=16, upscale=4)
-    m.load_state_dict(ckpt["model"], strict=True)
-    return m.to(device).eval().requires_grad_(False)
+def render_report_assets():
+    figures = ROOT / "submission/report/figures"
+    history = json.loads((ROOT / "submission/results/mri/srresnet_2d/history.json").read_text())
+    fig, axes = plt.subplots(1, 2, figsize=(8, 3), layout="constrained")
+    for ax, metric in zip(axes, ["PSNR", "SSIM"]):
+        ax.plot([r["step"] // 1000 for r in history],
+                [r["subject_macro"][metric + "_roi"] for r in history], "o-", color="#16727A")
+        ax.set(title="Validation FG-ROI " + metric, xlabel="Updates (thousands)")
+        ax.grid(alpha=.2)
+    fig.savefig(figures / "srresnet_2d_training_curves.png", dpi=200)
+    plt.close(fig)
 
-
-def load_mri_model(ckpt_path: Path, expected_kind: str, device: torch.device) -> torch.nn.Module:
-    ckpt = load_safe_checkpoint(ckpt_path, expected_kind=expected_kind)
-    cfg = ckpt.get("config", {})
-    m = MSRResNet25D(
-        num_in_ch=int(cfg.get("in_ch", 3)),
-        num_out_ch=int(cfg.get("out_ch", 1)),
-        num_feat=int(cfg.get("features", 64)),
-        num_block=int(cfg.get("blocks", 16)),
-        upscale=int(cfg.get("scale", 4)),
-    )
-    m.load_state_dict(ckpt["model"], strict=True)
-    return m.to(device).eval().requires_grad_(False)
+    assets = ROOT / "local_sr/static/assets"
+    lr = Image.open(assets / "ixi_t1_sample_lr.png").convert("RGB")
+    hr = Image.open(assets / "ixi_t1_sample_hr.png").convert("RGB")
+    sr = SRRunner("cpu", method="srresnet_mri_2d").run(lr, lambda *_: None)
+    assert sr.size == hr.size == (256, 256)
+    fig, axes = plt.subplots(1, 3, figsize=(8, 3), layout="constrained")
+    for ax, img, title in zip(axes, [lr, sr, hr], ["LR input", "SRResNet-MRI", "HR reference"]):
+        ax.imshow(img, interpolation="nearest")
+        ax.set_title(title)
+        ax.axis("off")
+    fig.savefig(figures / "mri_application_demo.png", dpi=200)
+    plt.close(fig)
 
 
 def crop_psnr(sr: np.ndarray, hr: np.ndarray) -> float:
@@ -88,13 +83,13 @@ def pick_cortical_box(hr: np.ndarray, box_size: int = 84) -> tuple[int, int, int
 
 
 def main() -> None:
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    render_report_assets()
+    device = torch.device("cpu")
     ds = MRIEvalDataset(H5_PATH, split="test", degradation="bicubic")
 
-    m_div_res = load_div2k_frozen(ROOT / "models/srresnet_best995k.pt", device)
-    m_div_gan = load_div2k_frozen(ROOT / "models/srgan_best145k.pt", device)
-    m_mri_res = load_mri_model(ROOT / "models/srresnet_mri_25d.pt", "mri_msrresnet25d_ixi_t1_v1_inference", device)
-    m_mri_gan = load_mri_model(ROOT / "models/srgan_mri_25d.pt", "mri_srgan25d_ixi_t1_v1_inference", device)
+    m_div_res = _load_div2k_frozen(ROOT / "models/srresnet_best995k.pt", device)
+    m_div_gan = _load_div2k_frozen(ROOT / "models/srgan_best145k.pt", device)
+    m_mri_res, _ = _load_mri_model(ROOT / "models/srresnet_mri_2d.pt", "mri_msrresnet_ixi_t1_v1_inference", device)
 
     def predict_all(idx: int) -> dict[str, np.ndarray]:
         s = ds[idx]
@@ -102,13 +97,10 @@ def main() -> None:
         lr = s["lr"].unsqueeze(0).to(device)
 
         with torch.no_grad():
-            bi = bicubic_x4_batch(lr[:, 1:2]).clamp(0, 1)[0, 0].cpu().numpy()
-            # Zero-shot DIV2K models take single-slice repeated 3-ch bicubic LR
-            lr_rep = lr[:, 1:2].repeat(1, 3, 1, 1)
-            div_res = infer_float_batch(m_div_res, lr_rep, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
-            div_gan = infer_float_batch(m_div_gan, lr_rep, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
+            bi = bicubic_x4_batch(lr).clamp(0, 1)[0, 0].cpu().numpy()
+            div_res = infer_float_batch(m_div_res, lr, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
+            div_gan = infer_float_batch(m_div_gan, lr, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
             mri_res = infer_float_batch(m_mri_res, lr, scale=4, use_bf16=True)[0][0, 0].cpu().numpy()
-            mri_gan = infer_float_batch(m_mri_gan, lr, scale=4, use_bf16=True)[0][0, 0].cpu().numpy()
 
         def upright(arr: np.ndarray) -> np.ndarray:
             # Rotate sagittal IXI slice 90 deg CCW so superior (crown) is at top
@@ -123,7 +115,6 @@ def main() -> None:
             "srresnet_div2k": upright(div_res),
             "srgan_div2k": upright(div_gan),
             "srresnet_mri": upright(mri_res),
-            "srgan_mri": upright(mri_gan),
         }
 
     # Pick one clean mid-slice representative subject per site (Guys, HH, IOP)
@@ -138,7 +129,7 @@ def main() -> None:
     report_stats: dict[str, dict] = {}
 
     # ------------------------------------------------------------------
-    # Figure 1: Detailed single-patient (HH 3T) zoomed ROI + 5x error map
+    # Figure 1: Detailed single-patient (HH 3T) zoomed ROI + error maps
     # ------------------------------------------------------------------
     p_hh = preds["HH"]
     hr = p_hh["hr"]
@@ -150,11 +141,10 @@ def main() -> None:
         ("bicubic", "Bicubic x4"),
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
         ("srgan_div2k", "SRGAN-DIV2K\n(Zero-Shot)"),
-        ("srresnet_mri", "SRResNet-MRI\n(2.5D, 60k)"),
-        ("srgan_mri", "SRGAN-MRI\n(2.5D, 20k)"),
+        ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
     ]
 
-    fig, axes = plt.subplots(2, 6, figsize=(16.5, 6.2), gridspec_kw={"wspace": 0.08, "hspace": 0.22})
+    fig, axes = plt.subplots(2, len(cols_fig1), figsize=(14.5, 6.2), gridspec_kw={"wspace": 0.08, "hspace": 0.22})
     err_im = None
     hh_metrics = {}
     for c, (key, title) in enumerate(cols_fig1):
@@ -222,12 +212,11 @@ def main() -> None:
         ("full", "Full Slice\n(+ Zoom Box)"),
         ("bicubic", "Bicubic x4"),
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
-        ("srresnet_mri", "SRResNet-MRI\n(2.5D, 60k)"),
-        ("srgan_mri", "SRGAN-MRI\n(2.5D, 20k)"),
+        ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
         ("hr", "Ground Truth\n(IXI T1 HR)"),
     ]
 
-    fig2, axes2 = plt.subplots(3, 6, figsize=(16.5, 8.8), gridspec_kw={"wspace": 0.07, "hspace": 0.14})
+    fig2, axes2 = plt.subplots(3, len(cols_fig2), figsize=(14.5, 8.8), gridspec_kw={"wspace": 0.07, "hspace": 0.14})
     report_stats["fig2_three_sites"] = {}
     for r, (site_key, site_label) in enumerate(site_order):
         p = preds[site_key]
@@ -273,7 +262,24 @@ def main() -> None:
     fig2.savefig(out2, dpi=220)
     plt.close(fig2)
 
-    print(json.dumps(report_stats, indent=2))
+    stats = ROOT / "submission/results/mri/crop_metrics.json"
+    stats.write_text(json.dumps(report_stats, indent=2) + "\n")
+    assets = ROOT / "submission/slides/beamer_assets"
+    assets.mkdir(exist_ok=True)
+    for name, key in (("hr", "hr"), ("bicubic", "bicubic"), ("srresnet", "srresnet_mri")):
+        crop = p_hh[key][y0:y1, x0:x1]
+        plt.imsave(assets / f"mri_crop_{name}.png", crop, cmap="gray", vmin=0, vmax=1)
+        if key != "hr":
+            plt.imsave(assets / f"mri_error_{name}.png", np.abs(crop - hr_c),
+                       cmap="inferno", vmin=0, vmax=0.20)
+    context, ax = plt.subplots(figsize=(3, 3))
+    context.subplots_adjust(0, 0, 1, 1)
+    ax.imshow(hr, cmap="gray", vmin=0, vmax=1)
+    ax.add_patch(patches.Rectangle((x0, y0), 84, 84, fill=False, edgecolor="red", linewidth=2))
+    ax.axis("off")
+    context.savefig(assets / "mri_error_hr.png", dpi=160)
+    plt.close(context)
+    plt.imsave(assets / "mri_error_scale.png", np.linspace(1, 0, 256)[:, None], cmap="inferno")
     print(f"Saved: {out1} and {out2}")
 
 

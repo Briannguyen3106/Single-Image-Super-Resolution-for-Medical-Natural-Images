@@ -1,5 +1,5 @@
 % !LW recipe = LaTeX (latexmk)
-% Project 28. The compiled talk contains 18 main frames plus 7 Q&A frames.
+% Project 28. The compiled talk contains 18 main frames plus 4 Q&A frames.
 \documentclass[aspectratio=169,11pt,t]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[scaled=0.95]{helvet}
@@ -226,7 +226,7 @@ Optimizer & Adam\\[4pt]
 Initial LR & $2\times10^{-4}$\\[4pt]
 Schedule & Cosine restarts\\[4pt]
 Budget & 1,000,000 updates
-\end{tabularx}
+\end{tabularx}\par
 \medskip
 \key{995k}{Selected by highest validation PSNR}
 \end{column}
@@ -497,7 +497,7 @@ PSNR (dB) $\uparrow$ & 23.67 & \best{25.37}\\
 SSIM $\uparrow$ & 0.719 & \best{0.791}\\
 LPIPS $\downarrow$ & \best{0.070} & 0.108\\
 \bottomrule
-\end{tabularx}
+\end{tabularx}\par
 \end{column}
 \begin{column}{0.39\textwidth}
 \panelhead{Landmark consistency}
@@ -519,9 +519,8 @@ LR & SRGAN & SRGAN-Face & HR
 \note{1:00. Mention that NME improves while LPIPS rises. The results measure detector consistency, not identity.}
 \end{frame}
 
-% 12 --------------------------------------------------------------
-\begin{frame}{IXI Data and 2.5D Generator}
-\subline{Use adjacent slices as channels to reconstruct the central sagittal plane}
+\begin{frame}{IXI Data and Single-Image Generator}
+\subline{Reconstruct one sagittal plane from a single grayscale image}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.52\textwidth}
 \panelhead{IXI T1 data}
@@ -534,64 +533,40 @@ LR & SRGAN & SRGAN-Face & HR
 \end{itemize}
 \end{column}
 \begin{column}{0.45\textwidth}
-\panelhead{3-slice input, 1-slice output}
+\panelhead{Single-channel input and output}
 \begin{itemize}
-\item First convolution mixes three adjacent slices.
-\item Bilinear skip uses only the center slice.
+\item 16 residual blocks with 64 features.
+\item 1,515,265 parameters and a bilinear skip.
 \end{itemize}
 \[
 \begin{aligned}
-G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
-&=R_\theta(x_{z-1:z+1})\\
+G_\theta^{\mathrm{MRI}}(x_z)
+&=R_\theta(x_z)\\
 &\quad+\operatorname{Bilinear}_{\times4}(x_z)
 \end{aligned}
 \]
 \end{column}
 \end{columns}
 \begin{center}
-\includegraphics[width=0.96\linewidth,height=3.45cm,keepaspectratio,trim=0 119 0 0,clip]{mri_25d_architecture.pdf}
+\includegraphics[width=0.96\linewidth,height=3.45cm,keepaspectratio]{mri_2d_architecture.pdf}
 \end{center}
-\src{Chapter 5 and Figure 5.1a}
-\note{1:15. Neighboring slices help disambiguate local structures. Emphasize 2D convolutions and center-only bilinear shortcut.}
+\src{Chapter 5 and Figure 5.1}
+\note{1:05. The residual path and the bilinear shortcut receive the same image.}
 \end{frame}
 
-% 13 --------------------------------------------------------------
-\begin{frame}{Two-Stage MRI Training}
-\subline{Train a fidelity-oriented reconstruction model, then fine-tune for feature similarity}
-\panelhead{Stage I: SRResNet-MRI (60k updates)}
-\vspace{-0.12cm}
+\begin{frame}{MRI Reconstruction Training}
+\subline{Select the EMA checkpoint with the highest validation foreground-region PSNR}
 \[
-\mathcal L_{\mathrm{MRI\text{-}rec}}=
-\mathcal L_{\mathrm{Charb}}+0.10\mathcal L_{\mathrm{FFT}}
-+0.10(1-\mathrm{SSIM})
+\mathcal{L}=\mathcal{L}_{\mathrm{Charbonnier}}+0.1\,\mathcal{L}_{\mathrm{FFT}}+0.1\,(1-\mathrm{SSIM})
 \]
-\small\textbf{Checkpoint:} highest validation foreground-head ROI PSNR.
-\vspace{0.12cm}
-\panelhead{Stage II: SRGAN-MRI (25k updates; selected at 20k)}
-\vspace{-0.12cm}
-\[
-\mathcal L_G^{\mathrm{MRI}}=\mathcal L_{\mathrm{Charb}}
-+0.10\mathcal L_{\mathrm{FFT}}+0.15\mathcal L_{\mathrm{VGG\text{-}shallow}}
-+0.005\mathcal L_{\mathrm{adv},G}
-\]
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.64\textwidth}
 \centering
-\includegraphics[width=\linewidth,height=3.0cm,keepaspectratio,trim=0 0 0 125,clip]{mri_25d_architecture.pdf}
-\end{column}
-\begin{column}{0.33\textwidth}
-\small
-\begin{itemize}
-\item Spectral-normalized U-Net discriminator.
-\item Minimum validation DISTS, subject to an SSIM floor.
-\end{itemize}
-\end{column}
-\end{columns}
-\src{Section 5.3 and Figure 5.1b}
-\note{1:15. Charbonnier is a smooth L1-style loss; FFT compares complex coefficients. Stage II uses shallower VGG layers and dense local adversarial feedback. The SSIM floor is 0.7703 (90 percent of Stage I validation SSIM); detail is in B4.}
+\includegraphics[width=.82\linewidth,height=4.35cm,keepaspectratio]{srresnet_2d_training_curves.png}\par
+\smallskip
+\small 60,000 Adam updates, batch 32, $32\times32$ LR patches, EMA decay 0.999.\\
+Validation on 57 subjects rose from 25.90 dB at 10k to \best{26.18 dB at 60k}.
+\note{Separate validation used for selection from the held-out test set.}
 \end{frame}
 
-% 14 --------------------------------------------------------------
 \begin{frame}{IXI Quantitative Results}
 \subline{60 held-out subjects, 7,059 eligible slices; subject-macro averages}
 \centering
@@ -603,59 +578,55 @@ G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
 \textbf{Method} & \textbf{PSNR ROI (dB) $\uparrow$} & \textbf{SSIM ROI $\uparrow$} & \textbf{LPIPS $\downarrow$} & \textbf{DISTS $\downarrow$}\\
 \midrule
 Bicubic & 23.10 & 0.716 & 0.327 & 0.227\\
-SRResNet-MRI 2D & 26.16 & 0.842 & 0.162 & 0.171\\
-SRResNet-MRI 2.5D & \best{26.56} & \best{0.855} & 0.151 & 0.168\\
-SRGAN-MRI 2.5D & 25.39 & 0.814 & \best{0.058} & \best{0.091}\\
+SRResNet-DIV2K & 25.43 & 0.812 & 0.182 & 0.191\\
+SRGAN-DIV2K & 23.18 & 0.729 & \best{0.113} & \best{0.159}\\
+SRResNet-MRI 2D & \best{26.16} & \best{0.842} & 0.162 & 0.171\\
 \bottomrule
 \end{tabularx}\par
 \vspace{0.35cm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
-\panelhead{2.5D vs. matched 2D}
-{\fontsize{21}{23}\selectfont\bfseries\color{Teal} +0.40 dB}\par
-95\% paired CI $[0.388,0.418]$ dB; higher PSNR in all 60 subjects.
+\panelhead{MRI model vs. Bicubic}
+{\fontsize{21}{23}\selectfont\bfseries\color{Teal} +3.06 dB}\par
+95\% interval for MRI mean PSNR: 25.74--26.61 dB.
 \end{column}
 \begin{column}{0.48\textwidth}
-\panelhead{SRGAN-MRI vs. SRResNet-MRI}
-{\fontsize{21}{23}\selectfont\bfseries\color{HustRed} $-1.17$ dB}\par
-Lower PSNR but stronger paired feature similarity (LPIPS and DISTS).
+\panelhead{Eight-bit deployment simulation}
+{\fontsize{21}{23}\selectfont\bfseries\color{Teal} 26.15 dB}\par
+FP32 inference with rounded LR input and SR output. ROI SSIM is 0.8404.
 \end{column}
 \end{columns}
-\src{Table 5.2 and Section 5.4; ROI refers to the foreground-head bounding box}
-\note{1:15. Explain subject-macro averaging and the controlled 2D/2.5D comparison. LPIPS and DISTS are full-slice feature metrics. Offline triplets provide actual adjacent context.}
+\src{Chapter 5, offline and eight-bit results}
+\note{1:20. Average slices within each subject first. LPIPS and DISTS are full-slice metrics.}
 \end{frame}
 
-% 15 --------------------------------------------------------------
 \begin{frame}{IXI Qualitative Results}
 \subline{Held-out IXI363, sagittal slice 59, matched $84\times84$ regions}
 \centering
 \setlength{\tabcolsep}{5pt}
 {\small
-\begin{tabular}{@{}ccccc@{}}
-\textbf{HR target} & \textbf{Bicubic} & \textbf{SRResNet-MRI} & \textbf{SRGAN-MRI} & \\[2pt]
-\includegraphics[width=2.75cm]{mri_crop_hr.png} &
-\includegraphics[width=2.75cm]{mri_crop_bicubic.png} &
-\includegraphics[width=2.75cm]{mri_crop_srresnet.png} &
-\includegraphics[width=2.75cm]{mri_crop_srgan.png} & \\[3pt]
-Full slice and ROI & MAE 0.0816 & \best{MAE 0.0589} & MAE 0.0668 & \shortstack{Absolute\\error}\\[2pt]
-\includegraphics[width=2.75cm]{mri_error_hr.png} &
-\includegraphics[width=2.75cm]{mri_error_bicubic.png} &
-\includegraphics[width=2.75cm]{mri_error_srresnet.png} &
-\includegraphics[width=2.75cm]{mri_error_srgan.png} &
+\begin{tabular}{@{}cccc@{}}
+\textbf{HR target} & \textbf{Bicubic} & \textbf{SRResNet-MRI} & \\[2pt]
+\includegraphics[width=2.42cm]{mri_crop_hr.png} &
+\includegraphics[width=2.42cm]{mri_crop_bicubic.png} &
+\includegraphics[width=2.42cm]{mri_crop_srresnet.png} & \\[3pt]
+Full slice and ROI & MAE 0.0816 & \best{MAE 0.0612} & \shortstack{Absolute\\error}\\[2pt]
+\includegraphics[width=2.42cm]{mri_error_hr.png} &
+\includegraphics[width=2.42cm]{mri_error_bicubic.png} &
+\includegraphics[width=2.42cm]{mri_error_srresnet.png} &
 \raisebox{0.22cm}{\begin{tikzpicture}[baseline=(scale.south)]
-\node[inner sep=0pt] (scale) {\includegraphics[width=0.25cm,height=2.25cm]{mri_error_scale.png}};
+\node[inner sep=0pt] (scale) {\includegraphics[width=0.25cm,height=1.97cm]{mri_error_scale.png}};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.north east) {$0.20+$};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.east) {$0.10$};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.south east) {$0.00$};
 \end{tikzpicture}}
 \end{tabular}\par}
 \vspace{0.15cm}
-\small SRResNet-MRI reduces crop error. A sharper SRGAN-MRI image may still differ from HR.
+\small For this crop, SRResNet-MRI reduces MAE from 0.0816 to 0.0612 relative to Bicubic.
 \src{Figure 5.3. Error maps share the same absolute-error color scale.}
 \note{1:00. Draw attention to the same crop and error-map scale. Report the crop-level MAE only, not a dataset-wide mean.}
 \end{frame}
 
-% 16 --------------------------------------------------------------
 \begin{frame}{Live Demo}
 \subline{Local web application: upload an image, compare outputs and download PNG}
 \begin{center}
@@ -678,15 +649,14 @@ Full slice and ROI & MAE 0.0816 & \best{MAE 0.0589} & MAE 0.0668 & \shortstack{A
 \panelhead{Brain MRI}
 \centering
 \includegraphics[width=\linewidth,height=4.20cm,keepaspectratio]{mri_application_demo.png}\par
-\small SRResNet-MRI 2D (default), SRGAN-MRI\par
-Single-slice: 2D direct; SRGAN-MRI 2.5D repeats $[I,I,I]$
+\small SRResNet-MRI 2D, one grayscale input.\par
+IXI019: $64\times64$ LR to $256\times256$ SR.
 \end{column}
 \end{columns}
 \src{Figures 6.1 and 6.2}
-\note{3:00. Demo sequence: natural image (compare SRResNet and SRGAN), portrait (SRGAN-Face), MRI single slice (SRResNet-MRI 2D default, optionally SRGAN-MRI). The screenshot's 2.37 seconds is one separate interactive demo run, not the controlled warmed runner median of 236.1 ms over 10 local API requests (192 by 128 LR; B7). The runner timing excludes HTTP transport. Do not treat the two as directly comparable. Warm up each model once. Keep screenshots and a separately recorded backup video available.}
+\note{3:30. Compare natural models, show face adaptation, then use IXI019 and download the result.}
 \end{frame}
 
-% 17 --------------------------------------------------------------
 \begin{frame}{Conclusion}
 \subline{Choose a model based on the image domain and the reconstruction objective}
 \begin{columns}[T,onlytextwidth]
@@ -699,8 +669,8 @@ Single-slice: 2D direct; SRGAN-MRI 2.5D repeats $[I,I,I]$
 \small Face NME vs. SRGAN
 \end{column}
 \begin{column}{0.32\textwidth}
-{\fontsize{20}{23}\selectfont\bfseries\color{Teal} +0.40 dB}\par
-\small MRI 2.5D vs. 2D ROI PSNR
+{\fontsize{20}{23}\selectfont\bfseries\color{Teal} 26.16 dB}\par
+\small IXI foreground ROI PSNR
 \end{column}
 \end{columns}
 \vspace{0.22cm}
@@ -715,7 +685,6 @@ Natural images: pixel fidelity & SRResNet\\
 Natural images: perceptual feature similarity & SRGAN\\
 Aligned portraits: landmark consistency & SRGAN-Face\\
 MRI: reference fidelity & SRResNet-MRI\\
-MRI: feature similarity & SRGAN-MRI\\
 \bottomrule
 \end{tabularx}
 \vspace{0.22cm}
@@ -726,33 +695,41 @@ Simulated LR, healthy IXI subjects, no clinical validation, and single-slice MRI
 \end{column}
 \begin{column}{0.48\textwidth}
 \panelhead{Future work}
-Support MRI slice stacks, acquired LR data and additional MRI sequences.
+Evaluate acquired LR data and additional MRI sequences.
 \end{column}
 \end{columns}
 \src{Chapter 7 and model-selection summary in Chapter 6}
 \note{0:45. Highlight the three measured outcomes, then summarize how the service selects models for different objectives. MRI is research visualization, not a clinically validated diagnostic tool.}
 \end{frame}
 
-% Back-up slides. No additional divider slide; 18-frame main talk.
 \appendix
 \renewcommand{\folio}{B\insertframenumber}
 \setcounter{framenumber}{0}
-
-% B1 --------------------------------------------------------------
-\begin{frame}{Backup: Discriminator Architectures}
-\subline{Natural SRGAN uses one crop logit; MRI SRGAN uses a dense spatial logit map}
-\panelhead{Natural VGG-style discriminator}
-\begin{center}
-\includegraphics[width=0.93\linewidth,height=2.45cm,keepaspectratio,trim=0 0 0 146,clip]{srgan_natural_training.pdf}
-\end{center}
-\panelhead{Spectral-normalized U-Net discriminator for MRI}
-\begin{center}
-\includegraphics[width=0.93\linewidth,height=2.65cm,keepaspectratio,trim=0 0 0 125,clip]{mri_25d_architecture.pdf}
-\end{center}
-\src{Figures 4.2b and 5.1b}
+\begin{frame}{Backup: IXI Results by Acquisition Site}
+\subline{Subject-macro FG-ROI PSNR (dB), FG-ROI SSIM and full-slice DISTS}
+\centering
+\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{4.5pt}\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{\textbf{Guy's 1.5T ($n=33$)}} & \multicolumn{3}{c}{\textbf{HH 3T ($n=19$)}} & \multicolumn{3}{c}{\textbf{IOP 1.5T ($n=8$)}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Method} & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS\\
+\midrule
+Bicubic & 22.64 & 0.7028 & 0.2233 & 22.79 & 0.7038 & 0.2279 & 25.69 & 0.7983 & 0.2394\\
+SRResNet-DIV2K & 24.91 & 0.8006 & 0.1926 & 24.82 & 0.8041 & 0.1912 & 29.05 & 0.8775 & 0.1844\\
+SRGAN-DIV2K & 22.62 & 0.7149 & 0.1587 & 22.42 & 0.7154 & 0.1590 & 27.27 & 0.8160 & 0.1596\\
+SRResNet-MRI 2D & 25.66 & 0.8333 & 0.1727 & 25.41 & 0.8343 & 0.1712 & 29.97 & 0.8970 & 0.1601\\
+\midrule
+Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 0.7899 & 0.2278\\
+\bottomrule
+\end{tabular}\par
+\vspace{0.22cm}
+\small Fourier zero-fill uses a separate simulated degradation.\par
+\medskip
+\key{Consistent direction}{SRResNet-MRI leads in PSNR and SSIM at every site. Zero-shot SRGAN has the lowest DISTS.}
+\src{Table 5.2}
 \end{frame}
 
-% B2 --------------------------------------------------------------
 \begin{frame}{Backup: Face Adaptation Ablation}
 \subline{5,000 FFHQ128 test faces; the two 20k runs use different forward precision}
 \centering
@@ -782,7 +759,6 @@ Control uses BF16 and face adaptation uses FP16; this comparison does not isolat
 \src{Table 4.8}
 \end{frame}
 
-% B3 --------------------------------------------------------------
 \begin{frame}{Backup: Natural-Image Retention after Face Adaptation}
 \subline{Same 100 official DIV2K validation images}
 \centering
@@ -801,83 +777,6 @@ Face adaptation retains natural-image SR capacity but shifts the balance toward 
 \src{Table 4.10 and companion qualitative figure}
 \end{frame}
 
-% B4 --------------------------------------------------------------
-\begin{frame}{Backup: MRI Stage II Loss Ablation}
-\subline{Compare the reconstruction baseline and two isolated Stage II objectives}
-\centering
-\tabstyle\small
-\begin{tabular}{lrrrr}
-\toprule
-\textbf{Configuration} & \textbf{PSNR ROI} & \textbf{SSIM ROI} & \textbf{DISTS} & \textbf{LPIPS}\\
-\midrule
-SRResNet-MRI (60k) & \best{26.56} & \best{0.8553} & 0.1681 & 0.1511\\
-VGG only (25k) & 25.88 & 0.8288 & 0.0965 & 0.1045\\
-Adversarial only (25k) & 25.43 & 0.8158 & 0.1064 & 0.0664\\
-SRGAN-MRI (20k selected) & 25.39 & 0.8142 & \best{0.0911} & \best{0.0582}\\
-\bottomrule
-\end{tabular}\par
-\vspace{0.35cm}
-\key{Observation}{Adding feature/adversarial terms reduces feature distances but lowers reference fidelity. The selected combined model is at 20k; ablation endpoints are at 25k.}
-\vspace{0.20cm}
-\small\textbf{Selection constraint:} validation FG-ROI SSIM $\geq0.7703$ (approximately 90\% of the Stage I validation score).
-\src{Table 5.4}
-\end{frame}
-
-% B5 --------------------------------------------------------------
-\begin{frame}{Backup: IXI Results by Acquisition Site}
-\subline{Subject-macro FG-ROI PSNR (dB), FG-ROI SSIM and full-slice DISTS}
-\centering
-\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{4.5pt}\small
-\begin{tabular}{lrrrrrrrrr}
-\toprule
-& \multicolumn{3}{c}{\textbf{Guy's 1.5T ($n=33$)}} & \multicolumn{3}{c}{\textbf{HH 3T ($n=19$)}} & \multicolumn{3}{c}{\textbf{IOP 1.5T ($n=8$)}}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-\textbf{Method} & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS\\
-\midrule
-Bicubic & 22.64 & 0.7028 & 0.2233 & 22.79 & 0.7038 & 0.2279 & 25.69 & 0.7983 & 0.2394\\
-SRResNet-DIV2K & 24.91 & 0.8006 & 0.1926 & 24.82 & 0.8041 & 0.1912 & 29.05 & 0.8775 & 0.1844\\
-SRGAN-DIV2K & 22.62 & 0.7149 & 0.1587 & 22.42 & 0.7154 & 0.1590 & 27.27 & 0.8160 & 0.1596\\
-SRResNet-MRI 2D & 25.66 & 0.8333 & 0.1727 & 25.41 & 0.8343 & 0.1712 & 29.97 & 0.8970 & 0.1601\\
-SRResNet-MRI 2.5D & \best{26.09} & \best{0.8475} & 0.1707 & \best{25.78} & \best{0.8474} & 0.1685 & \best{30.36} & \best{0.9063} & 0.1563\\
-SRGAN-MRI & 24.90 & 0.8045 & \best{0.0898} & 24.63 & 0.8044 & \best{0.0957} & 29.22 & 0.8777 & \best{0.0857}\\
-\midrule
-Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 0.7899 & 0.2278\\
-\bottomrule
-\end{tabular}\par
-\vspace{0.22cm}
-\small Fourier zero-fill uses a separate simulated degradation.\par
-\medskip
-\key{Consistent direction}{SRResNet-MRI 2.5D leads in PSNR and SSIM at every site; SRGAN-MRI leads in DISTS.}
-\src{Table 5.3}
-\end{frame}
-
-% B6 --------------------------------------------------------------
-\begin{frame}{Backup: MRI Single-Slice Input}
-\subline{Input-sensitivity check: one selected middle slice from each of 60 subjects}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\panelhead{Offline adjacent-slice input}
-\[
-[x_{z-1},x_z,x_{z+1}]
-\]
-{\fontsize{24}{27}\selectfont\bfseries\color{Teal} 25.67 dB}\par
-\small FG-ROI PSNR
-\end{column}
-\begin{column}{0.48\textwidth}
-\panelhead{Web-style repeated slice}
-\[
-[x_z,x_z,x_z]
-\]
-{\fontsize{24}{27}\selectfont\bfseries\color{HustRed} 25.05 dB}\par
-\small FG-ROI PSNR
-\end{column}
-\end{columns}
-\vspace{0.35cm}
-\key{Same checkpoint}{Neighboring slices provide additional context. On all 7,059 test slices, single-slice 2D reaches 26.15 dB versus 25.68 dB for repeated 2.5D; the web default is the 2D model.}
-\src{Section 5.4}
-\end{frame}
-
-% B7 --------------------------------------------------------------
 \begin{frame}{Backup: Deployment Latency, Memory and Tiling}
 \subline{Warm processing benchmarks and separate local API timings}
 \begin{columns}[T,onlytextwidth]
@@ -893,7 +792,7 @@ SRResNet & 203.39 & 213.66\\
 SRGAN & 208.59 & 215.14\\
 SRGAN-Face & 194.30 & 207.44\\
 \bottomrule
-\end{tabularx}
+\end{tabularx}\par
 \medskip
 Learned methods: peak CUDA allocated 598.5 MiB; five timed repetitions.
 \end{column}
@@ -907,7 +806,7 @@ Learned methods: peak CUDA allocated 598.5 MiB; five timed repetitions.
 Full & 29.48 & 598.6\\
 Tiled & 66.69 & 526.8\\
 \bottomrule
-\end{tabularx}
+\end{tabularx}\par
 \smallskip
 30 timed repetitions. Core 192, halo 48 LR pixels.
 \medskip
@@ -915,7 +814,7 @@ Tiled & 66.69 & 526.8\\
 \end{column}
 \end{columns}
 \vspace{0.20cm}
-\small\textbf{Local API (10 requests):} SRGAN-Face median 236.1 ms for $192\times128$ LR; both MRI models median 93.3 ms for $64\times64$ LR. Runner timings exclude HTTP transport.
+\small\textbf{Local API (10 requests):} SRGAN-Face median 236.1 ms for $192\times128$ LR. MRI CPU runner alone: 158.19 ms median for $64\times64$ LR (one i9-13900K thread, 30 calls).
 \src{Tables 6.1--6.4; benchmark scopes differ}
 \end{frame}
 

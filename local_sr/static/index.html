@@ -35,8 +35,7 @@
           <label data-domains="natural"><input type="checkbox" name="methods" value="srresnet"><span>SRResNet<small>Ảnh tự nhiên; ưu tiên độ trung thực điểm ảnh.</small></span></label>
           <label data-domains="natural"><input type="checkbox" name="methods" value="srgan"><span>SRGAN<small>Ảnh tự nhiên; ưu tiên chi tiết và chất liệu bề mặt.</small></span></label>
           <label id="face50k-option" data-domains="natural"><input type="checkbox" name="methods" value="srgan_face50k" checked><span>SRGAN-Face<small>Mặc định · Ảnh có người; ưu tiên đường nét khuôn mặt.</small></span></label>
-          <label id="mri-resnet-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srresnet_mri_2d"><span>SRResNet-MRI<small>Mặc định · MRI T1; ảnh đơn lát, ưu tiên độ trung thực cường độ và cấu trúc.</small></span></label>
-          <label id="mri-gan-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srgan_mri"><span>SRGAN-MRI<small>MRI T1; ưu tiên chi tiết cảm nhận và đối chiếu trực quan.</small></span></label>
+          <label id="mri-resnet-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srresnet_mri_2d"><span>SRResNet-MRI 2D<small>Mặc định · MRI T1; ảnh đơn lát, ưu tiên độ trung thực cường độ và cấu trúc.</small></span></label>
           <label data-domains="natural"><input type="checkbox" name="methods" value="bicubic"><span>Bicubic<small>Phóng lớn nhanh để xem hoặc so sánh.</small></span></label>
         </div><p class="selection-note">Chọn một hoặc nhiều phương pháp để so sánh.</p></fieldset>
         </details>
@@ -66,7 +65,7 @@
         <div class="result-footer"><span class="sync-indicator"><i></i> Thu phóng và cuộn đồng bộ</span><span>PNG · RGB · ×4 mỗi chiều</span></div>
       </section>
     </div>
-    <footer><span data-domain-only="natural">SRGAN-Face · SRGAN · SRResNet · Bicubic</span><span data-domain-only="mri" hidden>SRResNet-MRI · SRGAN-MRI</span><p>HR từ data dùng để đối chiếu hình ảnh. Web chưa tính PSNR/SSIM.</p></footer>
+    <footer><span data-domain-only="natural">SRGAN-Face · SRGAN · SRResNet · Bicubic</span><span data-domain-only="mri" hidden>SRResNet-MRI 2D</span><p>HR từ data dùng để đối chiếu hình ảnh. Web chưa tính PSNR/SSIM.</p></footer>
   </main>
 </body>
 </html>

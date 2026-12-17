@@ -10,6 +10,10 @@ import re
 import subprocess
 import sys
 import statistics
+from collections import defaultdict
+from math import isclose
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -46,17 +50,17 @@ for item in manifest["assets"]:
     path = HERE / "figures" / item["name"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
 
-# Verify the current five-model HTTP evidence against its original samples,
+# Verify the recorded natural-image HTTP evidence against its original samples,
 # exact checkpoint digests, input dimensions and numbers presented in LaTeX.
 service = json.loads((ROOT/'submission/results/web/service_latency_all_models.json').read_text('utf-8'))
 models = json.loads((ROOT/'models/manifest.json').read_text('utf-8'))['models']
-assert {r['method'] for r in service['workloads']} == set(models)
+assert {r['method'] for r in service['workloads']} == {'srresnet', 'srgan', 'srgan_face50k'}
 assert service['repeats_per_method'] == 10 and service['warmups_per_method'] == 2
 for row in service['workloads']:
     assert row['output_size'] == [s*4 for s in row['input_size']]
     samples = [r for r in row['samples'] if not r['warmup']]
     assert len(samples) == 10 and len(row['samples']) == 12
-    assert all(r['checkpoint_sha256'] == models[row['method']]['sha256'] for r in row['samples'])
+    assert all(r['checkpoint_sha256'] == manifest['benchmark_checkpoints'][row['method']] for r in row['samples'])
     for key in ('runner_ms','upload_to_png_download_ms'):
         assert abs(statistics.median(r[key] for r in samples)-row['median'][key]) < 1e-9
         assert row['range'][key] == [min(r[key] for r in samples),max(r[key] for r in samples)]
@@ -66,7 +70,11 @@ for model in models.values():
     assert hashlib.sha256((ROOT/'models'/model['file']).read_bytes()).hexdigest() == model['sha256']
 
 paired = json.loads((ROOT/'submission/results/face50k/feedback_paired_analysis.json').read_text('utf-8'))
-for info in paired['sources'].values():
+unavailable = ["Offline MRI model per-subject scores (archived intervals only)"]
+for name, info in paired['sources'].items():
+    if name == 'Face20k' and not (ROOT/info['path']).exists():
+        unavailable.append('Face20k per-image archive')
+        continue
     assert hashlib.sha256((ROOT/info['path']).read_bytes()).hexdigest() == info['sha256']
 assert paired['detector']['SRGAN']['failed_points'] == 2
 assert paired['aggregate_detector']['srresnet_best995k']['failed_points_derived_from_aggregate'] == 8
@@ -85,6 +93,86 @@ for rel, expected in snapshot['files'].items():
 assert hashlib.sha256(json.dumps(snapshot['files'],sort_keys=True,separators=(',',':')).encode()).hexdigest() == snapshot['content_sha256']
 
 from PIL import Image
+
+mri = ROOT / "submission/results/mri"
+offline = json.loads((mri / "srresnet_2d/summary.json").read_text())
+deployed = json.loads((mri / "deployed/deployed_summary.json").read_text())
+timing = json.loads((mri / "cpu_runner.json").read_text())
+demo = json.loads((ROOT / "submission/results/web/mri_report_demo.json").read_text())
+digest = models["srresnet_mri_2d"]["sha256"]
+assert deployed["checkpoint"]["sha256"] == timing["checkpoint_sha256"] == demo["checkpoint_sha256"] == digest
+crop = json.loads((mri / "crop_metrics.json").read_text())["fig1_hh_3t"]
+assert crop["subject"] == "IXI363" and crop["z"] == 59
+for method in ("srresnet_mri", "bicubic", "srresnet_div2k"):
+    assert f"{crop['metrics'][method]['crop_mae']:.4f}" in text
+assert demo["matches_runner"] and demo["output_size"] == [256, 256]
+assert len(timing["samples_ms"]) == 30
+assert statistics.median(timing["samples_ms"]) == timing["median_ms"]
+assert f"{timing['median_ms']:.2f}" in text and f"{timing['p95_ms']:.2f}" in text
+assert f"{timing['complexity'][0]['params']:,}" in text
+with (mri / "srresnet_2d/site_summary.csv").open() as f:
+    sites = list(csv.DictReader(f))
+assert len(sites) == 15
+for method in {row["method"] for row in sites}:
+    rows = [row for row in sites if row["method"] == method]
+    assert sum(int(row["n_subjects"]) for row in rows) == 60
+    assert sum(int(row["n_slices"]) for row in rows) == 7059
+    for key in ("PSNR_roi", "PSNR_full", "SSIM_roi", "DISTS", "HFEN_full", "FSIM", "LPIPS"):
+        mean = sum(float(row[key]) * int(row["n_subjects"]) for row in rows) / 60
+        if method == offline["method"]:
+            assert isclose(mean, offline["subject_macro"][key], abs_tol=1e-10)
+        decimals = 2 if key.startswith("PSNR") else 4
+        assert f"{mean:.{decimals}f}" in text, (method, key, mean)
+# Four archived baselines retain subject rows. The MRI model retains the
+# original offline bootstrap summary and a separate complete deployment CSV.
+for method in ("bicubic", "kspace_zf", "srresnet_div2k", "srgan_div2k"):
+    with (mri / f"srresnet_2d/per_subject_{method}.csv").open() as f:
+        records = list(csv.DictReader(f))
+    assert len({row["subject_id"] for row in records}) == 60
+    assert sum(int(row["n_slices"]) for row in records) == 7059
+    indices = np.random.default_rng(42).integers(0, 60, size=(1000, 60))
+    for metric in offline["ci95"]:
+        if metric == "SSIM_full":  # Only foreground SSIM appears in the report.
+            continue
+        scores = np.array([float(row[metric]) for row in records])
+        lo, hi = np.percentile(scores[indices].mean(axis=1), [2.5, 97.5])
+        places = 2 if metric.startswith("PSNR") else 4
+        assert f"{lo:.{places}f}, {hi:.{places}f}" in text, (method, metric)
+for metric, stats in offline["ci95"].items():
+    if metric == "SSIM_full":
+        continue
+    places = 2 if metric.startswith("PSNR") else 4
+    assert f"{stats['ci95_low']:.{places}f}, {stats['ci95_high']:.{places}f}" in text, metric
+subjects_by_method = {}
+for method, summary in deployed["results"].items():
+    grouped = defaultdict(list)
+    with (mri / f"deployed/{method}_per_slice.csv").open() as f:
+        for row in csv.DictReader(f):
+            grouped[row["subject_id"]].append(row)
+    with (mri / f"deployed/{method}_per_subject.csv").open() as f:
+        subjects = list(csv.DictReader(f))
+    subjects_by_method[method] = subjects
+    assert len(subjects) == len(grouped) == 60
+    assert sum(map(len, grouped.values())) == 7059
+    for key, expected in summary["subject_macro"].items():
+        for row in subjects:
+            slices = grouped[row["subject_id"]]
+            assert len(slices) == int(row["n_slices"])
+            assert isclose(statistics.mean(float(x[key]) for x in slices), float(row[key]), abs_tol=1e-9)
+        assert isclose(statistics.mean(float(x[key]) for x in subjects), expected, abs_tol=1e-9)
+for method, subjects in subjects_by_method.items():
+    indices = np.random.default_rng(42).integers(0, 60, size=(1000, 60))
+    for key, stats in deployed["results"][method]["ci95"].items():
+        scores = np.array([float(row[key]) for row in subjects])
+        bounds = np.percentile(scores[indices].mean(axis=1), [2.5, 97.5])
+        np.testing.assert_allclose(bounds, [stats["ci95_low"], stats["ci95_high"]], atol=1e-10)
+paired_psnr = deployed["paired_deltas"]["2d_minus_bicubic"]["PSNR_roi"]
+for value in paired_psnr.values():
+    assert f"{value:.2f}" in text
+for key, places in (("PSNR_roi", 2), ("SSIM_roi", 4)):
+    score = deployed["results"]["2d_single"]["subject_macro"][key]
+    assert f"{score:.{places}f}" in text
+
 for layout in manifest.get("panel_layouts", []):
     with Image.open(HERE / "figures" / layout["asset"]) as panel:
         panel=panel.convert("RGB")
@@ -101,11 +189,8 @@ for model in quality["models"]:
         assert f"{model[metric]:.4f}" in text, (model["method"], metric)
 selected = manifest["selected_face"]
 assert selected["display_name"] == "SRGAN-Face" and selected["step"] == 50000
-inference_manifest_path = ROOT / "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/manifest.json"
-inference_manifest = json.loads(inference_manifest_path.read_text("utf-8"))
-assert inference_manifest["step"] == selected["step"]
-assert inference_manifest["run_id"] == selected["run_id"]
-assert hashlib.sha256((ROOT/inference_manifest["checkpoint"]).read_bytes()).hexdigest() == selected["checkpoint_sha256"]
+assert models["srgan_face50k"]["run_id"] == selected["run_id"]
+assert models["srgan_face50k"]["step"] == selected["step"]
 final_path = ROOT / selected["test_report"]
 final = json.loads(final_path.read_text("utf-8"))
 assert final["best_step"] == 50000 and final["test_used_for_checkpoint_selection"] is False
@@ -115,7 +200,7 @@ for record, folder in [(baseline, "baseline_final_test"), (adapted, "best_final_
     for group, filename, count, identifiers in [
             ("face", "face_per_case.csv", 5000, set(range(65000, 70000))),
             ("natural", "natural_per_image.csv", 100, set(range(801, 901)))]:
-        with (final_path.parent / "evaluation" / folder / filename).open(encoding="utf-8", newline="") as handle:
+        with (final_path.parent / folder / filename).open(encoding="utf-8", newline="") as handle:
             rows = list(csv.DictReader(handle))
         assert len(rows) == count and {int(row["id"]) for row in rows} == identifiers
         for metric in ["PSNR_dB", "SSIM", "LPIPS"] + (["face_nme", "nose_nme"] if group == "face" else []):
@@ -127,8 +212,8 @@ for record, folder in [(baseline, "baseline_final_test"), (adapted, "best_final_
         assert f"{record['face'][metric]:.{decimals}f}" in text, (folder, metric)
 for metric in ["PSNR_dB", "SSIM", "LPIPS"]:
     assert f"{adapted['natural'][metric]:.4f}" in text, metric
-base_rows = list(csv.DictReader((final_path.parent / "evaluation/baseline_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
-face_rows = list(csv.DictReader((final_path.parent / "evaluation/best_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
+base_rows = list(csv.DictReader((final_path.parent / "baseline_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
+face_rows = list(csv.DictReader((final_path.parent / "best_final_test/face_per_case.csv").open(encoding="utf-8", newline="")))
 base_by_id = {row["id"]: row for row in base_rows}
 improved = sum(float(row["face_nme"]) < float(base_by_id[row["id"]]["face_nme"]) for row in face_rows)
 assert improved == 4239 and "4,239" in text
@@ -164,14 +249,7 @@ for crop in gallery["cases"]:
     with Image.open(gallery_dir / crop["file"]) as im:
         assert im.size == (256, 256)
     assert hashlib.sha256((gallery_dir / crop["file"]).read_bytes()).hexdigest() == crop["sha256"]
-initial_validation_path = next(s["path"] for s in manifest["sources"] if "/baseline_validation/complete.json" in s["path"])
-selected_validation_path = next(s["path"] for s in manifest["sources"] if "/update_0050000/complete.json" in s["path"])
-initial_validation = json.loads((ROOT/initial_validation_path).read_text("utf-8"))
-selected_validation = json.loads((ROOT/selected_validation_path).read_text("utf-8"))
-assert selected_validation["coverage"] == {"faces":5000,"natural":50}
-selection_score = sum(w*selected_validation[group][key]/initial_validation[group][key]
-                      for w,group,key in [(0.7,"face","face_nme"),(0.2,"face","LPIPS"),(0.1,"natural","LPIPS")])
-assert f"{selection_score:.6f}" in text
+unavailable.append("Face validation selection records")
 assert "\\newcommand{\\Gbase}{\\model{SRGAN}}" in text
 assert "\\newcommand{\\Gface}{\\model{SRGAN-Face}}" in text
 for stale in ["Not yet reported", "no verified output", "has not yet completed a separate final test",
@@ -190,14 +268,14 @@ result = {"source_files": len(files), "labels": len(labels), "citations": len(se
           "selected_face_name": selected["display_name"],
           "final_CSV_means_and_partitions_verified": True,
           "selected_checkpoint_hash_verified": True,
-          "validation_selection_score": selection_score,
+          "unavailable_raw_evidence": unavailable,
           "inference_executed_by_audit": False, "benchmark_executed_by_audit": False,
           "recorded_benchmark_cases_verified": len(benchmark["cases"]),
           "recorded_gallery_crops_verified": len(gallery["cases"]),
-          "five_model_service_benchmark_verified": True,
-          "paired_face_analysis_sources_verified": True,
+          "natural_service_benchmark_verified": True,
+          "paired_face_sources_verified": [k for k, v in paired["sources"].items() if (ROOT/v["path"]).is_file()],
           "source_snapshot_sha256": snapshot['content_sha256'],
-          "pdf_checked": False}
+          "mri_deployed_slices_verified": 7059, "mri_offline_site_rows_verified": len(sites), "pdf_checked": False}
 pdf = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE / "report.pdf"
 if pdf.is_file():
     try:
@@ -234,6 +312,6 @@ if pdf.is_file():
         assert "Missing character:" not in contents, "Missing glyphs in final build"
         assert not re.search(r"(?:Reference|Citation).*undefined",contents), "Unresolved final references"
         result["compiler_log_checked"]=True
-        result["compiler_log_path"]=str(log)
+        result["compiler_log_name"]=log.name
 (HERE / "validation.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
 print(json.dumps(result,indent=2))

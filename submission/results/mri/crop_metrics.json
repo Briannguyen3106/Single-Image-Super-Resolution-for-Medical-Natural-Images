@@ -1,0 +1,105 @@
+{
+  "fig1_hh_3t": {
+    "subject": "IXI363",
+    "site": "HH",
+    "z": 59,
+    "box": [
+      107,
+      191,
+      59,
+      143
+    ],
+    "metrics": {
+      "bicubic": {
+        "crop_psnr": 18.95,
+        "crop_mae": 0.0816
+      },
+      "srresnet_div2k": {
+        "crop_psnr": 20.4,
+        "crop_mae": 0.0661
+      },
+      "srgan_div2k": {
+        "crop_psnr": 18.67,
+        "crop_mae": 0.0812
+      },
+      "srresnet_mri": {
+        "crop_psnr": 20.97,
+        "crop_mae": 0.0612
+      }
+    }
+  },
+  "fig2_three_sites": {
+    "Guys": {
+      "subject": "IXI192",
+      "z": 57,
+      "box": [
+        107,
+        191,
+        67,
+        151
+      ],
+      "metrics": {
+        "bicubic": {
+          "crop_psnr": 21.67,
+          "crop_mae": 0.0594
+        },
+        "srresnet_div2k": {
+          "crop_psnr": 23.32,
+          "crop_mae": 0.0465
+        },
+        "srresnet_mri": {
+          "crop_psnr": 23.77,
+          "crop_mae": 0.0438
+        }
+      }
+    },
+    "HH": {
+      "subject": "IXI363",
+      "z": 59,
+      "box": [
+        107,
+        191,
+        59,
+        143
+      ],
+      "metrics": {
+        "bicubic": {
+          "crop_psnr": 18.95,
+          "crop_mae": 0.0816
+        },
+        "srresnet_div2k": {
+          "crop_psnr": 20.4,
+          "crop_mae": 0.0661
+        },
+        "srresnet_mri": {
+          "crop_psnr": 20.97,
+          "crop_mae": 0.0612
+        }
+      }
+    },
+    "IOP": {
+      "subject": "IXI433",
+      "z": 58,
+      "box": [
+        51,
+        135,
+        51,
+        135
+      ],
+      "metrics": {
+        "bicubic": {
+          "crop_psnr": 21.88,
+          "crop_mae": 0.0429
+        },
+        "srresnet_div2k": {
+          "crop_psnr": 28.22,
+          "crop_mae": 0.0239
+        },
+        "srresnet_mri": {
+          "crop_psnr": 29.44,
+          "crop_mae": 0.021
+        }
+      }
+    }
+  }
+}

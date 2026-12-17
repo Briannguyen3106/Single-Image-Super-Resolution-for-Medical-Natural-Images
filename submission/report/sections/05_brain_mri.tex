@@ -3,99 +3,51 @@
 \label{ch:mri}
 \label{ch:data}
 \section{Task and design requirements}
-The MRI workflow enlarges individual T1-weighted brain slices in plane. The evaluation prioritizes agreement with the paired reference within a foreground-head region. Adjacent slices can provide cross-slice context, so we compare a three-slice input with a matched one-slice model. Our benchmark reconstructs normalized images with simulated LR for research visualization.
+The MRI workflow enlarges individual T1-weighted brain slices in plane from a single input image. The evaluation prioritizes agreement with the paired reference within a foreground-head region. Our benchmark reconstructs normalized images with simulated LR for research visualization.
 
 \section{IXI T1 and paired degradations}
 To evaluate medical-image super-resolution without leaking anatomy across splits, we use the official IXI T1-weighted structural Brain MRI archive~\cite{ixi} containing 581 healthy-subject 3D NIfTI volumes acquired across three London clinical sites: Guy's Hospital (Philips 1.5T, 322 subjects), Hammersmith Hospital (Philips 3T, 185 subjects), and Institute of Psychiatry (GE 1.5T, 74 subjects). All 581 volumes pass integrity, orientation, and dynamic-range validation (zero quarantined).
 
 Each volume is canonicalized to RAS+ orientation using \texttt{nibabel.as\_closest\_canonical}. The preparation code uses the largest-spacing axis as the slice axis. In this dataset the selected plane is sagittal, with $256\times256$ in-plane samples. Intensities are clipped to the 0.5th and 99.5th percentiles of positive voxels and rescaled to $[0,1]$.
 
-Slices with at least 15\% foreground area ($I>0.05$) are retained. The subject-level split is stratified by acquisition site (seed 42), with 464 training subjects, 57 validation subjects, and 60 test subjects. The saved validation histories contain 6,756 slices per evaluation, and the final test records contain 7,059 slices. The 2.5D input uses the target slice and its neighbors in the retained stack, with boundary indices clamped. HR and LR intensities are quantized to \texttt{uint16} and stored with lossless LZF compression in HDF5. A separate Foreground Head-ROI (FG-ROI) bounding box encloses the pixels with $I>0.05$, with an 8-pixel margin. It can contain scalp, skull, and air within the box.
+Slices with at least 15\% foreground area ($I>0.05$) are retained. The subject-level split is stratified by acquisition site (seed 42), with 464 training subjects, 57 validation subjects, and 60 test subjects. The saved validation histories contain 6,756 slices per evaluation, and the final test records contain 7,059 slices. HR and LR intensities are quantized to \texttt{uint16} and stored with lossless LZF compression in HDF5. A separate Foreground Head-ROI (FG-ROI) bounding box encloses the pixels with $I>0.05$, with an 8-pixel margin. It can contain scalp, skull, and air within the box.
 
 \paragraph{Spatial alignment and degradation protocol.}
-The main MRI comparison uses center-aligned Bicubic $\times4$ downsampling of normalized T1 slices ($256\times256$ HR to $64\times64$ LR). The two zero-shot models, the three MRI-trained models, and the Bicubic upsampling reference share this LR construction. A separate zero-fill reference uses LR obtained by cropping the central 2D Fourier coefficients of the normalized HR image. The two degradation procedures have different sampling grids. The Fourier reference is a simulation derived from image data.
+The main MRI comparison uses center-aligned Bicubic $\times4$ downsampling of normalized T1 slices ($256\times256$ HR to $64\times64$ LR). The two zero-shot models, the MRI-trained model, and the Bicubic upsampling reference share this LR construction. A separate zero-fill reference uses LR obtained by cropping the central 2D Fourier coefficients of the normalized HR image. The two degradation procedures have different sampling grids. The Fourier reference is a simulation derived from image data.
 
-\section{2.5D generator and training}
+\section{MRI generator and training}
 \label{sec:mri_method}
-\subsection{Architecture and slice context}
-Nearby sagittal slices can show the continuation of structures that are ambiguous in the LR center slice. We choose a 2.5D design that uses this context while keeping 2D convolutions and one grayscale output per call. This fits the in-plane task without a volumetric inference pipeline.
-
-The MRI generator (\texttt{MSRResNet25D}) reuses the 16-block, 64-channel residual trunk and PixelShuffle head. The first convolution mixes the three LR slices as channels. The bilinear shortcut uses the center slice alone so that the base image corresponds to the target plane. The neighboring slices contribute through the learned correction:
+\subsection{Architecture}
+The MRI generator (\texttt{MSRResNetMRI}) uses a single grayscale LR slice as one input channel. It keeps the 16-block, 64-channel residual trunk and PixelShuffle head, with a bilinear shortcut from the same input slice:
 \begin{equation}
-G_{\theta}^{\mathrm{MRI}}(x_{z-1:z+1}) = R_{\theta}(x_{z-1:z+1}) + \operatorname{Bilinear}_{\times4}(x_z).
-\label{eq:mri_25d}
+G_{\theta}^{\mathrm{MRI}}(x_z) = R_{\theta}(x_z) + \operatorname{Bilinear}_{\times4}(x_z).
+\label{eq:mri_2d}
 \end{equation}
-The 2.5D model has 1,516,417 parameters. We train a matched 2D reference with the center slice alone and the same Stage I recipe to assess the value of the neighboring inputs. Section~\ref{sec:mri_results} reports the comparison on held-out subjects.
+The model has 1,515,265 parameters and maps $(1,64,64)$ LR to $(1,256,256)$ HR.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{mri_25d_architecture.pdf}
-\caption{2.5D MRI generator and discriminator. The visible thumbnails show corresponding IXI363 crops from the Bicubic input reference and SRResNet-MRI output. The center slice alone supplies the bilinear shortcut. The training-only U-Net uses three additive skips and yields a spatial logit map.}
-\label{fig:implemented_discriminator}
+\includegraphics[width=\linewidth]{mri_2d_architecture.pdf}
+\caption{Single-image MRI generator. The learned residual and the bilinear shortcut use the same grayscale input.}
+\label{fig:mri_arch}
 \end{figure}
 
-\subsection{Stage I and Stage II objectives}
-Stage I trains a fidelity-oriented reconstruction model for the MRI workflow. Stage II starts from its exponential moving average (EMA) weights and retains the generator architecture to evaluate whether the added feature and adversarial objectives improve feature similarity. Table~\ref{tab:mri_results} quantifies the accompanying change in paired fidelity.
-
-\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Stage I (\texttt{SRResNet-MRI}).} Trained from scratch on IXI T1 for 60,000 updates (batch 32, $32\times32$ LR / $128\times128$ HR patches, $D_4$ flips/rotations, bfloat16 (BF16) forward autocast with strict FP32 loss computation, Adam with cosine decay $2\times10^{-4}\to 10^{-6}$, EMA decay 0.999) using a frequency- and structure-aware reconstruction loss:
+\subsection{Objective and training recipe}
+The fidelity-oriented model is trained from scratch on IXI T1 for 60,000 updates (batch 32, $32\times32$ LR / $128\times128$ HR patches, $D_4$ flips/rotations, bfloat16 (BF16) forward autocast with strict FP32 loss computation, Adam with cosine decay $2\times10^{-4}\to 10^{-6}$, EMA decay 0.999) using a frequency- and structure-aware reconstruction loss:
 \begin{equation}
 \mathcal L_{\mathrm{MRI\text{-}rec}} = \mathcal L_{\mathrm{Charb}} + 0.10\,\mathcal L_{\mathrm{FFT}} + 0.10\,(1 - \mathrm{SSIM}),
 \end{equation}
-where $\mathcal L_{\mathrm{Charb}}$ averages $\sqrt{(a-b)^2+\varepsilon^2}$ over the image ($\varepsilon=10^{-3}$)~\cite{charbonnier1997}. The FFT term averages the smoothed magnitude of the difference between orthonormal 2D Fourier coefficients. Checkpoint selection maximizes subject-macro validation FG-ROI PSNR.
-
-The implementation computes $\mathcal F=\operatorname{rfft2}(\cdot,\texttt{norm=ortho})$, then averages $\sqrt{(\Re\Delta)^2+(\Im\Delta)^2+10^{-8}}$ over the retained real-FFT coefficients and batch, with $\Delta=\mathcal F(\hat y)-\mathcal F(y)$. This compares complex coefficients, including phase differences, rather than only their magnitudes, with uniform frequency weighting. Stage II shifts the objective toward feature and adversarial supervision while retaining the Charbonnier and FFT reconstruction anchors. SSIM is retained as a validation guard rather than an explicit loss term.
-\item \textbf{Stage II (\texttt{SRGAN-MRI}).} We train for 25,000 updates (Adam, LR $10^{-4}\to10^{-6}$, EMA 0.999). We use the Real-ESRGAN U-Net discriminator for its dense logit map, which supplies local feedback on generated structures such as tissue boundaries. The U-Net skips pass spatial detail to the decoder, and spectral normalization constrains intermediate convolution weights~\cite{wang2021realesrgan,miyato2018}. The discriminator has 4.38M parameters and uses 12.92\,GFLOPs per $128\times128$ crop. Compared with the deeper \textsf{conv5\_4} features used for natural-image SRGAN, shallow VGG19 layers have smaller receptive fields and retain more local appearance information. The motivation is to compare edges and local patterns rather than rely on high-level natural-image semantics; this choice does not guarantee anatomically correct detail. Each grayscale slice is clamped to $[0,1]$, replicated into three channels and normalized using the ImageNet mean $(0.485,0.456,0.406)$ and standard deviation $(0.229,0.224,0.225)$. The frozen extractor averages two mean L1 feature distances with equal weight. In the executed implementation the first is \textsf{conv2\_2} after ReLU (the next block's in-place ReLU changes that stored activation) and the second is \textsf{conv3\_4} before ReLU. This detail is preserved for reproducibility. It also uses Charbonnier, FFT, and adversarial terms:
-\begin{equation}
-\mathcal L_{G}^{\mathrm{MRI}} = \mathcal L_{\mathrm{Charb}} + 0.10\,\mathcal L_{\mathrm{FFT}} + 0.15\,\mathcal L_{\mathrm{VGG\text{-}shallow}} + 0.005\,\mathcal L_{\mathrm{adv},G}.
-\end{equation}
-\item \textbf{Evaluation metrics and checkpoint criterion.} We report PSNR for the full field of view (FOV) and foreground-head region of interest (FG-ROI), and SSIM for the FG-ROI. The latter averages valid $11\times11$ Gaussian-window SSIM values ($\sigma=1.5$, $K_1=0.01$, $K_2=0.03$, range 1) within the foreground-head ROI, using only windows fully contained in the box for normal-sized ROIs. Deep Image Structure and Texture Similarity (DISTS~\cite{ding2020dists}), High-Frequency Error Norm (HFEN~\cite{ravishankar2011}), Feature Similarity (FSIM~\cite{zhang2011fsim}), and AlexNet-based LPIPS~\cite{zhang2018} are computed on the full clamped slice. HFEN is the ratio of the L2 norm of the Laplacian-of-Gaussian response difference to the HR response norm ($15\times15$ zero-mean kernel, $\sigma=1.5$, padding 7, denominator lower-bounded by $10^{-8}$); FSIM uses grayscale phase congruency and gradient features. DISTS and LPIPS receive grayscale replicated to three channels, with LPIPS inputs rescaled to $[-1,1]$. FSIM uses PIQ with chromatic features disabled and range 1; LPIPS uses AlexNet version 0.1. The Stage II checkpoint minimizes validation DISTS subject to an FG-ROI SSIM floor of approximately 0.7703, obtained as 90\% of the Stage I validation score (0.85585). DISTS is also reported on the separate test split. DISTS and the training feature loss use VGG-family features; none of these scores directly measures anatomical correctness or clinical utility.
-\end{itemize}
-
-\begin{table}[htbp]
-\centering\small
-\caption{MRI training configuration from the exported Stage I and Stage II checkpoint metadata. The budgets count optimizer updates.}
-\label{tab:mri_training_recipe}
-\begin{tabularx}{\textwidth}{@{}lYY@{}}
-\toprule
-Setting & Stage I: SRResNet-MRI & Stage II: SRGAN-MRI \\
-\midrule
-G initialization & Random & Stage I EMA at 60k \\
-Trainable networks & G & G and spectral-normalized U-Net D \\
-Budget; selected step & 60k; 60k & 25k; 20k \\
-Batch; LR/HR patch & 32; $32/128$ & 32; $32/128$ \\
-Random seed & 0 & 0 \\
-Adam betas & $(0.9,0.99)$ & $(0.9,0.99)$ for G and D \\
-Peak learning rate & $2\times10^{-4}$ & $10^{-4}$ for G and D \\
-Schedule & 500-update warmup, cosine to $10^{-6}$ & 500-update warmup, cosine to $10^{-6}$ \\
-Arithmetic & BF16 forward; FP32 losses & BF16 forward; FP32 losses \\
-G EMA decay & 0.999 & 0.999 \\
-Validation interval & 5,000 & 2,500 \\
-Selection & Max FG-ROI PSNR & Min DISTS, SSIM floor \\
-\bottomrule
-\end{tabularx}
-\end{table}
+where $\mathcal L_{\mathrm{Charb}}$ averages $\sqrt{(a-b)^2+\varepsilon^2}$ over the image ($\varepsilon=10^{-3}$)~\cite{charbonnier1997}. The FFT term averages the smoothed magnitude of the difference between orthonormal 2D Fourier coefficients. Checkpoint selection maximizes subject-macro validation FG-ROI PSNR. The reported checkpoint is step 60,000.
 
 \subsection{Training and evaluation controls}
-\label{sec:dl_safeguards}
-We specify these controls in addition to the loss and checkpoint criteria:
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Checkpoint selection.} We select checkpoints using validation metrics. Raw objective values have different scales across stages.
-\item \textbf{Exponential moving average (EMA).} After each generator update, the shadow weights become $\bar\theta_t=0.999\bar\theta_{t-1}+0.001\theta_t$. Validation and inference exports use these temporally smoothed weights rather than the instantaneous generator weights.
-\item \textbf{Mixed precision.} MRI forwards use BF16 autocast on CUDA. The reconstruction and perceptual losses compute in FP32 to retain precision for the FFT and the SSIM moment calculations.
-\item \textbf{Training budget.} The Natural SRResNet recipe uses 1M updates at batch 16, and the MRI Stage I recipe uses 60k at batch 32. Section~\ref{sec:mri_results} describes the observed validation trajectory.
-\item \textbf{Subject split and foreground scores.} Subjects are assigned to disjoint partitions with stratification by acquisition site. FG-ROI scores supplement full-FOV scores by reducing the contribution of exterior background.
-\item \textbf{Generator updates.} During each Stage II generator update, discriminator parameters are frozen and gradients through the discriminator output still reach the generator. One discriminator update follows with detached SR and HR crops using the mean of real and fake BCE losses. Both Stage II networks use gradient-norm clipping at 1.0.
-\end{enumerate}
+The training sampler chooses a subject and one eligible plane. With probability 0.8 it seeks a patch with at least 40\% foreground. Both images receive the same spatial augmentation. The learning rate warms up over 500 updates. We validate the EMA model every 10,000 updates on all 57 validation subjects. We reserve the test subjects for final evaluation.
 
 \section{MRI evaluation}
 \label{sec:mri_results}
-We first compare reconstruction methods on the held-out IXI T1 set. Section~\ref{sec:mri_loss_ablation} then compares VGG-only and adversarial-only fine-tuning under the same update budget.
-
 \subsection{Held-out comparison}
-We evaluate seven configurations on 60 held-out IXI T1 subjects and 7,059 eligible sagittal slices. Six methods receive the same Bicubic LR inputs. The Fourier zero-fill reference receives LR from simulated Fourier cropping. Before MRI scoring, the zero-shot RGB predictions are clamped to $[0,1]$ and averaged across channels. We average per-slice scores within each subject, then give equal weight to each subject. The intervals for mean FG-ROI PSNR use 1,000 subject-bootstrap resamples.
+We evaluate five configurations on 60 held-out IXI T1 subjects and 7,059 eligible sagittal slices. All methods receive the same Bicubic LR inputs except the Fourier zero-fill reference, which receives LR from simulated Fourier cropping. Before MRI scoring, the zero-shot RGB predictions are clamped to $[0,1]$ and averaged across channels. We average per-slice scores within each subject, then give equal weight to each subject. The intervals for mean FG-ROI PSNR use 1,000 subject-bootstrap resamples.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \caption{Subject-macro IXI T1 test results. FG-ROI denotes the foreground-head bounding box. Brackets give 95\% intervals for FG-ROI PSNR. Bold values mark the best mean for each metric among Bicubic-input methods. Fourier zero-fill uses a separate LR degradation. Appendix~\ref{app:mri_uncertainty} lists intervals for the remaining metrics.}
@@ -109,9 +61,7 @@ Bicubic $\times4$ & $23.10\,[22.81, 23.43]$ & $24.37$ & $0.7158$ \\
 SRResNet-DIV2K (0-shot) & $25.43\,[25.04, 25.87]$ & $26.70$ & $0.8120$ \\
 SRGAN-DIV2K (0-shot) & $23.18\,[22.73, 23.66]$ & $24.45$ & $0.7285$ \\
 \midrule
-SRResNet-MRI (2D, 1-slice) & $26.16\,[25.74, 26.61]$ & $27.43$ & $0.8421$ \\
-SRResNet-MRI (2.5D) & $\mathbf{26.56}\,[26.14, 27.01]$ & $\mathbf{27.83}$ & $\mathbf{0.8553}$ \\
-SRGAN-MRI (2.5D) & $25.39\,[24.97, 25.85]$ & $26.66$ & $0.8142$ \\
+SRResNet-MRI (2D, 1-slice) & $\mathbf{26.16}\,[25.74, 26.61]$ & $\mathbf{27.43}$ & $\mathbf{0.8421}$ \\
 \midrule
 Fourier zero-fill reference & $23.84\,[23.52, 24.21]$ & $24.97$ & $0.6867$ \\
 \bottomrule
@@ -119,33 +69,24 @@ Fourier zero-fill reference & $23.84\,[23.52, 24.21]$ & $24.97$ & $0.6867$ \\
 \textbf{Feature and frequency-related metrics}\par\smallskip
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Method & DISTS $\downarrow$ & HFEN $\downarrow$ & FSIM $\uparrow$ & LPIPS $\downarrow$ \\
+Method & DISTS $\downarrow$ & HFEN$_{\mathrm{full}}$ $\downarrow$ & FSIM $\uparrow$ & LPIPS $\downarrow$ \\
 \midrule
 Bicubic $\times4$ & $0.2269$ & $0.7021$ & $0.8130$ & $0.3266$ \\
 SRResNet-DIV2K (0-shot) & $0.1910$ & $0.4746$ & $0.8639$ & $0.1817$ \\
-SRGAN-DIV2K (0-shot) & $0.1589$ & $0.5875$ & $0.8536$ & $0.1127$ \\
+SRGAN-DIV2K (0-shot) & $\mathbf{0.1589}$ & $0.5875$ & $0.8536$ & $\mathbf{0.1127}$ \\
 \midrule
-SRResNet-MRI (2D, 1-slice) & $0.1706$ & $0.4347$ & $0.8940$ & $0.1615$ \\
-SRResNet-MRI (2.5D) & $0.1681$ & $\mathbf{0.4034}$ & $\mathbf{0.9017}$ & $0.1511$ \\
-SRGAN-MRI (2.5D) & $\mathbf{0.0911}$ & $0.4447$ & $0.9010$ & $\mathbf{0.0582}$ \\
+SRResNet-MRI (2D, 1-slice) & $0.1706$ & $\mathbf{0.4347}$ & $\mathbf{0.8940}$ & $0.1615$ \\
 \midrule
 Fourier zero-fill reference & $0.2244$ & $0.6283$ & $0.8227$ & $0.2972$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Offline triplets and single-slice uploads.}
-The 2.5D rows in Table~\ref{tab:mri_results} use the target slice and two neighboring LR slices. The web application accepts one slice. In a separate input-sensitivity check on one selected middle slice per test subject, the same 2.5D checkpoint achieves 25.673\,dB with adjacent slices and 25.054\,dB with repetition. To compare the deployed input formats directly, we evaluate Bicubic, the matched 2D model on one slice, the 2.5D model on repeated $[I,I,I]$, and the 2.5D model on adjacent slices over all 60 held-out subjects and 7,059 slices (FP32, uint8-equivalent inputs and outputs, subject-macro aggregation). The 2D single-slice model reaches 26.15\,dB FG-ROI PSNR and 0.8404 SSIM, compared with 25.68\,dB and 0.8248 for repeated 2.5D (paired difference $+0.465$\,dB, 95\% CI $[0.447,0.481]$\,dB; SSIM $+0.0157$) and 26.55\,dB for adjacent-slice 2.5D. LPIPS is slightly lower for repeated 2.5D (0.1523 versus 0.1606). Because a web upload provides one slice, SRResNet-MRI 2D is the default MRI model for the application; the 2.5D model remains for offline three-slice evaluation.
-
-On Bicubic LR, SRResNet-MRI (2.5D) achieves the highest mean FG-ROI PSNR and SSIM of the tested configurations (26.56\,dB and 0.8553). The paired mean PSNR difference is $+3.46$\,dB over Bicubic upsampling and $+1.13$\,dB over zero-shot SRResNet-DIV2K (95\% CI $[1.07, 1.19]$\,dB for the latter). The zero-shot SRGAN-DIV2K difference versus Bicubic is $+0.08$\,dB (paired 95\% CI $[-0.09,0.27]$\,dB). Before grayscale conversion, the mean maximum RGB-channel spread per slice is 0.1710 for SRGAN-DIV2K and 0.0283 for SRResNet-DIV2K under subject-macro averaging.
-
-Relative to SRResNet-MRI (2.5D), SRGAN-MRI has lower mean FG-ROI PSNR ($-1.17$\,dB) and SSIM ($-0.0411$), with lower DISTS ($-45.8\%$) and LPIPS ($-61.5\%$). Against zero-shot SRResNet-DIV2K, the paired PSNR difference is $-0.044$\,dB with a 95\% CI of $[-0.103,0.016]$\,dB. Stage II selects its checkpoint on validation DISTS and reports DISTS again on the separate test split.
-
-\paragraph{Matched 2D and 2.5D comparison.}
-The independently trained single-slice and 2.5D MRI SRResNet configurations use the same 60k training recipe, split, and Bicubic degradation. Over the 60 test subjects, the mean paired FG-ROI PSNR improvement is 0.403\,dB (95\% CI $[0.388,0.418]$\,dB), with higher PSNR on all 60 subjects. The paired FG-ROI SSIM difference is 0.0132 (95\% CI $[0.0126,0.0137]$). SRResNet-MRI (2D) also scores 0.73\,dB above zero-shot SRResNet-DIV2K on the same test set. This second comparison involves different training data, channel interfaces, losses, and optimization recipes.
+\paragraph{Offline and eight-bit results.}
+On Bicubic LR, SRResNet-MRI (2D) achieves the highest mean FG-ROI PSNR and SSIM of the tested configurations (26.16\,dB and 0.8421). It improves over Bicubic upsampling (23.10\,dB) by 3.06\,dB and over zero-shot SRResNet-DIV2K (25.43\,dB) by 0.73\,dB. The separate deployment simulation rounds LR and SR to eight bits and runs the generator in FP32. It yields 26.15 dB FG-ROI PSNR and 0.8404 FG-ROI SSIM on the same subjects. The paired gain over eight-bit Bicubic is 3.05 dB (95\% subject-bootstrap interval 2.88--3.23 dB).
 
 \paragraph{Results by study site.}
-SRResNet-MRI (2.5D) has the highest site-level mean FG-ROI PSNR and SSIM at each of the three study sites in Table~\ref{tab:mri_sites}. SRGAN-MRI has the lowest mean DISTS at all three sites. The three sites are represented in training, and the test subsets contain 33, 19, and 8 held-out subjects.
+The test subsets contain 33, 19, and 8 held-out subjects. Table~\ref{tab:mri_sites} gives the site-level results for the 2D model and the single-slice baselines.
 
 \par\medskip\noindent\begin{minipage}{\textwidth}
 \centering\small
@@ -161,70 +102,39 @@ Method & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS & PSNR & SSIM & DISTS \\
 Bicubic $\times4$ & 22.64 & 0.7028 & 0.2233 & 22.79 & 0.7038 & 0.2279 & 25.69 & 0.7983 & 0.2394 \\
 SRResNet-DIV2K & 24.91 & 0.8006 & 0.1926 & 24.82 & 0.8041 & 0.1912 & 29.05 & 0.8775 & 0.1844 \\
 SRGAN-DIV2K & 22.62 & 0.7149 & 0.1587 & 22.42 & 0.7154 & 0.1590 & 27.27 & 0.8160 & 0.1596 \\
-SRResNet-MRI (2D) & 25.66 & 0.8333 & 0.1727 & 25.41 & 0.8343 & 0.1712 & 29.97 & 0.8970 & 0.1601 \\
-SRResNet-MRI (2.5D) & \textbf{26.09} & \textbf{0.8475} & 0.1707 & \textbf{25.78} & \textbf{0.8474} & 0.1685 & \textbf{30.36} & \textbf{0.9063} & 0.1563 \\
-SRGAN-MRI (2.5D) & 24.90 & 0.8045 & \textbf{0.0898} & 24.63 & 0.8044 & \textbf{0.0957} & 29.22 & 0.8777 & \textbf{0.0857} \\
+SRResNet-MRI (2D) & \textbf{25.66} & \textbf{0.8333} & 0.1727 & \textbf{25.41} & \textbf{0.8343} & 0.1712 & \textbf{29.97} & \textbf{0.8970} & 0.1601 \\
 \midrule
 Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 0.7899 & 0.2278 \\
 \bottomrule
 \end{tabular}
 \end{minipage}\par\medskip
 
-
-\subsection{Stage II loss ablation}
-\label{sec:mri_loss_ablation}
-Two 25k fine-tunes start from the same SRResNet-MRI 60k checkpoint and retain the Charbonnier and FFT terms from Stage II. The VGG-only run uses $\lambda_{\mathrm{VGG}}=0.15$ and $\lambda_{\mathrm{adv}}=0$. The adversarial-only run uses $\lambda_{\mathrm{VGG}}=0$ and $\lambda_{\mathrm{adv}}=0.005$. Table~\ref{tab:mri_loss_ablation} reports means over the same 60 held-out IXI T1 subjects (7,059 slices, Bicubic $\times4$). The first and last rows give the Stage I starting point and the deployed SRGAN-MRI checkpoint.
-
-\par\medskip\noindent\begin{minipage}{\textwidth}
-\centering\small
-\captionof{table}{MRI loss-configuration test results. FG-ROI PSNR and SSIM measure paired fidelity; DISTS and LPIPS measure feature distances. The two single-term variants share a 25k Stage II budget; the Stage I and selected Stage II checkpoints provide reference results.}
-\label{tab:mri_loss_ablation}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Configuration & PSNR$_{\mathrm{FG\text{-}ROI}}$ (dB) $\uparrow$ & SSIM$_{\mathrm{FG\text{-}ROI}}$ $\uparrow$ & DISTS $\downarrow$ & LPIPS $\downarrow$ \\
-\midrule
-SRResNet-MRI (Stage I, 60k) & \textbf{26.56} & \textbf{0.8553} & 0.1681 & 0.1511 \\
-\midrule
-VGG only (Stage II, 25k) & 25.88 & 0.8288 & 0.0965 & 0.1045 \\
-Adversarial only (Stage II, 25k) & 25.43 & 0.8158 & 0.1064 & 0.0664 \\
-\midrule
-SRGAN-MRI (Stage II, 20k) & 25.39 & 0.8142 & \textbf{0.0911} & \textbf{0.0582} \\\bottomrule
-\end{tabular}
-\end{minipage}\par\medskip
-
-At 25k, the VGG-only run gives higher FG-ROI PSNR and SSIM and lower DISTS, whereas the adversarial-only run gives lower LPIPS. This indicates complementary behavior of the two training configurations. The deployed 20k checkpoint, selected on validation with both terms, achieves the lowest DISTS and LPIPS among the displayed test configurations. The controlled equal-budget contrast is between the two 25k variants; Stage I and the selected 20k checkpoint contextualize their results rather than estimate separate causal loss contributions.
-
 \subsection{Convergence and qualitative error analysis}
-Stage I validation FG-ROI PSNR increases from 22.32\,dB at initialization to 26.59\,dB at 60k updates, with a 0.002\,dB difference between 55k and 60k. Stage II achieves its lowest recorded validation DISTS at 20k (0.08975), compared with 0.08977 at 22.5k. Figure~\ref{fig:mri_curves} shows the recorded training losses and validation scores.
+Validation FG-ROI PSNR rises from 25.90 dB at 10k updates to 26.18 dB at 60k, a gain of 0.004 dB over 50k. Figure~\ref{fig:mri_curves} shows all six recorded validation points.
 
 \par\medskip\noindent\begin{minipage}{\textwidth}
 \centering
-\includegraphics[width=\linewidth,trim=0bp 204.9bp 0bp 0bp,clip]{mri_training_curves.pdf}\par
-\includegraphics[width=.333\linewidth]{mri_stage2_fidelity.pdf}%
-\includegraphics[width=.667\linewidth,trim=264bp 0bp 0bp 204.9bp,clip]{mri_training_curves.pdf}
-\captionof{figure}{Recorded MRI training and validation curves through 60k Stage I and 25k Stage II updates. The Stage II fidelity panels share the update axis. FG-ROI PSNR is shown in dB and SSIM on its original scale.}
+\includegraphics[width=.72\linewidth]{srresnet_2d_training_curves.png}
+\captionof{figure}{Recorded 2D MRI validation curves through 60k updates. FG-ROI PSNR is shown in dB and SSIM on its original scale.}
 \label{fig:mri_curves}
 \end{minipage}\par\medskip
 
-In the displayed crop from IXI363 ($z=59$), SRResNet-MRI (2.5D) has the lowest MAE among the displayed methods ($0.0589$), compared with $0.0668$ for SRGAN-MRI. SRGAN-MRI shows more pronounced texture than SRResNet-MRI in this crop. Figure~\ref{fig:mri_sites_visuals} provides three site-level qualitative examples, one held-out subject from each site, illustrating local reconstruction behavior across acquisition sites.
+In the displayed $84\times84$ crop from IXI363 at $z=59$, mean absolute error (MAE) falls from 0.0816 for Bicubic to 0.0661 for zero-shot SRResNet and 0.0612 for SRResNet-MRI. The crop is selected by gradient energy within the HR foreground. The same box is used for every method. Figures~\ref{fig:mri_visuals} and~\ref{fig:mri_sites_visual} show individual examples from FP32 inference.
 
-\par\medskip\noindent\begin{minipage}{\textwidth}
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{mri_ixi_comparison.png}
-\captionof{figure}{Matched $84\times84$ crops from held-out IXI363 at $z=59$. The top row shows the reconstructions and crop PSNR. The bottom row locates the crop on the reference slice and shows pixelwise absolute error $|\mathrm{SR}-\mathrm{HR}|$. All error maps use the same color scale. The brightest color ($0.20+$) represents errors of $0.20$ or greater. Predictions and HR are clamped to $[0,1]$ before error calculation; crop MAE is calculated before clipping the error-map display.}
+\caption{Matched crops from held-out IXI363. The top row shows reconstructions and crop PSNR. The bottom row locates the crop and shows absolute errors on a common scale from 0 to 0.20.}
 \label{fig:mri_visuals}
-\end{minipage}\par\medskip
+\end{figure}
 
-\noindent\begin{minipage}{\textwidth}
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{mri_ixi_sites_zoom.png}
-\captionof{figure}{One held-out IXI T1 subject from each study site (IXI192, IXI363, IXI433). The figure reports crop PSNR and MAE for the displayed $84\times84$ regions. SRResNet-MRI (2.5D) has the lowest crop MAE in these three examples.}
-\label{fig:mri_sites_visuals}
-\end{minipage}\par\medskip
+\caption{One held-out subject from each IXI site. The displayed PSNR and MAE refer to the marked $84\times84$ regions. Site averages appear in Table~\ref{tab:mri_sites}.}
+\label{fig:mri_sites_visual}
+\end{figure}
 
 \section{Discussion and practical implications}
-\paragraph{Context and learned detail.}
-The matched comparison supports utilizing neighboring slices for in-plane reconstruction. The 2.5D design captures local cross-slice context with two-dimensional convolutions and produces one reconstructed plane. Its computational scope differs from volumetric super-resolution, which addresses through-plane resolution and consistency across an entire volume. A single-slice upload uses the replicated input format, as distinguished in Section~\ref{sec:mri_results}.
-
 \paragraph{Interpretation and scope.}
-SRResNet-MRI achieves the highest mean FG-ROI PSNR and SSIM under the shared Bicubic input. SRGAN-MRI yields smaller feature distances but has lower paired fidelity in these measures. A feature metric or sharper appearance does not establish that subtle reconstructed structures match the reference; the displayed crop also illustrates a higher MAE for SRGAN-MRI. The IXI T1 evaluation uses healthy subjects and simulated LR. Testing acquired LR, other sequences and pathologies, or evaluating a clinical task requires evidence suited to that setting.
+SRResNet-MRI (2D) achieves the highest mean FG-ROI PSNR and SSIM under the shared Bicubic single-slice input. The IXI T1 evaluation uses healthy subjects and simulated LR. Testing acquired LR, other sequences and pathologies, or evaluating a clinical task requires evidence suited to that setting.

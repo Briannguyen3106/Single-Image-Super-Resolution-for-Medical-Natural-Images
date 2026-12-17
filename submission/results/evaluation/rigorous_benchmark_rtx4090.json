@@ -343,42 +343,6 @@
       "max_ms": 189.421,
       "cuda_peak_alloc_mib": 630.96,
       "cuda_peak_reserved_mib": 1324.0
-    },
-    {
-      "method": "srresnet_mri_25d",
-      "device": "cuda",
-      "mode": "full_fp32",
-      "lr_hw": [
-        64,
-        64
-      ],
-      "repeats": 30,
-      "mean_ms": 3.807,
-      "std_ms": 0.676,
-      "median_ms": 3.503,
-      "p95_ms": 5.335,
-      "min_ms": 3.257,
-      "max_ms": 5.411,
-      "cuda_peak_alloc_mib": 42.84,
-      "cuda_peak_reserved_mib": 64.0
-    },
-    {
-      "method": "srresnet_mri_25d",
-      "device": "cuda",
-      "mode": "full_bf16",
-      "lr_hw": [
-        64,
-        64
-      ],
-      "repeats": 30,
-      "mean_ms": 3.873,
-      "std_ms": 0.64,
-      "median_ms": 3.58,
-      "p95_ms": 5.171,
-      "min_ms": 3.343,
-      "max_ms": 5.493,
-      "cuda_peak_alloc_mib": 41.32,
-      "cuda_peak_reserved_mib": 64.0
     }
   ],
   "tiling_equivalence_audit": [
@@ -482,45 +446,6 @@
       "macs": 166207684608,
       "gmacs": 166.2077,
       "gflops": 332.4154
-    },
-    {
-      "model": "MSRResNet25D_3to1_16_64",
-      "input_shape": [
-        1,
-        3,
-        64,
-        64
-      ],
-      "params": 1516417,
-      "macs": 10312482816,
-      "gmacs": 10.3125,
-      "gflops": 20.625
-    },
-    {
-      "model": "MSRResNet25D_3to1_16_64",
-      "input_shape": [
-        1,
-        3,
-        128,
-        128
-      ],
-      "params": 1516417,
-      "macs": 41249931264,
-      "gmacs": 41.2499,
-      "gflops": 82.4999
-    },
-    {
-      "model": "UNetDiscriminatorSN_1ch",
-      "input_shape": [
-        1,
-        1,
-        128,
-        128
-      ],
-      "params": 4375745,
-      "macs": 6461325312,
-      "gmacs": 6.4613,
-      "gflops": 12.9227
     },
     {
       "model": "VGGStyleDiscriminator128_3ch",
