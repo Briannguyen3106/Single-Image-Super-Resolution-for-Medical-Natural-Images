@@ -1,7 +1,8 @@
 # Project 28 — LaTeX Beamer presentation
 
-The English 16:9 presentation follows the supplied 17-slide outline, with
-7 backup frames (B1–B7). It uses the current report and recorded results in
+The English 16:9 presentation follows the supplied outline, splitting face
+adaptation into two slides for a total of 18 main frames and 7 backup frames
+(B1-B7). It uses the current report and recorded results in
 the repository. The previous PowerPoint deck is left unchanged.
 
 ## Files
@@ -34,11 +35,14 @@ Python, Pillow and Matplotlib.
 
 ## Present
 
-- Main talk: frames 1–17, about 19 minutes, including a 3-minute demo.
+- Main talk: frames 1-18, about 19 minutes, including a 3-minute demo.
 - Q&A: backup B1–B7 after the conclusion.
 - Speaker notes are in `\note{...}` blocks and are hidden in the audience PDF.
 - Before the demo, launch the local web app and warm up the models. The slide
   contains the report's real screenshots as a visual fallback; a backup video
   should be recorded separately if desired.
+- The 2.37 s in the web screenshot is one separate interactive run. B7 reports
+  a warmed median of 236.1 ms over 10 local API requests, excluding HTTP transport.
+  Do not compare these timings as the same measurement.
 - MRI offline scores use real adjacent-slice context; the web interface
   repeats one uploaded slice in the three input channels.

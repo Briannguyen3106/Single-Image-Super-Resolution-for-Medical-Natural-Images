@@ -21,6 +21,23 @@ with Image.open(FIG / "div2k_qualitative.png") as image:
     # Matched DIV2K 0846 building crops (columns LR and SRResNet in Fig. 4.4).
     image.crop((55, 84, 440, 469)).save(OUT / "problem_lr.png")
     image.crop((916, 84, 1301, 469)).save(OUT / "problem_sr.png")
+    # Crop the matched image panels individually; slide labels and ROI boxes
+    # are typeset in Beamer for legibility rather than baked into the figure.
+    columns = dict(zip(("lr", "bicubic", "srresnet", "srgan", "hr"),
+                       (55, 486, 917, 1347, 1778)))
+    for row, top in (("fur", 533), ("sign", 983)):
+        for model, left in columns.items():
+            image.crop((left, top, left + 385, top + 385)).save(
+                OUT / f"div2k_{row}_{model}.png")
+with Image.open(FIG / "mri_ixi_comparison.png") as image:
+    # Retain HR, Bicubic and both MRI-specific models, including their exact
+    # paired absolute-error maps. The original zero-shot columns stay in the report.
+    for model, left in (("hr", 56), ("bicubic", 607),
+                        ("srresnet", 2261), ("srgan", 2812)):
+        image.crop((left, 189, left + 508, 697)).save(OUT / f"mri_crop_{model}.png")
+        image.crop((left, 804, left + 508, 1312)).save(OUT / f"mri_error_{model}.png")
+    # Reuse the original figure's shared error scale; labels are native LaTeX.
+    image.crop((3361, 739, 3399, 1214)).save(OUT / "mri_error_scale.png")
 with Image.open(FIG / "mri_application_demo.png") as image:
     image.crop((538, 329, 794, 584)).save(OUT / "sample_ixi.png")
 
