@@ -206,7 +206,7 @@ Learned structure and texture distance
 \end{column}
 \end{columns}
 \src{Figure 4.1 and Section 4.2}
-\note{1:00. Walk through the residual trunk, the repeated PixelShuffle, and the image-level bilinear shortcut.}
+\note{1:05. Explain why a classification ResNet is not a dense reconstruction model. Walk through the report's residual trunk, two PixelShuffle stages, and the image-level bilinear shortcut.}
 \end{frame}
 
 % 05 --------------------------------------------------------------
@@ -328,24 +328,72 @@ SRGAN & 26.74 & 0.749 & \best{0.125}\\
 \end{frame}
 
 % 09 --------------------------------------------------------------
-\begin{frame}{DIV2K Visual Comparison}
-\subline{Matched 64-pixel LR crops and $256\times256$ outputs}
+\begin{frame}{Natural-Image Visual Comparison}
+\subline{SRGAN enhances fine textures but can distort text strokes and facial features}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.635\textwidth}
+\panelhead{DIV2K: $64\times64$ LR crops}
 \centering
+\begingroup
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\textbf{LR} & \textbf{Bicubic} & \textbf{SRResNet} & \textbf{SRGAN} & \textbf{HR}\\[2pt]
+\multicolumn{5}{@{}l}{\textbf{Animal fur} \hspace{0.15cm}\textcolor{Slate}{0805}}\\[2pt]
+\includegraphics[width=2.05cm]{div2k_fur_lr.png} &
+\includegraphics[width=2.05cm]{div2k_fur_bicubic.png} &
+\includegraphics[width=2.05cm]{div2k_fur_srresnet.png} &
+\includegraphics[width=2.05cm]{div2k_fur_srgan.png} &
+\includegraphics[width=2.05cm]{div2k_fur_hr.png}\\[5pt]
+\multicolumn{5}{@{}l}{\textbf{Signage} \hspace{0.15cm}\textcolor{Slate}{0891}}\\[2pt]
+\includegraphics[width=2.05cm]{div2k_sign_lr.png} &
+\includegraphics[width=2.05cm]{div2k_sign_bicubic.png} &
+\includegraphics[width=2.05cm]{div2k_sign_srresnet.png} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.05cm]{div2k_sign_srgan.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.19cm,yshift=0.26cm]photo.south west)
+rectangle ([xshift=1.85cm,yshift=1.02cm]photo.south west);
+\end{tikzpicture} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.05cm]{div2k_sign_hr.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.19cm,yshift=0.26cm]photo.south west)
+rectangle ([xshift=1.85cm,yshift=1.02cm]photo.south west);
+\end{tikzpicture}
+\end{tabular}\par
+\endgroup
+\end{column}
+\begin{column}{0.34\textwidth}
+\panelhead{FFHQ: portrait 65005}
+\centering
+{\small\textbf{LR} ($16\times16$)}\par\vspace{0.05cm}
+\includegraphics[width=1.95cm]{slide9_face65005_lr.png}\par
+\vspace{0.13cm}
+\begingroup
 \setlength{\tabcolsep}{3pt}
-{\small
-\begin{tabular}{@{}lccccc@{}}
- & \textbf{LR} & \textbf{Bicubic} & \textbf{SRResNet} & \textbf{SRGAN} & \textbf{HR}\\[2pt]
-\raisebox{1.06cm}{\shortstack[l]{\textbf{Animal fur}\\\scriptsize 0805}} &
-\comparecrop{div2k_fur_lr.png} & \comparecrop{div2k_fur_bicubic.png} &
-\comparecrop{div2k_fur_srresnet.png} & \comparecrop{div2k_fur_srgan.png} & \comparecrop{div2k_fur_hr.png}\\[3pt]
-\raisebox{1.06cm}{\shortstack[l]{\textbf{Signage}\\\scriptsize 0891}} &
-\comparecrop{div2k_sign_lr.png} & \comparecrop{div2k_sign_bicubic.png} &
-\comparecrop{div2k_sign_srresnet.png} & \signbox{div2k_sign_srgan.png} & \signbox{div2k_sign_hr.png}
-\end{tabular}\par}
-\vspace{0.20cm}
-\small SRResNet smooths textures. SRGAN enhances fine fur but may distort text strokes (boxed).
-\src{Figure 4.4; matched fur and small-signage crops}
-\note{1:00. Contrast detail in the fur and compare the exact same boxed signage region in SRGAN and HR. Building edges were shown in the problem statement.}
+\small
+\begin{tabular}{@{}cc@{}}
+\textbf{SRGAN} & \textbf{HR}\\[2pt]
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.62cm]{slide9_face65005_srgan.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.73cm,yshift=0.43cm]photo.south west)
+rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
+\end{tikzpicture} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.62cm]{slide9_face65005_hr.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.73cm,yshift=0.43cm]photo.south west)
+rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
+\end{tikzpicture}
+\end{tabular}\par
+\endgroup
+\end{column}
+\end{columns}
+\vspace{0.16cm}
+\begin{beamercolorbox}[wd=\linewidth,sep=0.14cm]{block body}
+\small\textbf{Motivation for face adaptation:} preserve landmark consistency as well as texture.
+\end{beamercolorbox}
+\src{Report figures: DIV2K qualitative comparison and FFHQ test case 65005 (LR side 16).}
+\note{0:45. Compare fur texture, boxed text strokes, and the distorted mouth of FFHQ image 65005 relative to its HR reference. The portrait is a separate FFHQ case, not DIV2K. This motivates explicit landmark supervision; the next slides introduce SRGAN-Face.}
 \end{frame}
 
 % 10 --------------------------------------------------------------
@@ -357,9 +405,9 @@ SRGAN & 26.74 & 0.749 & \best{0.125}\\
 \node[flow,text width=1.45cm,minimum height=0.95cm] (lr) at (0,0) {\textbf{Face LR}};
 \node[flow,text width=2.10cm,minimum height=0.95cm] (g) at (2.7,0) {Trainable\\generator};
 \node[flow,text width=2.65cm,minimum height=0.95cm] (pair) at (6.05,0) {Generated SR\\+ paired HR};
-\node[flow,text width=2.50cm,minimum height=0.95cm,fill=Teal!10,draw=Teal] (fan) at (9.75,0) {Frozen\\68-point FAN};
+\node[flow,text width=2.50cm,minimum height=0.95cm,fill=Teal!10,draw=Teal] (fan) at (9.75,0) {Frozen 68-point FAN};
 \node[flow,text width=2.45cm,minimum height=0.95cm,fill=Teal!10,draw=Teal] (hm) at (13.35,0) {Heatmap loss};
-\node[flow,text width=2.5cm,minimum height=0.70cm] (pix) at (9.75,-1.25) {Pixel loss +\\VGG loss};
+\node[flow,text width=2.5cm,minimum height=0.70cm] (pix) at (9.75,-1.25) {Pixel + VGG losses};
 \draw[link] (lr)--(g);\draw[link] (g)--(pair);\draw[link] (pair)--(fan);\draw[link] (fan)--(hm);
 \draw[link] (pair.south) |- (pix.west);
 \end{tikzpicture}
@@ -370,7 +418,7 @@ SRGAN & 26.74 & 0.749 & \best{0.125}\\
 \begin{tikzpicture}
 \node[flow,text width=2.15cm,minimum height=0.88cm] (nat) at (0,0) {\textbf{Natural LR}};
 \node[flow,text width=3.0cm,minimum height=0.70cm] (adapt) at (4.8,0.53) {Adapted generator};
-\node[flow,text width=3.0cm,minimum height=0.70cm,fill=Teal!10,draw=Teal] (orig) at (4.8,-0.53) {Frozen\\initial SRGAN};
+\node[flow,text width=3.0cm,minimum height=0.70cm,fill=Teal!10,draw=Teal] (orig) at (4.8,-0.53) {Frozen initial SRGAN};
 \node[flow,text width=3.40cm,minimum height=0.88cm] (keep) at (10,0) {L1 between outputs};
 \draw[link] (nat.east) -- ++(0.55,0) |- (adapt.west);
 \draw[link] (nat.east) -- ++(0.55,0) |- (orig.west);
