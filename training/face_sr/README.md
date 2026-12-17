@@ -1,11 +1,11 @@
-# Face-Structure Fine-Tuning (`training/face_sr/`)
+# SRGAN-Face training
 
-Reference implementation for the 50k `SRGAN-Face` (`srgan_face50k`) fine-tune from `SRGAN best145k`, using frozen 68-point FAN landmark heatmap guidance (`fan68_arch.py`), multi-level VGG19 features, L1 pixel loss, and frozen `G0` natural-image retention, evaluated with an independent 98-point WFLW landmark model (`fan98_arch.py`).
+The packaged run `45341c03c2e84c50ca440e91` continued from `fb0a02ab3aa6650fac5fd67c`. Git revision `4d187ba` contains the original `training/face_sr/face_workflow.py`, `continue_50k/continuation.py`, `continue_50k/policy.py`, and both run records under `docs/runs/`. Their recorded training source fingerprints match the packaged checkpoint after normalizing line endings.
 
-## Key Modules
-- `face_data.py`: Deterministic FFHQ128 (60k train / 5k val / 5k test across `LR 12/16/24/32`) and DIV2K natural retention sampling.
-- `face_models.py`: Frozen FAN68/WFLW98 landmark extractors, perceptual loss, and tiled inference helpers.
-- `face_workflow.py` & `face_evaluation.py`: Microbatch training loop and 5,000-face + 100-DIV2K evaluation logic.
-- `test_face_recipe.py`: Unit tests for the face-adaptation recipe.
-- Controlled ablation (`SRResNet 995k` + `λ_hm = 0` control): see [tools/run_face_ablation.py](../../tools/run_face_ablation.py).
-- Packaged inference checkpoint & SHA256: [models/manifest.json](../../models/manifest.json).
+The [root instructions](../../README.md#53-face-adaptation-ffhq128--div2k-natural-retention) run both phases in one Python process. The original Kaggle sessions used a Tesla T4. This port uses local datasets and torchvision feature weights. Numerical equivalence has not been verified.
+
+Each Adam update accumulates six face and two natural microbatches of two. The face loss combines pixel L1, 0.01 × VGG and 0.05 × FAN68 heatmap error. Natural retention uses L1 against frozen SRGAN. The generator uses FP16 autocast and FP32 parameters. The first cosine schedule falls from 1e-5 to 1e-6 over 20k updates. The next falls to 5e-7 over 30k more. Training carries Adam, gradient scaling and the sampling cursor across the boundary. The recorded run took 50,016 attempts for 50,000 updates.
+
+Every 5k updates the trainer evaluates 5,000 validation faces and 50 internal DIV2K images. Starting at 20k, selection minimizes normalized face NME, face LPIPS and natural LPIPS with weights 0.70, 0.20 and 0.10 subject to structural guards. The recorded best score was 0.836499 at 50k.
+
+Under `outputs/runs/face_sr/srgan_face50k/`, `last.pt` holds resume state, `parent20k.pt` holds the boundary generator and `best.pt` holds the selected generator. Keep the datasets and weights fixed when resuming. After selection, `final_report.json` compares the baseline, parent and selected model on 5,000 held-out faces and 100 official DIV2K validation images. Per-case CSVs and previews are under `evaluation/`.

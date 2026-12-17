@@ -3,48 +3,38 @@
   "models": {
     "srresnet": {
       "file": "srresnet_best995k.pt",
-      "bytes": 6093573,
-      "sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
       "step": 995000,
       "run_id": "2a65e9aa59954cc4adfb4c6f0f0973e7",
-      "kind": "lesson24_G_inference",
-      "source_local": "outputs/runs/srresnet/2a65e9aa59954cc4adfb4c6f0f0973e7/sessions/20261121T200233Z_u1000000/payload/best.pt"
+      "kind": "div2k_srresnet_x4_inference",
+      "config_kind": "div2k_srresnet_x4_v1"
     },
     "srgan": {
       "file": "srgan_best145k.pt",
-      "bytes": 6093893,
-      "sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33",
       "step": 145000,
       "run_id": "d9b48f45ab3d4f64a938b5694b42e2f6",
-      "kind": "lesson25_G_inference",
-      "source_local": "outputs/runs/srgan/d9b48f45ab3d4f64a938b5694b42e2f6/sessions/20261123T030650Z_u0169957/payload/best.pt"
+      "kind": "div2k_srgan_x4_inference",
+      "config_kind": "div2k_srgan_x4_v1"
     },
     "srgan_face50k": {
       "file": "srgan_face50k.pt",
-      "bytes": 6097221,
-      "sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff",
       "step": 50000,
       "run_id": "45341c03c2e84c50ca440e91",
       "kind": "face_sr_G_inference_v1",
-      "source_local": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/inference/best50k.pt"
+      "config_kind": "face_sr_frozen_geometry_v1"
     },
     "srresnet_mri": {
       "file": "srresnet_mri_25d.pt",
-      "bytes": 6088376,
-      "sha256": "a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1",
       "step": 60000,
       "run_id": "mri_srresnet_bicubic_v1",
       "kind": "mri_msrresnet25d_ixi_t1_v1_inference",
-      "source_local": "outputs/runs/srresnet_mri/bicubic_v1/best.pt"
+      "config_kind": "mri_msrresnet25d_ixi_t1_v1"
     },
     "srgan_mri": {
       "file": "srgan_mri_25d.pt",
-      "bytes": 6089350,
-      "sha256": "0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede",
       "step": 20000,
       "run_id": "mri_srgan_bicubic_v1",
       "kind": "mri_srgan25d_ixi_t1_v1_inference",
-      "source_local": "outputs/runs/srgan_mri/bicubic_v1/best.pt"
+      "config_kind": "mri_srgan25d_ixi_t1_v1"
     }
   }
 }

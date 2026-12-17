@@ -183,19 +183,22 @@ class SelectionReferenceTests(unittest.TestCase):
 class ProjectDatasetReferenceTests(unittest.TestCase):
     def test_existing_train_and_valid_pairs(self):
         data = Path(__file__).resolve().parents[1] / "data/DIV2K"
-        if not (data / "DIV2K_train_LR_bicubic/X4/0001x4.png").is_file():
-            self.skipTest("Project DIV2K data is not installed")
         references = DatasetReferences(data)
         for split, image_id in (("train", "0001"), ("valid", "0801")):
-            with Image.open(data / f"DIV2K_{split}_LR_bicubic/X4/{image_id}x4.png") as source:
-                match = references.resolve(source.convert("RGB"), image_id + "x4.png")
-                self.assertIsNotNone(match)
-                self.assertEqual(match.dataset, split)
-                self.assertEqual(match.image.size, (source.width * 4, source.height * 4))
-                with Image.open(data / f"DIV2K_{split}_HR/{image_id}.png") as high:
-                    expected = high.convert("RGB").crop((0, 0, source.width * 4, source.height * 4))
-                    np.testing.assert_array_equal(np.asarray(match.image), np.asarray(expected))
-                print(f"Verified actual DIV2K {split} {image_id}, HR {match.image.size}")
+            with self.subTest(split=split):
+                lr = data / f"DIV2K_{split}_LR_bicubic/X4/{image_id}x4.png"
+                hr = data / f"DIV2K_{split}_HR/{image_id}.png"
+                if not (lr.is_file() and hr.is_file()):
+                    self.skipTest(f"DIV2K {split} pair unavailable")
+                with Image.open(data / f"DIV2K_{split}_LR_bicubic/X4/{image_id}x4.png") as source:
+                    match = references.resolve(source.convert("RGB"), image_id + "x4.png")
+                    self.assertIsNotNone(match)
+                    self.assertEqual(match.dataset, split)
+                    self.assertEqual(match.image.size, (source.width * 4, source.height * 4))
+                    with Image.open(data / f"DIV2K_{split}_HR/{image_id}.png") as high:
+                        expected = high.convert("RGB").crop((0, 0, source.width * 4, source.height * 4))
+                        np.testing.assert_array_equal(np.asarray(match.image), np.asarray(expected))
+                    print(f"Verified actual DIV2K {split} {image_id}, HR {match.image.size}")
 
 
 if __name__ == "__main__":

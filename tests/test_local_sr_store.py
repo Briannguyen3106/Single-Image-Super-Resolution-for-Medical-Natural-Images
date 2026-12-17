@@ -45,7 +45,7 @@ class JobPipelineTests(unittest.TestCase):
                         expected = source.resize((28,20),Image.Resampling.BICUBIC) if method=='bicubic' else Image.new('RGB',(28,20),'red' if method=='srresnet' else 'blue')
                         np.testing.assert_array_equal(np.asarray(image),np.asarray(expected))
                     if method in MODEL_SPECS:
-                        self.assertEqual(metadata['provenance']['models'][method]['checkpoint_sha256'],MODEL_SPECS[method]['sha256'])
+                        self.assertEqual(metadata['provenance']['models'][method]['checkpoint_step'], MODEL_SPECS[method]['step'])
 
     def test_health_lists_both_models_without_loading(self):
         with tempfile.TemporaryDirectory() as folder:

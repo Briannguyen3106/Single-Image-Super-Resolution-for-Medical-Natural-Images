@@ -100,7 +100,7 @@ def infer_float_batch(
             raw = model(lr_batch)
         else:
             b = lr_batch.shape[0]
-            out_ch = model.conv_last.out_channels if hasattr(model, "conv_last") else 1
+            out_ch = model.conv_last.out_channels
             raw = torch.empty((b, out_ch, lh * scale, lw * scale), dtype=torch.float32, device=lr_batch.device)
             for y in range(0, lh, core):
                 for x in range(0, lw, core):

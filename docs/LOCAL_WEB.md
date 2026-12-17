@@ -28,4 +28,4 @@
 | `srgan_mri` | **SRGAN-MRI** | `MSRResNet25D` (3→1ch) | Lát cắt MRI não T1 (IXI); ưu tiên độ nét mô và biên ranh giới |
 | `bicubic` | **Bicubic** | Pillow Bicubic ×4 (CPU) | Đối chiếu nhanh |
 
-Xem đầy đủ danh sách model và SHA256 trong [MODELS.md](MODELS.md) và [models/manifest.json](../models/manifest.json).
+Xem đầy đủ danh sách model trong [MODELS.md](MODELS.md) và [models/manifest.json](../models/manifest.json).

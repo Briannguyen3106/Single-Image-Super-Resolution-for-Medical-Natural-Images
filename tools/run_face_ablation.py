@@ -35,8 +35,8 @@ for p in (str(ROOT), str(FACE_SR_DIR)):
         sys.path.insert(0, p)
 
 from local_sr.model_arch import MSRResNet
-from face_data import FaceBatches, FaceTraining, face_pair, image, tensor, validation_cases
-from face_models import IndependentLandmarks, cpu_quality, frozen, heatmap_points, perceptual_loss, point_errors, tiled
+from training.face_sr.face_data import FaceBatches, FaceTraining, face_pair, image, tensor, validation_cases
+from training.face_sr.face_models import IndependentLandmarks, cpu_quality, frozen, heatmap_points, perceptual_loss, point_errors, tiled
 
 
 class TorchvisionVGGMulti(nn.Module):
@@ -233,7 +233,7 @@ def train_control_no_heatmap(
     loader = DataLoader(dataset, batch_sampler=batches, num_workers=4, pin_memory=True, persistent_workers=True, prefetch_factor=2)
     iterator = iter(loader)
 
-    total_micro = 8  # 6 face + 2 natural retention (identical to face_workflow.py)
+    total_micro = 8  # 6 face + 2 natural-retention microbatches
     t_win = time.perf_counter()
     win_pix, win_per, win_ret, win_n = 0.0, 0.0, 0.0, 0
     n_patches = len(patches)
@@ -308,7 +308,7 @@ def train_control_no_heatmap(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", type=Path, default=ROOT / "data/face_ablation")
+    parser.add_argument("--data-root", type=Path, default=ROOT / "data")
     parser.add_argument("--fan98", type=Path, default=ROOT / "outputs/pretrained/face_sr/fan98.pth")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "outputs/evaluation/face_ablation")
     parser.add_argument("--control-updates", type=int, default=20000)

@@ -33,17 +33,7 @@ Natural and face evidence & \sourcepath{submission/results/evaluation/div2k_qual
 
 The source repository is available on GitHub. The base source revision is \texttt{5ca564280a1d}. The exact report source, checkpoints, scripts and result files for this edition are identified by individual file hashes and an aggregate SHA256 in \sourcepath{submission/report/source_snapshot.json}.\\
 {\small\href{https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images}{\texttt{github.com/Briannguyen3106/\allowbreak Single-Image-Super-Resolution-\allowbreak for-Medical-Natural-Images}}}.\\
-The model manifest (\sourcepath{models/manifest.json}) identifies the verified inference checkpoints by full SHA256 digest:
-\begin{center}
-\scriptsize
-\begin{tabular}{@{}ll@{}}
-SRResNet (DIV2K, 995k) & \texttt{be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664} \\
-SRGAN (DIV2K, 145k) & \texttt{3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33} \\
-SRGAN-Face (50k) & \texttt{9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff} \\
-SRResNet-MRI (2.5D, 60k) & \texttt{a96c12e47134429c9c6e2d3d7400697bcc3ff128f8a19ca8d5eb7b084e3ed5f1} \\
-SRGAN-MRI (2.5D, 20k) & \texttt{0063926e2f70a6880807a8012305cdb83888daf01164d74f453992a848479ede}
-\end{tabular}
-\end{center}
+The model manifest (\sourcepath{models/manifest.json}) records the packaged inference checkpoints used by the demo and evaluation scripts.
 Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}

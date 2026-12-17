@@ -12,6 +12,6 @@
   - Brain MRI: Foreground Head-ROI (FG-ROI) & Full-FOV PSNR/SSIM, DISTS, HFEN, FSIM, LPIPS, and multi-site breakdown with 95% subject-bootstrap CIs.
   - Systems: Multi-repeat GPU/CPU inference latency, peak CUDA & RSS memory, exact tiled-vs-full equivalence, and exact Params/MACs/GFLOPs.
 - **Deliverables**:
-  - Source code & packaged SHA256-verified checkpoints ([models/manifest.json](../models/manifest.json))
+  - Source code & packaged checkpoints ([models/manifest.json](../models/manifest.json))
   - End-to-end two-tab local web workbench ([LOCAL_WEB.md](LOCAL_WEB.md))
   - Full LaTeX & PDF report ([report.pdf](../submission/report/report.pdf)) and presentation slides ([project28_slides.pptx](../submission/slides/project28_slides.pptx))

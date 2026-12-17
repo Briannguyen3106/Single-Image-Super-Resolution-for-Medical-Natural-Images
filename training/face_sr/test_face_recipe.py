@@ -10,10 +10,10 @@ from PIL import Image
 import torch
 
 sys.path.insert(0,str(Path(__file__).parent))
-from face_models import heatmap_loss,landmark_errors,acceptance
-from face_data import FaceBatches,FaceTraining,validation_cases,safe_extract,face_pair
-from face_evaluation import checked_chunk
-from face_data import save
+from training.face_sr.face_models import heatmap_loss,landmark_errors,acceptance
+from training.face_sr.face_data import FaceBatches,FaceTraining,validation_cases,safe_extract,face_pair
+from training.face_sr.face_evaluation import checked_chunk
+from training.face_sr.face_data import save
 
 torch.set_num_threads(2)
 

@@ -9,5 +9,5 @@
 | **SRGAN-MRI (2.5D)** | `models/srgan_mri_25d.pt` | `MSRResNet25D` + `UNetDiscriminatorSN(1ch)` | IXI T1 Brain MRI perceptual/adversarial model (`ShallowVGG19 + UNetSN`, step 20k) |
 | **Bicubic** | Analytical | Pillow `BICUBIC` ×4 | Classical interpolation reference |
 
-Full SHA256 digests for all five packaged checkpoints (natural, face-adapted, and 2.5D Brain MRI) are recorded in [models/manifest.json](../models/manifest.json).
+Packaged checkpoint metadata is recorded in [models/manifest.json](../models/manifest.json).
 For evaluation protocols and benchmark results, see [EVALUATION.md](EVALUATION.md) and [submission/report/report.pdf](../submission/report/report.pdf).

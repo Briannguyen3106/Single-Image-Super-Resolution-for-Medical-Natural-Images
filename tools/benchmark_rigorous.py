@@ -99,7 +99,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "submission/results/evaluation/rigorous_benchmark_rtx4090.json",
+        default=ROOT / "outputs/evaluation/rigorous_benchmark.json",
     )
     parser.add_argument("--repeats", type=int, default=30)
     parser.add_argument("--warmup", type=int, default=5)
@@ -133,14 +133,14 @@ def main() -> None:
         for h, w in [(64, 64), (128, 128), (256, 256)]:
             im = make_pil(h, w)
             px = np.asarray(im, dtype=np.uint8)
-            res_full = bench_callable(lambda px=px: runner.predict_patch(px), device, args.warmup, args.repeats)
+            res_full = bench_callable(lambda px=px, runner=runner: runner.predict_patch(px), device, args.warmup, args.repeats)
             latency_rows.append({"method": method, "device": device, "mode": "full_image", "lr_hw": [h, w], **res_full})
 
         # Tiled mode at 256x256 and realistic DIV2K 384x512
         for h, w in [(256, 256), (384, 512)]:
             im = make_pil(h, w)
             px = np.asarray(im, dtype=np.uint8)
-            res_tiled = bench_callable(lambda px=px: runner.tiled(px, core=192, halo=48, float_output=False), device, args.warmup, args.repeats)
+            res_tiled = bench_callable(lambda px=px, runner=runner: runner.tiled(px, core=192, halo=48, float_output=False), device, args.warmup, args.repeats)
             latency_rows.append({"method": method, "device": device, "mode": "tiled_192_h48", "lr_hw": [h, w], **res_tiled})
 
             # Exact float numerical difference between full-image and tiled (core=192, halo=48)
@@ -169,9 +169,11 @@ def main() -> None:
     m_mri = MSRResNet25D(3, 1, 64, 16, 4).to(device).eval()
     x_mri = torch.rand(1, 3, 64, 64, device=device)
     for use_bf16, tag in [(False, "fp32"), (True, "bf16")]:
-        def run_mri():
+        if use_bf16 and (device != "cuda" or not torch.cuda.is_bf16_supported()):
+            continue
+        def run_mri(model=m_mri, image=x_mri):
             with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                return m_mri(x_mri)
+                return model(image)
         res_mri = bench_callable(run_mri, device, args.warmup, args.repeats)
         latency_rows.append({"method": "srresnet_mri_25d", "device": device, "mode": f"full_{tag}", "lr_hw": [64, 64], **res_mri})
     del m_mri, x_mri
@@ -189,17 +191,49 @@ def main() -> None:
             stats = count_macs_flops(ctor(), sh)
             flops_table.append({"model": name, "input_shape": list(sh), **stats})
 
-    # Also VGGStyleDiscriminator128 from BasicSR (128x128)
-    from training.mri_sr.models import MSRResNet25D as _unused
-    # Import inline discriminator spec cleanly via scratch or quick class
-    import json as _json
-    nb25 = _json.loads((ROOT / "lesson_25_msrgan_kaggle.ipynb").read_text("utf-8"))
-    ns: dict = {"torch": torch, "nn": nn, "F": torch.nn.functional}
-    c7 = "".join(nb25["cells"][7]["source"])
-    start = c7.index("class VGGStyleDiscriminator(")
-    end = c7.index("class PerceptualVGG19(")
-    exec(c7[start:end], ns)
-    v_disc = ns["VGGStyleDiscriminator"](3, 64, input_size=128)
+    # VGGStyleDiscriminator128 (BasicSR-style) used by natural SRGAN training.
+    class VGGStyleDiscriminator128(nn.Module):
+        def __init__(self, num_in_ch=3, num_feat=64):
+            super().__init__()
+            self.conv0_0 = nn.Conv2d(num_in_ch, num_feat, 3, 1, 1)
+            self.conv0_1 = nn.Conv2d(num_feat, num_feat, 4, 2, 1, bias=False)
+            self.bn0_1 = nn.BatchNorm2d(num_feat)
+            self.conv1_0 = nn.Conv2d(num_feat, num_feat * 2, 3, 1, 1, bias=False)
+            self.bn1_0 = nn.BatchNorm2d(num_feat * 2)
+            self.conv1_1 = nn.Conv2d(num_feat * 2, num_feat * 2, 4, 2, 1, bias=False)
+            self.bn1_1 = nn.BatchNorm2d(num_feat * 2)
+            self.conv2_0 = nn.Conv2d(num_feat * 2, num_feat * 4, 3, 1, 1, bias=False)
+            self.bn2_0 = nn.BatchNorm2d(num_feat * 4)
+            self.conv2_1 = nn.Conv2d(num_feat * 4, num_feat * 4, 4, 2, 1, bias=False)
+            self.bn2_1 = nn.BatchNorm2d(num_feat * 4)
+            self.conv3_0 = nn.Conv2d(num_feat * 4, num_feat * 8, 3, 1, 1, bias=False)
+            self.bn3_0 = nn.BatchNorm2d(num_feat * 8)
+            self.conv3_1 = nn.Conv2d(num_feat * 8, num_feat * 8, 4, 2, 1, bias=False)
+            self.bn3_1 = nn.BatchNorm2d(num_feat * 8)
+            self.conv4_0 = nn.Conv2d(num_feat * 8, num_feat * 8, 3, 1, 1, bias=False)
+            self.bn4_0 = nn.BatchNorm2d(num_feat * 8)
+            self.conv4_1 = nn.Conv2d(num_feat * 8, num_feat * 8, 4, 2, 1, bias=False)
+            self.bn4_1 = nn.BatchNorm2d(num_feat * 8)
+            self.linear1 = nn.Linear(num_feat * 8 * 4 * 4, 100)
+            self.linear2 = nn.Linear(100, 1)
+            self.lrelu = nn.LeakyReLU(0.2, inplace=True)
+
+        def forward(self, x):
+            feat = self.lrelu(self.conv0_0(x))
+            feat = self.lrelu(self.bn0_1(self.conv0_1(feat)))
+            feat = self.lrelu(self.bn1_0(self.conv1_0(feat)))
+            feat = self.lrelu(self.bn1_1(self.conv1_1(feat)))
+            feat = self.lrelu(self.bn2_0(self.conv2_0(feat)))
+            feat = self.lrelu(self.bn2_1(self.conv2_1(feat)))
+            feat = self.lrelu(self.bn3_0(self.conv3_0(feat)))
+            feat = self.lrelu(self.bn3_1(self.conv3_1(feat)))
+            feat = self.lrelu(self.bn4_0(self.conv4_0(feat)))
+            feat = self.lrelu(self.bn4_1(self.conv4_1(feat)))
+            feat = feat.flatten(1)
+            feat = self.lrelu(self.linear1(feat))
+            return self.linear2(feat)
+
+    v_disc = VGGStyleDiscriminator128(3, 64)
     flops_table.append({"model": "VGGStyleDiscriminator128_3ch", "input_shape": [1, 3, 128, 128], **count_macs_flops(v_disc, (1, 3, 128, 128))})
 
     payload = {

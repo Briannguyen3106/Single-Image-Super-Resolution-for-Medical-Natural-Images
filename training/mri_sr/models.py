@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import random
 from typing import Iterable
 
@@ -13,7 +12,7 @@ from torch.nn import functional as F
 from torch.nn.utils import spectral_norm
 from torchvision.models import VGG19_Weights, vgg19
 
-from local_sr.model_arch import ResidualBlockNoBN, default_init_weights, make_layer
+from local_sr.model_arch import MSRResNet25D, ResidualBlockNoBN, default_init_weights, make_layer
 
 
 def seed_everything(seed: int = 0) -> None:
@@ -32,65 +31,6 @@ def configure_gpu(deterministic: bool = True) -> None:
         torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
-
-
-def state_dict_sha256(model: nn.Module) -> str:
-    h = hashlib.sha256()
-    for key in sorted(model.state_dict()):
-        tensor = model.state_dict()[key].detach().cpu().contiguous()
-        h.update(key.encode("utf-8"))
-        h.update(tensor.numpy().tobytes())
-    return h.hexdigest()
-
-
-class MSRResNet25D(nn.Module):
-    """Modified SRResNet adapted for 2.5D MRI (3 adjacent slices -> 1 center slice).
-
-    Reuses BasicSR's ResidualBlockNoBN trunk and PixelShuffle x4 upsampler verbatim,
-    while slicing the center channel for the bilinear residual skip connection.
-    """
-
-    def __init__(
-        self,
-        num_in_ch: int = 3,
-        num_out_ch: int = 1,
-        num_feat: int = 64,
-        num_block: int = 16,
-        upscale: int = 4,
-    ) -> None:
-        super().__init__()
-        if upscale != 4:
-            raise ValueError(f"MSRResNet25D only supports upscale=4, got {upscale}")
-        self.num_in_ch = num_in_ch
-        self.num_out_ch = num_out_ch
-        self.upscale = upscale
-        self.center_idx = num_in_ch // 2
-
-        self.conv_first = nn.Conv2d(num_in_ch, num_feat, 3, 1, 1)
-        self.body = make_layer(ResidualBlockNoBN, num_block, num_feat=num_feat)
-        self.upconv1 = nn.Conv2d(num_feat, num_feat * 4, 3, 1, 1)
-        self.upconv2 = nn.Conv2d(num_feat, num_feat * 4, 3, 1, 1)
-        self.pixel_shuffle = nn.PixelShuffle(2)
-        self.conv_hr = nn.Conv2d(num_feat, num_feat, 3, 1, 1)
-        self.conv_last = nn.Conv2d(num_feat, num_out_ch, 3, 1, 1)
-        self.lrelu = nn.LeakyReLU(negative_slope=0.1, inplace=True)
-
-        default_init_weights(
-            [self.conv_first, self.upconv1, self.upconv2, self.conv_hr, self.conv_last],
-            0.1,
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        feat = self.lrelu(self.conv_first(x))
-        out = self.body(feat)
-        out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
-        out = self.lrelu(self.pixel_shuffle(self.upconv2(out)))
-        out = self.conv_last(self.lrelu(self.conv_hr(out)))
-        center = x[:, self.center_idx : self.center_idx + 1]
-        if self.num_out_ch != 1:
-            center = center.repeat(1, self.num_out_ch, 1, 1)
-        base = F.interpolate(center, scale_factor=self.upscale, mode="bilinear", align_corners=False)
-        return out + base
 
 
 class UNetDiscriminatorSN(nn.Module):

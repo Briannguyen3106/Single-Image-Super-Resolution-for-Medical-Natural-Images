@@ -1,13 +1,12 @@
 """Acquire, QC, patient-split, and prepare IXI T1 NIfTI volumes into compact uint16 HDF5.
 
 Usage:
-  python -m training.mri_sr.prepare_ixi --data-root Super/data/IXI
+  python -m training.mri_sr.prepare_ixi --data-root data/IXI
 """
 from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -27,14 +26,6 @@ from PIL import Image
 from .config import IXI_T1_EXPECTED_BYTES, IXI_T1_URL, MRIPrepareConfig, save_json
 
 IXI_NAME_RE = re.compile(r"^(IXI\d+)-([A-Za-z0-9]+)-(\d+)-T1\.nii\.gz$")
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def download_ixi_tar(tar_path: Path, url: str = IXI_T1_URL) -> None:
@@ -175,14 +166,12 @@ def prepare_dataset(
     nifti_files = sorted(raw_dir.rglob("*.nii.gz"))
     if not nifti_files and tar_path is not None:
         download_ixi_tar(tar_path, cfg.source_url)
-        tar_sha = sha256_file(tar_path)
         extracted = safe_extract_tar(tar_path, raw_dir)
         save_json(
             prepared_dir / "source_manifest.json",
             {
                 "url": cfg.source_url,
                 "tar_bytes": tar_path.stat().st_size,
-                "tar_sha256": tar_sha,
                 "extracted_count": len(extracted),
                 "license": "CC BY-SA 3.0 (IXI Project)",
             },
@@ -400,14 +389,12 @@ def prepare_dataset(
         plt.savefig(prepared_dir / "prepare_qc_previews.png")
         plt.close(fig)
 
-    h5_sha = sha256_file(h5_path)
     audit = {
         "config": cfg.to_dict(),
         "config_digest": cfg.digest(),
         "h5_path": str(h5_path),
         "h5_bytes": h5_path.stat().st_size,
         "h5_gb": round(h5_path.stat().st_size / (1024**3), 3),
-        "h5_sha256": h5_sha,
         "valid_subjects": len(qc_valid),
         "quarantined_count": len(quarantine),
         "split_subject_counts": split_record["counts"],
@@ -423,7 +410,7 @@ def prepare_dataset(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Prepare IXI T1 dataset into compact uint16 HDF5.")
-    parser.add_argument("--data-root", type=Path, default=Path("Super/data/IXI"))
+    parser.add_argument("--data-root", type=Path, default=Path("data/IXI"))
     parser.add_argument("--keep-tar", action="store_true", help="Keep IXI-T1.tar after extraction")
     parser.add_argument("--limit-subjects", type=int, default=None, help="Optional limit for testing")
     args = parser.parse_args()

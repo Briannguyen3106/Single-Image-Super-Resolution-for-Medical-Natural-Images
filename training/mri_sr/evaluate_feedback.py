@@ -151,7 +151,7 @@ def main():
     for name,(path,w) in arms.items():
         if path is None: continue
         model, meta = load_model(path,device,25000,'mri_srgan25d_ixi_t1_v1',w,m2['config'],m1['sha256'])
-        evaluate(name,lambda lr:infer_float_batch(model,lr,use_bf16=True))
+        evaluate(name,lambda lr, model=model:infer_float_batch(model,lr,use_bf16=True))
         metadata[name] = meta
         del model
     # Select adverse GAN-versus-reconstruction cases from ALL test slices,

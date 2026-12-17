@@ -151,30 +151,53 @@ class MSRResNet(nn.Module):
         return out
 
 
-class MSRResNet25D(MSRResNet):
+class MSRResNet25D(nn.Module):
     """2.5D MRI variant: 3 adjacent (or repeated single) grayscale slices -> 1 center slice x4.
 
-    Identical backbone to MSRResNet (noBN, 64 feats, 16 blocks), differing only in
-    num_out_ch=1 and taking the bilinear skip residual from the center input slice x[:, 1:2].
+    Same BasicSR MSRResNet noBN trunk (64 feat, 16 blocks, x4 PixelShuffle), but the
+    bilinear skip uses the center input slice x[:, center, center+1] so the model can
+    use through-slice context while reconstructing only the center slice.
     """
 
     def __init__(self, num_in_ch=3, num_out_ch=1, num_feat=64, num_block=16, upscale=4):
-        if num_in_ch != 3 or num_out_ch != 1:
-            raise ValueError(f"MSRResNet25D requires num_in_ch=3, num_out_ch=1 (got {num_in_ch}, {num_out_ch})")
-        super().__init__(num_in_ch=3, num_out_ch=1, num_feat=num_feat, num_block=num_block, upscale=upscale)
+        super().__init__()
+        if upscale not in (2, 3, 4):
+            raise ValueError(f"MSRResNet25D supports upscale 2/3/4, got {upscale}")
+        if num_out_ch != 1:
+            raise ValueError(f"MSRResNet25D requires num_out_ch=1 (got {num_out_ch})")
+        if num_in_ch < 1 or num_in_ch % 2 != 1:
+            raise ValueError(f"MSRResNet25D requires odd num_in_ch >= 1 (got {num_in_ch})")
+        self.num_in_ch = num_in_ch
+        self.num_out_ch = num_out_ch
+        self.upscale = upscale
+        self.center_idx = num_in_ch // 2
+
+        self.conv_first = nn.Conv2d(num_in_ch, num_feat, 3, 1, 1)
+        self.body = make_layer(ResidualBlockNoBN, num_block, num_feat=num_feat)
+        if self.upscale in (2, 3):
+            self.upconv1 = nn.Conv2d(num_feat, num_feat * self.upscale * self.upscale, 3, 1, 1)
+            self.pixel_shuffle = nn.PixelShuffle(self.upscale)
+        else:
+            self.upconv1 = nn.Conv2d(num_feat, num_feat * 4, 3, 1, 1)
+            self.upconv2 = nn.Conv2d(num_feat, num_feat * 4, 3, 1, 1)
+            self.pixel_shuffle = nn.PixelShuffle(2)
+        self.conv_hr = nn.Conv2d(num_feat, num_feat, 3, 1, 1)
+        self.conv_last = nn.Conv2d(num_feat, num_out_ch, 3, 1, 1)
+        self.lrelu = nn.LeakyReLU(negative_slope=0.1, inplace=True)
+
+        default_init_weights([self.conv_first, self.upconv1, self.conv_hr, self.conv_last], 0.1)
+        if self.upscale == 4:
+            default_init_weights(self.upconv2, 0.1)
 
     def forward(self, x):
         feat = self.lrelu(self.conv_first(x))
         out = self.body(feat)
-
         if self.upscale == 4:
             out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
             out = self.lrelu(self.pixel_shuffle(self.upconv2(out)))
-        elif self.upscale in [2, 3]:
+        else:
             out = self.lrelu(self.pixel_shuffle(self.upconv1(out)))
-
         out = self.conv_last(self.lrelu(self.conv_hr(out)))
-        base = F.interpolate(
-            x[:, 1:2, :, :], scale_factor=self.upscale, mode='bilinear', align_corners=False)
-        out += base
-        return out
+        center = x[:, self.center_idx:self.center_idx + 1]
+        base = F.interpolate(center, scale_factor=self.upscale, mode='bilinear', align_corners=False)
+        return out + base

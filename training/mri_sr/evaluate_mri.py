@@ -2,10 +2,10 @@
 
 Usage:
   python -m training.mri_sr.evaluate_mri \
-    --h5-path Super/data/IXI/prepared/ixi_t1_x4.h5 \
-    --out-dir Super/outputs/evaluation/mri \
-    --srresnet-mri Super/outputs/runs/srresnet_mri/kspace_v1/best.pt \
-    --srgan-mri Super/outputs/runs/srgan_mri/kspace_v1/best.pt
+    --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+    --out-dir outputs/evaluation/mri \
+    --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt \
+    --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
 """
 from __future__ import annotations
 
@@ -176,13 +176,13 @@ def render_comparison_strip(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate IXI T1 MRI SR methods on test split.")
-    parser.add_argument("--h5-path", type=Path, default=Path("Super/data/IXI/prepared/ixi_t1_x4.h5"))
-    parser.add_argument("--out-dir", type=Path, default=Path("Super/outputs/evaluation/mri"))
+    parser.add_argument("--h5-path", type=Path, default=Path("data/IXI/prepared/ixi_t1_x4.h5"))
+    parser.add_argument("--out-dir", type=Path, default=Path("outputs/evaluation/mri"))
     parser.add_argument("--split", choices=("val", "test"), default="test")
-    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="kspace")
+    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="bicubic")
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--srresnet-div2k", type=Path, default=Path("Super/models/srresnet_best995k.pt"))
-    parser.add_argument("--srgan-div2k", type=Path, default=Path("Super/models/srgan_best145k.pt"))
+    parser.add_argument("--srresnet-div2k", type=Path, default=Path("models/srresnet_best995k.pt"))
+    parser.add_argument("--srgan-div2k", type=Path, default=Path("models/srgan_best145k.pt"))
     parser.add_argument("--srresnet-mri", type=Path, default=None)
     parser.add_argument("--srgan-mri", type=Path, default=None)
     args = parser.parse_args()
@@ -197,7 +197,7 @@ def main() -> None:
         ("kspace_zf", "k-Space Zero-Fill (1/4)", ds_kspace, lambda lr_b: (kspace_zerofill_x4_batch(lr_b[:, 1:2]), None), {"degradation": "kspace"}),
     ]
 
-    if args.srresnet_div2k and args.srresnet_div2k.is_file():
+    if args.srresnet_div2k is not None:
         m_div_res = _load_div2k_frozen(args.srresnet_div2k, device)
         predictors.append(
             (
@@ -209,7 +209,7 @@ def main() -> None:
             )
         )
 
-    if args.srgan_div2k and args.srgan_div2k.is_file():
+    if args.srgan_div2k is not None:
         m_div_gan = _load_div2k_frozen(args.srgan_div2k, device)
         predictors.append(
             (
@@ -221,7 +221,7 @@ def main() -> None:
             )
         )
 
-    if args.srresnet_mri and args.srresnet_mri.is_file():
+    if args.srresnet_mri is not None:
         m_mri_res, ck_res = _load_mri_model(args.srresnet_mri, "mri_msrresnet25d_ixi_t1_v1_inference", device)
         predictors.append(
             (
@@ -233,7 +233,7 @@ def main() -> None:
             )
         )
 
-    if args.srgan_mri and args.srgan_mri.is_file():
+    if args.srgan_mri is not None:
         m_mri_gan, ck_gan = _load_mri_model(args.srgan_mri, "mri_srgan25d_ixi_t1_v1_inference", device)
         predictors.append(
             (

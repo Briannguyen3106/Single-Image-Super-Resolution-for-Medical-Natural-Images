@@ -13,9 +13,9 @@
   "micro_batch": 2,
   "face_microbatches": 6,
   "natural_microbatches": 2,
-  "total_updates": 20000,
-  "lr": 1e-05,
-  "minimum_lr": 1e-06,
+  "total_updates": 50000,
+  "lr": 1e-06,
+  "minimum_lr": 5e-07,
   "gradient_clip": 1.0,
   "perceptual_weight": 0.01,
   "geometry_weight": 0.05,
@@ -25,6 +25,12 @@
   "save_every": 250,
   "precision": "AMP16_G_FP32_parameters_FAN_VGG_metrics",
   "train_only": "G",
-  "selection": "geometry_and_nose_improve; eyes_mouth_small_sizes_failures_faceLPIPS_naturalLPIPS_preserved",
-  "recipe_status": "Project adaptation of frozen heatmap supervision; not an exact Super-FAN reproduction"
+  "selection": "normalized_weighted_70_20_10_v1",
+  "phase": "continue_face20k_to50k_v1",
+  "schedule_start": 20000,
+  "selection_weights": {
+    "face_nme": 0.7,
+    "face_LPIPS": 0.2,
+    "natural_LPIPS": 0.1
+  }
 }

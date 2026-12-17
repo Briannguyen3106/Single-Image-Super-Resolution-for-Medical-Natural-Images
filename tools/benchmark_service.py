@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import platform
@@ -92,11 +91,10 @@ def main() -> None:
                                      'upload_to_status_ready_ms': (ready-started)*1000,
                                      'upload_to_png_download_ms': (completed-started)*1000,
                                      'png_bytes': len(png.content), 'device': result['device'],
-                                     'checkpoint_sha256': result['checkpoint_sha256']})
+                                     'checkpoint_step': result['checkpoint_step']})
                     measured = rows[2:]
                     keys = ['runner_ms', 'upload_to_status_ready_ms', 'upload_to_png_download_ms']
                     records.append({'method': method, 'input': str(path.relative_to(ROOT).as_posix()),
-                                    'input_sha256': hashlib.sha256(data).hexdigest(),
                                     'input_size': list(size), 'output_size': [s*4 for s in size],
                                     'samples': rows, 'median': {k: statistics.median(r[k] for r in measured) for k in keys},
                                     'range': {k: [min(r[k] for r in measured),max(r[k] for r in measured)] for k in keys}})

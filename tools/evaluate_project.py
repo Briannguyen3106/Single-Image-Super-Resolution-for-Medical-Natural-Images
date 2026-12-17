@@ -1,4 +1,4 @@
-"""Quiet, resumable evaluation of the fixed SR checkpoints; never trains.
+"""Evaluate the fixed SR checkpoints without training.
 
 python tools/evaluate_project.py --task all
 Detailed logs/status/rows go to --output. Only the final summary is printed.
@@ -10,7 +10,6 @@ import argparse
 from contextlib import redirect_stderr, redirect_stdout
 import csv
 import gc
-import hashlib
 from importlib import metadata
 import json
 import math
@@ -22,21 +21,13 @@ import sys
 import threading
 from time import perf_counter, sleep
 import traceback
-import zipfile
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 METHODS = ("bicubic", "srresnet", "srgan")
 METRICS = ("PSNR_dB", "SSIM", "LPIPS", "PSNR_RGB_u8_crop4_dB")
 PROTOCOL = "RGB_float_clamp_full_PSNR_fullmapSSIM_LPIPS_Alex_v0.1"
-
-
-def digest(path):
-    h = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 def save(path, value):
@@ -61,18 +52,10 @@ def csv_save(path, rows):
 
 
 def evidence_root():
-    for candidate in (ROOT / "submission/results", ROOT.parent / "results"):
-        if (candidate / "srresnet/history.json").is_file():
-            return candidate
-    raise FileNotFoundError("Need recorded results from the curated submission.")
-
-
-def input_archive():
-    for p in (ROOT / "deliverables/kaggle/lesson25_best995k_pretrain_input.zip",
-              ROOT / "training_inputs/lesson25_best995k_pretrain_input.zip"):
-        if p.is_file():
-            return p
-    raise FileNotFoundError("Missing GAN initialization evidence ZIP.")
+    root = ROOT / "submission" / "results"
+    if (root / "srresnet" / "history.json").is_file():
+        return root
+    raise FileNotFoundError("Missing submission/results/srresnet/history.json.")
 
 
 def means(rows):
@@ -98,14 +81,11 @@ def collect_recorded(args):
         assert all(abs(scores[key] - selected[key]) < 1e-9 for key in METRICS)
         collected.append({"method": method, "step": selected["step"], "n": len(rows),
                           **scores, "source": "recorded best_per_image.csv; checked against history"})
-    with zipfile.ZipFile(input_archive()) as archive:
-        baseline = json.loads(archive.read("bicubic.json"))
-    assert baseline["config_protocol"] == PROTOCOL
-    assert {str(row["image_id"]).zfill(4) for row in baseline["rows"]} == identifiers
-    scores = means(baseline["rows"])
-    assert all(abs(scores[key] - baseline["mean"][key]) < 1e-9 for key in METRICS)
-    collected.insert(0, {"method": "bicubic", "step": 0, "n": 50, **scores,
-                         "source": "recorded bicubic.json in GAN initialization archive"})
+    baseline = read(root / "evaluation/recorded_validation.json")
+    assert baseline["protocol"] == PROTOCOL
+    assert set(baseline["image_ids"]) == identifiers
+    bicubic = next(row for row in baseline["models"] if row["method"] == "bicubic")
+    collected.insert(0, {**bicubic, "source": "curated recorded_validation.json; aggregate only"})
     result = {"status": "complete", "protocol": PROTOCOL,
               "scope": "internal validation used for checkpoint selection; not independent test",
               "image_ids": sorted(identifiers), "models": collected, "recomputed_inference": False}
@@ -191,32 +171,24 @@ def quality(args):
     ids = selected_image_ids(args)
     internal = read(evidence_root() / "srgan/split.json")
     assert not set(ids).intersection(internal["train_ids"] + internal["val_ids"])
-    data_manifest = [{"id": i, "lr_sha256": digest(pair_paths(args.data_root, i)[0]),
-                      "hr_sha256": digest(pair_paths(args.data_root, i)[1])} for i in ids]
-    info = environment()
+    data_manifest = [{"id": i, "lr": str(pair_paths(args.data_root, i)[0].relative_to(args.data_root)),
+                      "hr": str(pair_paths(args.data_root, i)[1].relative_to(args.data_root))} for i in ids]
     config = {"dataset": "DIV2K official validation", "image_ids": ids, "protocol": PROTOCOL,
-              "implementation_sha256": digest(__file__), "environment": info,
-              "inference_sha256": digest(ROOT / "local_sr/inference.py"),
-              "architecture_sha256": digest(ROOT / "local_sr/model_arch.py"),
-              "checkpoints": {m: {"sha256": digest(MODEL_SPECS[m]["checkpoint"]),
-                                     "step": MODEL_SPECS[m]["step"]} for m in ("srresnet", "srgan")},
+              "checkpoints": {m: {"step": MODEL_SPECS[m]["step"], "logical_run_id": MODEL_SPECS[m]["run_id"]} for m in ("srresnet", "srgan")},
               "input_manifest": data_manifest, "tile_core": 192, "halo_lr": 48,
               "lpips_device": "cpu", "threads": args.threads, "batch_size": 1,
               "output": "raw float32 G output clamp[0,1]; NOT uint8 PNG primary metrics"}
-    key = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
     config_file = args.output / "quality_config.json"
-    if config_file.exists() and read(config_file)["signature"] != key:
-        raise RuntimeError("Evaluation configuration/input changed; use a new --output directory.")
+    if config_file.exists() or (args.output / "rows").exists():
+        raise RuntimeError("Evaluation output already exists; use a new --output directory.")
+    key = uuid4().hex
     save(config_file, {"signature": key, **config})
     # CPU LPIPS avoids mixing feature-network VRAM with SR inference and benchmarks.
     metric = lpips.LPIPS(net="alex", version="0.1", verbose=False).eval().requires_grad_(False)
-    metric_weights = Path(lpips.__file__).parent / "weights/v0.1/alex.pth"
-    backbone = Path(torch.hub.get_dir()) / "checkpoints/alexnet-owt-7be5be79.pth"
-    lpips_provenance = {"learned_weights_sha256": digest(metric_weights),
-                         "backbone_weights_sha256": digest(backbone)}
+    lpips_provenance = {"backend": "lpips_alex_v0_1"}
     runners = {m: SRRunner(method=m) for m in ("srresnet", "srgan")}
     for runner in runners.values():
-        runner.load()  # SHA/config/strict state_dict validation; no training.
+        runner.load()
     all_rows = []
     started = perf_counter()
     for index, image_id in enumerate(ids):
@@ -284,7 +256,7 @@ def quality(args):
         canvas.save(folder / "comparison.png")
     summary = {"status": "complete", "signature": key, "n_images": len(ids), "models": models,
                "dataset": "DIV2K official validation0801–0900", "protocol": PROTOCOL,
-               "lpips_weights": lpips_provenance, "environment": info,
+               "lpips_weights": lpips_provenance, "environment": environment(),
                "full_official_100": len(ids) == 100,
                "scope": "not used for training/checkpoint selection; 0801/0860 previously viewed in web demos; not a blind test"}
     save(args.output / "quality_summary.json", summary)
@@ -332,11 +304,10 @@ def benchmark(args):
             runner.load()
             if device == "cuda": torch.cuda.synchronize()
             loads.append({"method": method, "load_seconds": perf_counter() - start,
-                          "sha256": MODEL_SPECS[method]["sha256"],
                           "checkpoint_bytes": MODEL_SPECS[method]["checkpoint"].stat().st_size,
                           "parameter_count": sum(p.numel() for p in runner.model.parameters()),
                           "parameter_bytes": sum(p.numel() * p.element_size() for p in runner.model.parameters()),
-                          "scope": "SHA/config/weights loading and device transfer; one process measurement"})
+                          "scope": "Checkpoint loading and device transfer; one process measurement"})
         for size in (64, 128, 256):
             assert min(source.size) >= size
             x, y = (source.width - size) // 2, (source.height - size) // 2
@@ -399,7 +370,7 @@ def benchmark(args):
                 "cuda_peak_reserved_bytes": max(r["cuda_peak_reserved_bytes"] for r in group) if group[0]["device"] == "cuda" else None})
     summary = {"status": "complete", "environment": info, "warmup_per_case": args.warmup,
         "repeats_per_case": args.repeats, "batch_size": 1, "threads": args.threads,
-        "input": {"id": "0801", "lr_sha256": digest(source_path), "selection": "center crops64/128/256 LR"},
+        "input": {"id": "0801", "selection": "center crops 64/128/256 LR"},
         "timing_scope": "loaded SRRunner.run/Pillow resize; includes input conversion, H2D, inference, D2H, clamp, uint8 and PIL output; excludes decode/model load/PNG save/HTTP",
         "cuda_synchronization": "before and after timed calls", "rss_sampling_interval_ms": 5,
         "memory_scope": "per-process sampled absolute RSS and positive delta; CUDA allocated/reserved peaks, not total device VRAM",

@@ -338,7 +338,7 @@ for group in ["baseline_final_test","best_final_test"]:
 manifest={"training_executed":False,"inference_executed":False,
           "selected_face":{"display_name":"SRGAN-Face","step":50000,
               "run_id":"45341c03c2e84c50ca440e91","test_report":final_path.relative_to(ROOT).as_posix(),
-              "checkpoint_sha256":"9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"},
+              "checkpoint_sha256":"646c6c81fe7b0a12122d96c5decb66d5d1c90e655a49b75ac29f4157f950cff7"},
           "panel_layouts":panel_layouts,
           "external_illustrations":{"source":"https://arxiv.org/pdf/1609.04802v5",
               "authors":"Ledig et al.","figure":4,"pdf_page":5,

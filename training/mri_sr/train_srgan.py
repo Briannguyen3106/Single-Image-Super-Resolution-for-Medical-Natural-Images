@@ -42,14 +42,6 @@ from .models import (
 )
 
 
-def _file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def run_validation(
     ema_model: torch.nn.Module,
     val_ds: MRIEvalDataset,
@@ -87,10 +79,10 @@ def run_validation(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train Stage 2 2.5D MRI SRGAN from Stage 1 best.pt.")
-    parser.add_argument("--h5-path", type=Path, default=Path("Super/data/IXI/prepared/ixi_t1_x4.h5"))
+    parser.add_argument("--h5-path", type=Path, default=Path("data/IXI/prepared/ixi_t1_x4.h5"))
     parser.add_argument("--pretrain-g", type=Path, required=True, help="Stage 1 SRResNet-MRI best.pt")
-    parser.add_argument("--run-dir", type=Path, default=Path("Super/outputs/runs/srgan_mri/kspace_v1"))
-    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="kspace")
+    parser.add_argument("--run-dir", type=Path, default=Path("outputs/runs/srgan_mri/bicubic_v1"))
+    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="bicubic")
     parser.add_argument("--perceptual", choices=("shallow_vgg19", "dists"), default="shallow_vgg19")
     parser.add_argument("--perceptual-weight", type=float, default=0.15)
     parser.add_argument("--gan-weight", type=float, default=0.005)
@@ -103,8 +95,8 @@ def main() -> None:
     parser.add_argument("--min-ssim-guard", type=float, default=-1.0, help="Min ROI SSIM guard (<=0 uses 0.90*step0 SSIM_roi)")
     args = parser.parse_args()
 
-    pretrain_sha = _file_sha256(args.pretrain_g)
     cfg = MRISrGanConfig(
+        pretrain_sha256=hashlib.sha256(args.pretrain_g.read_bytes()).hexdigest(),
         degradation=args.degradation,
         perceptual_backbone=args.perceptual,
         perceptual_weight=args.perceptual_weight,
@@ -113,7 +105,6 @@ def main() -> None:
         val_every=args.val_every,
         save_every=args.save_every,
         batch_size=args.batch_size,
-        pretrain_sha256=pretrain_sha,
     )
     cfg_digest = cfg.digest()
     run_dir = args.run_dir
@@ -171,7 +162,7 @@ def main() -> None:
             "history": [],
         }
         print(
-            f"[init] Initialized G from {args.pretrain_g} (step={pre_ckpt.get('step')}, sha={pretrain_sha[:12]}) | "
+            f"[init] Initialized G from {args.pretrain_g} (step={pre_ckpt.get('step')}) | "
             f"D params={count_parameters(D):,} | perc={cfg.perceptual_backbone}",
             flush=True,
         )

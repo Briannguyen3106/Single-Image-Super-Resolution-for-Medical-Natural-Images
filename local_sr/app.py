@@ -89,7 +89,7 @@ def decode_image(data: bytes) -> Image.Image:
                     raise HTTPException(415, "Chỉ hỗ trợ ảnh PNG hoặc JPEG.")
                 if source.width * source.height > MAX_PIXELS:
                     raise HTTPException(413, "Ảnh vượt giới hạn 4 triệu pixel. Hãy chọn ảnh nhỏ hơn.")
-                if getattr(source, "n_frames", 1) > 1:
+                if source.format == "PNG" and source.n_frames > 1:
                     raise HTTPException(415, "Hãy dùng ảnh tĩnh PNG hoặc JPEG.")
                 source.load()
                 image = ImageOps.exif_transpose(source)
@@ -210,10 +210,7 @@ class JobStore:
                 if method in MODEL_SPECS:
                     spec = MODEL_SPECS[method]
                     runner = self.runners[method]
-                    results[-1].update(
-                        checkpoint_step=getattr(runner, "loaded_step", spec["step"]),
-                        checkpoint_sha256=getattr(runner, "loaded_sha256", spec["sha256"]),
-                    )
+                    results[-1].update(checkpoint_step=spec["step"])
                 del result
             self.update(job_id, status="done", progress=1,
                         message="Đã hoàn tất. ", results=results)
@@ -227,8 +224,7 @@ class JobStore:
                 "architecture": "Modified SRResNet / MSRResNet25D noBN, 64 features, 16 blocks, x4",
                 "models": {method: {"label": MODEL_SPECS[method]["label"],
                            "checkpoint": _checkpoint_display_path(MODEL_SPECS[method]["checkpoint"]),
-                           "checkpoint_sha256": getattr(self.runners[method], "loaded_sha256", MODEL_SPECS[method]["sha256"]),
-                           "checkpoint_step": getattr(self.runners[method], "loaded_step", MODEL_SPECS[method]["step"]),
+                           "checkpoint_step": MODEL_SPECS[method]["step"],
                            "logical_run_id": MODEL_SPECS[method]["run_id"]}
                            for method in MODEL_SPECS if method in methods},
                 "reference_commit": REFERENCE_COMMIT,
@@ -291,7 +287,7 @@ def create_app(output_root: Path | None = None, runner: SRRunner | None = None, 
                 "model": MODEL_SPECS["srgan_face50k"]["label"], "model_loaded": store.face_runner.model is not None,
                 "checkpoint_exists": MODEL_SPECS["srgan_face50k"]["checkpoint"].is_file(),
                 "models": {method: {"label": spec["label"],
-                            "checkpoint_step": getattr(store.runners[method], "loaded_step", spec["step"]),
+                            "checkpoint_step": spec["step"],
                             "checkpoint_exists": spec["checkpoint"].is_file(),
                             "model_loaded": store.runners[method].model is not None}
                            for method, spec in MODEL_SPECS.items()},

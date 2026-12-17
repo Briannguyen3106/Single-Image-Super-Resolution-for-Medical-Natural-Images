@@ -1,10 +1,10 @@
 """Generate readable multi-patient IXI T1 MRI comparison figures with quantitative crop metrics.
 
 Produces two publication-grade figures for the final report:
-1. submission/report/figures/mri_ixi_comparison.png
+1. outputs/evaluation/mri/figures/mri_ixi_comparison.png
    - Unseen HH 3T patient: zoomed cortical ROI across all 5 comparators + Ground Truth,
      paired with absolute error maps and exact crop PSNR / MAE metrics.
-2. submission/report/figures/mri_ixi_sites_zoom.png
+2. outputs/evaluation/mri/figures/mri_ixi_sites_zoom.png
    - Cross-scanner qualitative comparison across 3 unseen test patients (one per hospital:
      Guy's 1.5T, HH 3T, IOP 1.5T) with full-slice context + zoomed cortical ROI and exact
      crop PSNR / MAE printed on each panel.
@@ -13,6 +13,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 import matplotlib
 matplotlib.use("Agg")
@@ -27,9 +31,8 @@ from training.mri_sr.dataset import MRIEvalDataset
 from training.mri_sr.metrics import bicubic_x4_batch, infer_float_batch
 from training.mri_sr.models import MSRResNet25D
 
-ROOT = Path(__file__).resolve().parents[1]
 H5_PATH = ROOT / "data/IXI/prepared/ixi_t1_x4.h5"
-FIG_DIR = ROOT / "submission/report/figures"
+FIG_DIR = ROOT / "outputs/evaluation/mri/figures"
 
 
 def load_div2k_frozen(ckpt_path: Path, device: torch.device) -> torch.nn.Module:
@@ -201,6 +204,7 @@ def main() -> None:
         f"Held-Out IXI T1 Subject {p_hh['sid']} (HH 3T, Slice {p_hh['z']}): 84x84 Crops and Absolute Error Maps",
         fontsize=13.5, fontweight="bold", y=0.97,
     )
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
     out1 = FIG_DIR / "mri_ixi_comparison.png"
     fig.savefig(out1, dpi=220)
     plt.close(fig)

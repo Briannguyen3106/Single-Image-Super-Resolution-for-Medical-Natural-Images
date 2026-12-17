@@ -2,15 +2,14 @@
 
 Usage:
   python -m training.mri_sr.train_srresnet \
-    --h5-path Super/data/IXI/prepared/ixi_t1_x4.h5 \
-    --run-dir Super/outputs/runs/srresnet_mri/kspace_v1 \
+    --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+    --run-dir outputs/runs/srresnet_mri/bicubic_v1 \
     --resume auto
 """
 from __future__ import annotations
 
 import argparse
 from dataclasses import replace
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -39,16 +38,7 @@ from .models import (
     configure_gpu,
     count_parameters,
     seed_everything,
-    state_dict_sha256,
 )
-
-
-def _file_sha256_prefix(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_validation(
@@ -90,9 +80,9 @@ def run_validation(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train Stage 1 2.5D MSRResNet on IXI T1.")
-    parser.add_argument("--h5-path", type=Path, default=Path("Super/data/IXI/prepared/ixi_t1_x4.h5"))
-    parser.add_argument("--run-dir", type=Path, default=Path("Super/outputs/runs/srresnet_mri/kspace_v1"))
-    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="kspace")
+    parser.add_argument("--h5-path", type=Path, default=Path("data/IXI/prepared/ixi_t1_x4.h5"))
+    parser.add_argument("--run-dir", type=Path, default=Path("outputs/runs/srresnet_mri/bicubic_v1"))
+    parser.add_argument("--degradation", choices=("kspace", "bicubic"), default="bicubic")
     parser.add_argument("--in-ch", type=int, choices=(1, 3), default=3, help="3 for 2.5D [z-1,z,z+1], 1 for 2D single-slice [z].")
     parser.add_argument("--total-updates", type=int, default=60000)
     parser.add_argument("--val-every", type=int, default=5000)
@@ -127,7 +117,6 @@ def main() -> None:
         num_block=cfg.blocks,
         upscale=cfg.scale,
     ).to(device)
-    init_sha = state_dict_sha256(model)
     ema = ModelEMA(model, decay=cfg.ema_decay)
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, betas=cfg.betas, eps=1e-8, weight_decay=0.0)
     scheduler = build_warmup_cosine_scheduler(
@@ -161,12 +150,10 @@ def main() -> None:
             {
                 "config_digest": cfg_digest,
                 "params": count_parameters(model),
-                "init_state_sha256": init_sha,
                 "h5_path": str(args.h5_path),
-                "h5_sha256": _file_sha256_prefix(args.h5_path),
             },
         )
-        print(f"[init] Fresh MSRResNet25D ({count_parameters(model):,} params, init_sha={init_sha[:12]})", flush=True)
+        print(f"[init] Fresh MSRResNet25D ({count_parameters(model):,} params)", flush=True)
 
     train_ds = MRITrainDataset(
         args.h5_path,

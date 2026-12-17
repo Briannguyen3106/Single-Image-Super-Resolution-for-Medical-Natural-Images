@@ -48,12 +48,7 @@ def load_safe_checkpoint(path: str | Path, expected_kind: str, expected_config_d
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(f"Checkpoint not found: {p}")
-    # Note: Python/NumPy RNG tuples use basic Python containers; weights_only=False only on our own trusted local checkpoints,
-    # or weights_only=True if no custom objects exist. Let's inspect safely with weights_only=True first and fallback only if needed.
-    try:
-        ckpt = torch.load(p, map_location="cpu", weights_only=True)
-    except Exception:
-        ckpt = torch.load(p, map_location="cpu", weights_only=False)
+    ckpt = torch.load(p, map_location="cpu", weights_only=True)
     if ckpt.get("kind") != expected_kind:
         raise ValueError(
             f"Incompatible checkpoint kind at {p}: expected {expected_kind!r}, got {ckpt.get('kind')!r}"

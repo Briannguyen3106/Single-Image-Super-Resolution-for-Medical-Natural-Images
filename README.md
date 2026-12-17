@@ -1,71 +1,231 @@
 # Single-Image Super-Resolution for Medical & Natural Images (×4)
 
-Introduction to Deep Learning (IT3320E), Application Track — Topic 28.
-This repository provides a clean, end-to-end **×4 Super-Resolution** codebase covering two tracks:
+Application-track project for **IT3320E — Introduction to Deep Learning (HUST)**, Topic 28.
+This repo contains code and curated results for the report: **×4 SR** for natural images (DIV2K/FFHQ) and brain MRI (IXI T1), plus a local web demo. The packaged checkpoints can be used for inference. Full retraining and reproduction of every reported result remain unverified. The face trainer uses the recovered two-phase workflow described below.
 
-1. **Natural Images & Face Adaptation (`DIV2K` + `FFHQ128`)**: `SRResNet`, `SRGAN`, and `SRGAN-Face` served through a local FastAPI web workbench ([local_sr/](local_sr/)).
-2. **Medical Brain MRI (`IXI T1`)**: Standalone 2.5D ×4 Brain MRI pipeline ([training/mri_sr/](training/mri_sr/)) using `MSRResNet25D`, `UNetDiscriminatorSN`, `Charbonnier + 2D FFT + ShallowVGG19`, BF16 AMP, EMA, and subject-macro MRI evaluation (`PSNR`, `SSIM`, `DISTS`, `HFEN`, `FSIM`, `LPIPS`).
+## What is included
 
----
+- **Natural RGB (`DIV2K`)**: SRResNet (L1 baseline) and SRGAN (perceptual/adversarial) with the same Modified SRResNet generator (no BN, 64 feat, 16 residual blocks, ×4, ~1.52M params).
+- **Face adaptation (`FFHQ128`)**: SRGAN-Face fine-tuned from SRGAN with frozen FAN68 landmark heatmap guidance + L1 + VGG perceptual loss + frozen-SRGAN natural-image retention; evaluated with an independent WFLW 98-point landmark model.
+- **Brain MRI (`IXI T1`)**: 2.5D MSRResNet25D (3 adjacent slices -> center slice, ×4) with SRResNet-MRI (Charbonnier + FFT + SSIM) and SRGAN-MRI (UNetDiscriminatorSN + shallow VGG19 perceptual + GAN).
+- **Local demo**: FastAPI workbench (`local_sr/`) with Natural and MRI tabs.
+- **Curated experiment outputs**: `submission/results/`.
 
-## Repository Layout
+## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `local_sr/` | Local FastAPI web application (`python -m local_sr`, served at `http://127.0.0.1:8765`) |
-| `models/` | Audited inference checkpoints (`srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`) and SHA256 [manifest.json](models/manifest.json) |
-| `training/mri_sr/` | Standalone 2.5D IXI T1 ×4 Brain MRI preparation, training, evaluation, and `tmux` launcher ([README](training/mri_sr/README.md)) |
-| `training/face_sr/` | Core `SRGAN-Face` geometry-guided fine-tuning and WFLW 98-point evaluation modules |
-| `lesson_24_msrresnet_baseline_kaggle.ipynb` | Original DIV2K `SRResNet` training notebook (L1, 1M updates) |
-| `lesson_25_msrgan_kaggle.ipynb` | Original DIV2K `SRGAN` training notebook (VGG19 + GAN, 400k updates) |
-| `tools/` | Active evaluation, rigorous latency/tiling/FLOPs benchmarking ([benchmark_rigorous.py](tools/benchmark_rigorous.py)), and face ablation ([run_face_ablation.py](tools/run_face_ablation.py)) |
-| `tests/` | Automated test suite covering `local_sr`, `training/mri_sr`, evaluation, and notebook contracts |
-| `docs/` | Consolidated documentation ([PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md), [MODELS.md](docs/MODELS.md), [EVALUATION.md](docs/EVALUATION.md), [LOCAL_WEB.md](docs/LOCAL_WEB.md)) |
-| `submission/` | English LaTeX report & [report.pdf](submission/report/report.pdf), curated [results/](submission/results/), and [slides/](submission/slides/) |
+| `local_sr/` | Local web demo (`python -m local_sr`, http://127.0.0.1:8765) |
+| `training/natural_sr/` | DIV2K SRResNet/SRGAN training scripts (pure Python) |
+| `training/face_sr/` | Face adaptation modules (FAN68/FAN98, data, losses, workflow) |
+| `training/mri_sr/` | IXI preparation, MRI training/evaluation scripts |
+| `tools/` | Evaluation/benchmark scripts (`evaluate_project.py`, `benchmark_rigorous.py`, `run_face_ablation.py`) |
+| `models/` | Packaged inference checkpoints + manifest |
+| `data/splits/` | Fixed DIV2K split manifest (`div2k_750_50_seed42.json`) |
+| `submission/results/` | Curated metrics/benchmark outputs used in the report |
+| `tests/` | Tests for kept code paths |
 
----
+## 1) Setup
 
-## Quick Start
+Use Python 3.11 for the pinned requirements. Use a virtual environment.
 
-### 1. Run the Local Web Application
 ```bash
+python -m venv .venv
+# Linux/macOS
+source .venv/bin/activate
+# Windows (PowerShell)
+# .venv\Scripts\Activate.ps1
+
 python -m pip install -r requirements-local-web.txt
+```
+
+For training or evaluation, also run `python -m pip install -r requirements-evaluation.txt`. The demo only needs the local web requirements and the packaged models.
+
+- PyTorch CUDA/CPU build depends on your machine; install the appropriate PyTorch build first if needed.
+- All commands below assume the current directory is the repo root (`Super/`).
+
+## 2) Packaged checkpoints (demo / evaluation)
+
+Packaged inference checkpoints are in `models/` (see `models/manifest.json`): `srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`, `srresnet_mri_25d.pt`, `srgan_mri_25d.pt`.
+
+## 3) Run the local demo (inference)
+
+```bash
 python -m local_sr
 ```
-Open **http://127.0.0.1:8765** (on Windows, `start_local_web.cmd` launches directly). PyTorch uses CUDA when available and CPU otherwise.
 
-### 2. Run the Standalone 2.5D IXI T1 MRI Pipeline
+Open http://127.0.0.1:8765 (Windows: `start_local_web.cmd`).
+
+- **Natural tab**: SRGAN-Face default; can compare SRResNet/SRGAN/Bicubic. Accepts PNG/JPEG, exports ×4 PNG.
+- **MRI tab**: SRResNet-MRI default; can compare SRGAN-MRI. For a single uploaded 2D slice, the app converts to luminance and repeats `[I,I,I]` for the 2.5D model (demo convenience; offline MRI training/eval uses adjacent slices from prepared IXI volumes).
+- No HR reference is required; if a matching DIV2K/IXI sample reference is known, the UI can show it.
+
+## 4) Data preparation
+
+Skip this section for the demo. Run preparation once before training. The trainers read local images or HDF5. Pretrained feature networks may download weights on first use.
+
+| Goal | Preparation |
+| --- | --- |
+| Natural-image training and evaluation | 4.1 |
+| Face training and ablation | 4.1 and 4.2 |
+| MRI training and evaluation | 4.3 |
+
+The RGB commands reuse existing images and download only archives with missing files. To work offline, place the original ZIPs listed below in `data/downloads/` and run the same commands. If a local image fails validation, replace it or remove that specific file before retrying.
+
+### 4.1 DIV2K (natural RGB)
+
 ```bash
-# Download official IXI T1 (581 subjects), run QC, patient-disjoint split & uint16 HDF5 prep
+python -m training.prepare_data div2k
+```
+
+The command verifies 800 training pairs and 100 validation pairs from [DIV2K](https://data.vision.ee.ethz.ch/cvl/DIV2K/). The offline archives are `DIV2K_train_HR.zip`, `DIV2K_train_LR_bicubic_X4.zip`, `DIV2K_valid_HR.zip` and `DIV2K_valid_LR_bicubic_X4.zip`. The resulting layout is
+
+```text
+data/DIV2K/
+  DIV2K_train_HR/0001.png ... 0800.png
+  DIV2K_train_LR_bicubic/X4/0001x4.png ... 0800x4.png
+  DIV2K_valid_HR/0801.png ... 0900.png          (for official-val evaluation)
+  DIV2K_valid_LR_bicubic/X4/0801x4.png ...      (for official-val evaluation)
+```
+
+The fixed training/internal-validation split (750/50 from DIV2K train 0001-0800, seed 42) is:
+
+- `data/splits/div2k_750_50_seed42.json`
+
+### 4.2 FFHQ128 (face adaptation)
+
+```bash
+python -m training.prepare_data ffhq
+python -m training.face_sr.prepare_assets
+```
+
+The first command checks all 70,000 original IDs, dimensions and cross-split duplicates. If Kaggle requires sign-in, download the [FFHQ Face Data Set](https://www.kaggle.com/datasets/greatgamedota/ffhq-face-data-set) and save it as `data/downloads/ffhq-face-data-set.zip`. Existing nested PNG folders under `data/FFHQ128/` are also accepted. The second command prepares FAN68, WFLW98, VGG19 and LPIPS weights under `outputs/pretrained/face_sr/`. It requires internet access for uncached weights.
+
+```text
+data/FFHQ128/00000.png ... 69999.png
+```
+
+Report split (fixed by ID, before LR generation):
+- train: 00000-59999 (60k)
+- val:   60000-64999 (5k)
+- test:  65000-69999 (5k)
+
+The code generates paired LR/HR sizes from each source face at sides 12/16/24/32 (HR target = 4×LR, bicubic downsampling for LR), with deterministic per-partition assignment as implemented in `training/face_sr/face_data.py`.
+
+### 4.3 IXI T1 MRI
+
+Prepare IXI T1 into a compact uint16 HDF5 (downloads official archive if missing, runs QC, makes patient-disjoint site-stratified split, stores HR + bicubic/k-space LR):
+
+```bash
 python -m training.mri_sr.prepare_ixi --data-root data/IXI
-
-# Run sequential zero-shot eval -> Stage 1 SRResNet-MRI (60k) -> Stage 2 SRGAN-MRI (25k) -> Final test eval
-bash training/mri_sr/launch_tmux.sh train_all
 ```
 
-### 3. Run Benchmarks & Tests
+Main outputs:
+- `data/IXI/prepared/ixi_t1_x4.h5`
+- `data/IXI/prepared/prepare_audit.json`
+
+The preparation uses canonical RAS+ orientation, slice-axis detection, 0.5/99.5 percentile normalization, foreground filtering, and a fixed seed=42 patient-disjoint 80/10/10 split (see `training/mri_sr/prepare_ixi.py`).
+
+## 5) Training (pure Python scripts)
+
+### 5.1 Natural SRResNet (DIV2K, x4)
+
 ```bash
-# Full automated test suite
-python -m pytest tests/ -q
-
-# Rigorous 30-repeat latency, tiled-vs-full equivalence, and MACs/GFLOPs audit
-python tools/benchmark_rigorous.py
+python -m training.natural_sr.train_srresnet \
+  --data-root data/DIV2K \
+  --split-json data/splits/div2k_750_50_seed42.json \
+  --run-dir outputs/runs/srresnet/div2k_x4 \
+  --total-updates 1000000 --val-every 5000 --batch-size 16 --lr-patch 32 --seed 0
 ```
 
----
+Report recipe: random init, L1, Adam (2e-4, betas 0.9/0.99), 4 cosine-restart periods, FP32, select best by internal-val PSNR (reported checkpoint: 995k).
+The split uses seed 42; training uses seed 0. The training sampler retains the original SHA-based sample-index mapping so that the same index selects the same crop and augmentations; it is not a checkpoint verification step.
 
-## Included Models
+### 5.2 Natural SRGAN (DIV2K, x4)
 
-| Model | Role | Architecture |
-| --- | --- | --- |
-| **SRGAN-Face** *(Natural tab default)* | Facial structure-preserving natural SR | Modified SRResNet noBN (16 blocks / 64 feat, 3→3ch, ×4, 1.52M params) |
-| **SRGAN** (`best145k`) | Natural-image perceptual detail | Same generator; VGG19 + VGGStyleDiscriminator128 |
-| **SRResNet** (`best995k`) | Natural-image pixel fidelity baseline | Same generator; L1 objective |
-| **SRResNet-MRI (2.5D)** *(MRI tab default)* | Brain MRI reconstruction fidelity | `MSRResNet25D` (3 adjacent slices → 1 center slice, 1.52M params) |
-| **SRGAN-MRI (2.5D)** | Brain MRI perceptual/adversarial SR | `MSRResNet25D` + `UNetDiscriminatorSN(1ch)` + `ShallowVGG19` |
-| **Bicubic** | Classical interpolation baseline | No learned weights |
+```bash
+python -m training.natural_sr.train_srgan \
+  --data-root data/DIV2K \
+  --split-json data/splits/div2k_750_50_seed42.json \
+  --pretrain-g outputs/runs/srresnet/div2k_x4/best.pt \
+  --run-dir outputs/runs/srgan/div2k_x4 \
+  --total-updates 400000 --val-every 5000 --batch-size 16 --lr-patch 32 --seed 0
+```
 
----
+Report recipe: init from SRResNet, VGG19 conv5_4 perceptual + BCE adversarial + 0.01 L1, Adam (1e-4, betas 0.9/0.99), LR halved at 50k/100k/200k/300k, FP32, select best by internal-val LPIPS (reported checkpoint: 145k).
+
+### 5.3 Face adaptation (FFHQ128 + DIV2K natural retention)
+
+After sections 4.1 and 4.2, start from packaged SRGAN 145k on a CUDA GPU. The reported face checkpoint is `models/srgan_face50k.pt`.
+
+```bash
+python -m training.face_sr.train_face
+```
+
+Use `python -m training.face_sr.train_face --resume` to continue from the same run directory. See the [face training notes](training/face_sr/README.md) for the recovered source, selection protocol and expected outputs.
+
+Controlled ablation/evaluation (report protocol):
+
+```bash
+python tools/run_face_ablation.py --data-root data
+```
+
+### 5.4 MRI SR (IXI T1, 2.5D)
+
+The packaged/report MRI checkpoints were produced with bicubic degradation (`mri_srresnet_bicubic_v1`, `mri_srgan_bicubic_v1`). Use the same degradation for report-matching runs:
+
+```bash
+# Stage 1: SRResNet-MRI (60k)
+python -m training.mri_sr.train_srresnet \
+  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+  --run-dir outputs/runs/srresnet_mri/bicubic_v1 \
+  --degradation bicubic --total-updates 60000 --val-every 5000 --batch-size 32
+
+# Stage 2: SRGAN-MRI (25k), initialized from Stage 1 best
+python -m training.mri_sr.train_srgan \
+  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+  --pretrain-g outputs/runs/srresnet_mri/bicubic_v1/best.pt \
+  --run-dir outputs/runs/srgan_mri/bicubic_v1 \
+  --degradation bicubic --perceptual shallow_vgg19 --total-updates 25000 --val-every 2500 --batch-size 32
+```
+
+MRI training uses BF16 AMP, EMA 0.999, deterministic/cuDNN settings as configured in code.
+
+## 6) Evaluation / experiments
+
+### Natural-image quality (DIV2K validation)
+
+```bash
+python tools/evaluate_project.py --task collect --output outputs/evaluation/recorded
+python tools/evaluate_project.py --task quality --data-root data/DIV2K --output outputs/evaluation/div2k
+```
+
+Use a fresh output directory for each quality run. The collect task checks saved validation records without running inference. Curated report results are in `submission/results/evaluation/` (e.g. `quality_summary.json`, `rigorous_benchmark_rtx4090.json`).
+
+### MRI evaluation (IXI test)
+
+```bash
+python -m training.mri_sr.evaluate_mri \
+  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+  --out-dir outputs/evaluation/mri \
+  --split test --degradation bicubic --batch-size 64 \
+  --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt \
+  --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
+```
+
+This writes summary JSON/CSV and comparison figures. Curated report outputs are in `submission/results/mri/`.
+
+### Rigorous latency / tiling / MACs-FLOPs
+
+```bash
+python tools/benchmark_rigorous.py
+python tools/benchmark_service.py --output outputs/evaluation/service_latency.json
+```
+
+## 7) Curated results
+
+`submission/results/` contains the experiment outputs referenced by the report (natural evaluation, face adaptation/ablation, MRI summaries, web demo captures, benchmark records). Use these as the reference when full retraining is not practical.
 
 ## Attribution
-The generator derives from BasicSR (commit `b638e0e09efa150293423adab6f47a335fb8cd1a`, Apache-2.0, retained in [LICENSES/BasicSR.txt](LICENSES/BasicSR.txt)). Datasets (`DIV2K`, `FFHQ`, `IXI` CC BY-SA 3.0) and pretrained feature backbones remain under their original provider licenses.
+
+The generator architecture derives from BasicSR (Apache-2.0; see `LICENSES/BasicSR.txt` and source headers). Datasets/backbones (DIV2K, FFHQ, IXI, VGG/FAN assets) keep their original licenses/terms.

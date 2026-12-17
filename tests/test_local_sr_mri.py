@@ -52,13 +52,19 @@ class LocalSRMRITests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_reject_wrong_checkpoint_step(self):
+        path = self.root / "wrong.pt"
+        _save_mri_checkpoint(path, "srresnet_mri", step=12000)
+        with patch.dict(MODEL_SPECS["srresnet_mri"], checkpoint=path):
+            with self.assertRaisesRegex(RuntimeError, "step mismatch"):
+                SRRunner(device="cpu", method="srresnet_mri").load()
+
     def test_mri_25d_runner_checkpoint_load_and_tiled_parity(self):
         ckpt_path = self.root / "srresnet_mri_test.pt"
-        _save_mri_checkpoint(ckpt_path, "srresnet_mri", step=12000)
+        _save_mri_checkpoint(ckpt_path, "srresnet_mri", step=60000)
 
         spec_copy = dict(MODEL_SPECS["srresnet_mri"])
         spec_copy["checkpoint"] = ckpt_path
-        spec_copy["sha256"] = None
 
         with patch.dict(MODEL_SPECS, {"srresnet_mri": spec_copy}):
             runner = SRRunner(device="cpu", method="srresnet_mri")
@@ -67,8 +73,7 @@ class LocalSRMRITests(unittest.TestCase):
             tiled = runner.tiled(pixels, core=32, halo=48, float_output=True)
             self.assertEqual(full.shape, (256, 256, 3))
             self.assertEqual(tiled.shape, (256, 256, 3))
-            self.assertEqual(runner.loaded_step, 12000)
-            self.assertIsNotNone(runner.loaded_sha256)
+            self.assertEqual(runner.loaded_step, 60000)
             # Grayscale output must have identical RGB channels
             np.testing.assert_array_equal(full[..., 0], full[..., 1])
             np.testing.assert_array_equal(full[..., 1], full[..., 2])
@@ -78,10 +83,10 @@ class LocalSRMRITests(unittest.TestCase):
         ckpt_res = self.root / "srresnet_mri.pt"
         ckpt_gan = self.root / "srgan_mri.pt"
         _save_mri_checkpoint(ckpt_res, "srresnet_mri", step=60000)
-        _save_mri_checkpoint(ckpt_gan, "srgan_mri", step=25000)
+        _save_mri_checkpoint(ckpt_gan, "srgan_mri", step=20000)
 
-        spec_res = dict(MODEL_SPECS["srresnet_mri"], checkpoint=ckpt_res, sha256=None)
-        spec_gan = dict(MODEL_SPECS["srgan_mri"], checkpoint=ckpt_gan, sha256=None)
+        spec_res = dict(MODEL_SPECS["srresnet_mri"], checkpoint=ckpt_res)
+        spec_gan = dict(MODEL_SPECS["srgan_mri"], checkpoint=ckpt_gan)
 
         with patch.dict(MODEL_SPECS, {"srresnet_mri": spec_res, "srgan_mri": spec_gan}):
             app = create_app(
@@ -141,7 +146,7 @@ class LocalSRMRITests(unittest.TestCase):
                 self.assertEqual([r["method"] for r in job["results"]], ["srresnet_mri", "srgan_mri"])
                 for r in job["results"]:
                     self.assertEqual((r["width"], r["height"]), (48, 40))
-                    self.assertIsNotNone(r["checkpoint_sha256"])
+                    self.assertIsNotNone(r["checkpoint_step"])
                     png_resp = client.get(r["url"])
                     self.assertEqual(png_resp.status_code, 200)
                     with Image.open(BytesIO(png_resp.content)) as out_img:
@@ -152,7 +157,7 @@ class LocalSRMRITests(unittest.TestCase):
                 app.state.jobs.executor.submit(lambda: None).result(timeout=5)
                 meta = json.loads((self.root / "jobs" / job_id / "metadata.json").read_text("utf-8"))
                 self.assertEqual(meta["provenance"]["models"]["srresnet_mri"]["checkpoint_step"], 60000)
-                self.assertEqual(meta["provenance"]["models"]["srgan_mri"]["checkpoint_step"], 25000)
+                self.assertEqual(meta["provenance"]["models"]["srgan_mri"]["checkpoint_step"], 20000)
 
 
 if __name__ == "__main__":

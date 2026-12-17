@@ -13,7 +13,7 @@ def frozen(model):
 class Guidance(nn.Module):
     def __init__(self, weights):
         super().__init__()
-        from fan68_arch import FAN
+        from .fan68_arch import FAN
         self.net=frozen(FAN(4))
         self.net.load_state_dict(torch.load(weights,map_location='cpu',weights_only=True),strict=True)
 
@@ -62,7 +62,7 @@ class IndependentLandmarks(nn.Module):
     """Different architecture/weights (98-point Adaptive Wing FAN); never used as training loss."""
     def __init__(self,weights):
         super().__init__()
-        from fan98_arch import FAN
+        from .fan98_arch import FAN
         self.net=frozen(FAN(num_modules=4,num_landmarks=98,device='cpu'))
         state=torch.load(weights,map_location='cpu',weights_only=True)['state_dict']
         self.net.load_state_dict(state,strict=True)

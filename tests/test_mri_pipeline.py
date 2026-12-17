@@ -175,7 +175,7 @@ def test_end_to_end_prepare_train_resume_eval(tmp_path: Path):
 
     # Incompatible checkpoint rejection
     with pytest.raises(ValueError):
-        load_safe_checkpoint(ckpt_path, expected_kind="lesson24_G_inference")
+        load_safe_checkpoint(ckpt_path, expected_kind="div2k_srresnet_x4_inference")
 
     # Metrics + Evaluation pass
     val_ds = MRIEvalDataset(h5_path, split="val", degradation="kspace")
