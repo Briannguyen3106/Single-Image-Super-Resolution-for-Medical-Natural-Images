@@ -486,23 +486,24 @@ rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
 \begin{frame}{Face Results}
 \subline{Held-out FFHQ128: 5,000 faces. Visual example: case 65005, LR 16 px}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.58\textwidth}
+\begin{column}{0.64\textwidth}
 \tabstyle\small
-\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
 \toprule
-\textbf{Metric} & \textbf{SRGAN} & \textbf{SRGAN-Face}\\
+\textbf{Metric} & \textbf{SRResNet} & \textbf{SRGAN} & \textbf{SRGAN-Face}\\
 \midrule
-NME $\downarrow$ & 0.0306 & \best{0.0183}\\
-PSNR (dB) $\uparrow$ & 23.67 & \best{25.37}\\
-SSIM $\uparrow$ & 0.719 & \best{0.791}\\
-LPIPS $\downarrow$ & \best{0.070} & 0.108\\
+NME $\downarrow$ & 0.0229 & 0.0306 & \best{0.0183}\\
+PSNR (dB) $\uparrow$ & \best{25.66} & 23.67 & 25.37\\
+SSIM $\uparrow$ & \best{0.802} & 0.719 & 0.791\\
+F-LPIPS $\downarrow$ & 0.149 & \best{0.070} & 0.108\\
 \bottomrule
-\end{tabularx}\par
+\end{tabularx}
 \end{column}
-\begin{column}{0.39\textwidth}
+\begin{column}{0.33\textwidth}
 \panelhead{Landmark consistency}
 {\fontsize{21}{24}\selectfont\bfseries\color{Teal} $-40.1\%$ NME}\par
-\small Lower detector-derived error vs. SRGAN. NME does not establish identity preservation.
+\small vs. SRGAN; $-19.9\%$ vs. SRResNet. NME does not establish identity preservation.
 \end{column}
 \end{columns}
 \vspace{0.02cm}
@@ -740,7 +741,7 @@ Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 
 \midrule
 SRGAN (base, 145k) & 0.03062 & 23.67 & 0.7190 & 0.06971\\
 SRResNet (995k) & 0.02288 & 25.66 & 0.8015 & 0.14865\\
-Control, 20k, no heatmap & 0.01921 & 25.58 & 0.7986 & 0.10345\\
+Face fine-tune, no landmark loss (20k) & 0.01921 & 25.58 & 0.7986 & 0.10345\\
 SRGAN-Face, 20k, heatmap & 0.01862 & 25.33 & 0.7894 & 0.10825\\
 SRGAN-Face, 50k, heatmap & \best{0.01834} & 25.37 & 0.7909 & 0.10811\\
 \bottomrule
@@ -753,7 +754,7 @@ NME decreases from 0.01921 to 0.01862.
 \end{column}
 \begin{column}{0.48\textwidth}
 \panelhead{Interpretation}
-Control uses BF16 and face adaptation uses FP16; this comparison does not isolate heatmap loss alone.
+The no-landmark-loss run uses BF16; guided adaptation uses FP16. The comparison therefore does not isolate landmark loss alone.
 \end{column}
 \end{columns}
 \src{Table 4.8}

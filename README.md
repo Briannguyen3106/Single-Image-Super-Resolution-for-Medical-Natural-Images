@@ -124,6 +124,8 @@ Prepare IXI T1 into a compact uint16 HDF5 (downloads official archive if missing
 python -m training.mri_sr.prepare_ixi --data-root data/IXI
 ```
 
+The [reference subject list](data/splits/ixi_t1_subject_split_seed42.json) was verified against the prepared HDF5 and original split. Compare its `subjects` field with `data/IXI/prepared/split.json` after preparation.
+
 Main outputs:
 - `data/IXI/prepared/ixi_t1_x4.h5`
 - `data/IXI/prepared/prepare_audit.json`

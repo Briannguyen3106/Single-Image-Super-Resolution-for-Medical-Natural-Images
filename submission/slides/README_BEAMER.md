@@ -7,3 +7,5 @@ The 18 main slides cover the problem, datasets, natural models, face adaptation,
 Use the built-in IXI019 sample for the demo. The offline table uses normalized inputs, while the separate deployment simulation rounds input and output to eight bits. CPU runner timings exclude HTTP. The natural-image local API timings include upload and download.
 
 To refresh MRI figures, run `python tools/render_mri_figures.py` from the repository root after preparing IXI. The figure script uses the packaged checkpoint, paired HDF5 images, built-in sample and saved validation history.
+
+Use [presenter mode](README.md) for the bilingual speaker notes. The 2.37 s screenshot comes from a separate interactive run. The controlled RTX 2050 benchmark includes HTTP upload, polling and PNG download.

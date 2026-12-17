@@ -25,7 +25,7 @@ from training.mri_sr.models import (
     charbonnier_fft_ssim_loss,
     count_parameters,
 )
-from training.mri_sr.prepare_ixi import prepare_dataset
+from training.mri_sr.prepare_ixi import prepare_dataset, stratified_patient_split
 
 
 def _make_synthetic_psr_nifti(path: Path, seed: int) -> None:
@@ -216,3 +216,13 @@ def test_packaged_mri_matches_recipe():
     assert checkpoint["step"] == cfg.total_updates
     assert checkpoint["model"]["conv_first.weight"].shape == (64, 1, 3, 3)
     assert checkpoint["model"]["conv_last.weight"].shape == (1, 64, 3, 3)
+
+
+def test_ixi_reference_split_matches_preparation():
+    folder = ROOT / "data/splits"
+    reference = json.loads((folder / "ixi_t1_subject_split_seed42.json").read_text())
+    catalog = json.loads((folder / "ixi_t1_subject_catalog.json").read_text())
+    cfg = MRIPrepareConfig()
+    splits = stratified_patient_split(catalog["subjects"], cfg.split_seed, cfg.train_frac, cfg.val_frac)
+    assert {key: [row["subject_id"] for row in rows] for key, rows in splits.items()} == reference["subjects"]
+    assert len({row["subject_id"] for row in catalog["subjects"]}) == 581

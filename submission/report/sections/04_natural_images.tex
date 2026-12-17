@@ -269,7 +269,7 @@ These checkpoint-selection weights express the service's priority of facial stru
 
 The lowest validation score, 0.836499, selects \texttt{best.pt} at 50k; best and last contain equal generator tensors. Selection minimizes the combined score rather than any single metric. Only after selection are SRGAN and the selected SRGAN-Face evaluated on 5,000 held-out faces and 100 DIV2K images. Test results do not determine the selected checkpoint. The name \Gface\ denotes this selected 50k model used as the web default.
 
-The evaluation uses aligned FFHQ128 faces and detector-derived NME. Section~\ref{sec:face_ablation} also compares SRResNet995k and a 20k fine-tune from \Gbase\ with $\lambda_{\mathrm{hm}}=0$. The 50k face-adapted checkpoint differs from this comparator in heatmap supervision, update count, learning-rate schedule, and forward arithmetic (FP16 versus bfloat16, BF16).
+The evaluation uses aligned FFHQ128 faces and detector-derived NME. Section~\ref{sec:face_ablation} also compares SRResNet995k and SRGAN-Face (20k, no landmark loss), a fine-tune from \Gbase\ with $\lambda_{\mathrm{hm}}=0$. The 50k face-adapted checkpoint differs from this comparator in heatmap supervision, update count, learning-rate schedule, and forward arithmetic (FP16 versus bfloat16, BF16).
 
 \subsection{Facial landmark proxy}
 \label{sec:landmark_metric}
@@ -292,13 +292,13 @@ Checkpoint & Failed SR points & Faces with failed SR points \\
 \midrule
 SRGAN (145k) & 2 & 1 \\
 SRResNet (995k) & 8 & 1--8 (bound) \\
-Control (20k, no heatmap) & 0 & 0 \\
+SRGAN-Face (20k, no landmark loss) & 0 & 0 \\
 SRGAN-Face (20k) & 0 & 0 \\
 SRGAN-Face (50k) & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
-The SRResNet and no-heatmap counts are recovered from their recorded aggregate failure rates multiplied by 225,000 valid points; the exact distribution of SRResNet's eight failures across images is unavailable. For SRGAN, removing failed predictions from the displacement average within each image changes mean NME from 0.03062 to 0.03062 (0.0306177 before rounding). Both face-adapted checkpoints have zero failed points, so their successful-point NME equals their penalized NME. Thus the observed adaptation difference is not explained by the two penalized SRGAN points. The successful-point analysis is supplementary; the primary NME retains failures.
+The SRResNet and no-landmark-loss counts are recovered from their recorded aggregate failure rates multiplied by 225,000 valid points; the exact distribution of SRResNet's eight failures across images is unavailable. For SRGAN, removing failed predictions from the displacement average within each image changes mean NME from 0.03062 to 0.03062 (0.0306177 before rounding). Both face-adapted checkpoints have zero failed points, so their successful-point NME equals their penalized NME. Thus the observed adaptation difference is not explained by the two penalized SRGAN points. The successful-point analysis is supplementary; the primary NME retains failures.
 
 \subsection{Validation trajectory}
 Figure~\ref{fig:face_tradeoff} follows the recorded validation trajectory through 50k cumulative adaptation updates. Each point uses the same 5,000 FFHQ validation faces and 50 internal natural images. The selected weighted score is 0.836499; selection uses Equation~\ref{eq:selection_score} and the structural guards. Validation and test populations are kept separate throughout the report.
@@ -306,7 +306,7 @@ Figure~\ref{fig:face_tradeoff} follows the recorded validation trajectory throug
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{face_tradeoff.pdf}
-\caption{Recorded validation metrics through 50k adaptation updates, normalized to the initial SRGAN. Lower is preferred for each measure. The selected 50k checkpoint improves landmark consistency while LPIPS remains above its initial value. The vertical line marks the learning-rate continuation boundary; no test values are plotted.}
+\caption{Recorded validation metrics through 50k adaptation updates, normalized to the initial SRGAN. Lower is preferred for each measure. The selected 50k checkpoint improves landmark consistency while LPIPS remains above its initial value. The vertical line marks the selected checkpoint at 50k updates; no test values are plotted.}
 \label{fig:face_tradeoff}
 \end{figure}
 
@@ -370,7 +370,7 @@ In Figure~\ref{fig:face_examples}, the SRGAN-Face output for 65005 has smoother 
 
 \subsection{Comparison of fine-tuning configurations}
 \label{sec:face_ablation}
-Table~\ref{tab:face_ablation} uses the final test results for SRGAN and SRGAN-Face, as in Tables~\ref{tab:face_quality} and \ref{tab:face_sizes}. SRResNet (995k) and a 20k fine-tune from \Gbase{} with $\lambda_{\mathrm{hm}}=0$ were evaluated on the same FFHQ test cases. The last column reports LPIPS on the 100 official DIV2K validation images.
+Table~\ref{tab:face_ablation} uses the final test results for SRGAN and SRGAN-Face, as in Tables~\ref{tab:face_quality} and \ref{tab:face_sizes}. SRResNet (995k) and SRGAN-Face (20k, no landmark loss) were evaluated on the same FFHQ test cases. The latter fine-tunes \Gbase{} without landmark heatmap supervision ($\lambda_{\mathrm{hm}}=0$); the guided SRGAN-Face runs use $\lambda_{\mathrm{hm}}=0.05$. The last column reports LPIPS on the 100 official DIV2K validation images.
 
 \begin{table}[htbp]
 \centering\small
@@ -383,14 +383,14 @@ Method & NME $\downarrow$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & F-LPIPS $\d
 \midrule
 SRGAN (145k, base) & 0.03062 & 23.67 & 0.7190 & \textbf{0.06971} & \textbf{0.1254} \\
 SRResNet (995k, L1) & 0.02288 & \textbf{25.66} & \textbf{0.8015} & 0.14865 & 0.2705 \\
-Control ($\lambda_{\mathrm{hm}}{=}0$, 20k) & 0.01921 & 25.58 & 0.7986 & 0.10345 & 0.1335 \\
-\Gface\ ($\lambda_{\mathrm{hm}}{=}0.05$, 20k) & 0.01862 & 25.33 & 0.7894 & 0.10825 & 0.1368 \\
-\Gface\ ($\lambda_{\mathrm{hm}}{=}0.05$, 50k) & \textbf{0.01834} & 25.37 & 0.7909 & 0.10811 & 0.1364 \\
+SRGAN-Face (20k, no landmark loss) & 0.01921 & 25.58 & 0.7986 & 0.10345 & 0.1335 \\
+\Gface\ (20k) & 0.01862 & 25.33 & 0.7894 & 0.10825 & 0.1368 \\
+\Gface\ (50k) & \textbf{0.01834} & 25.37 & 0.7909 & 0.10811 & 0.1364 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Compared with the no-heatmap 20k run, the deployed 50k checkpoint has 9.6\% lower NME at LR 12 and 4.6\% lower NME at LR 16 (Figure~\ref{fig:face_ablation_chart}). The control has lower NME at LR 24 and LR 32, lower face and DIV2K LPIPS overall, and higher mean face PSNR and SSIM.
+Compared with the 20k fine-tune without landmark loss, the deployed 50k checkpoint has 9.6\% lower NME at LR 12 and 4.6\% lower NME at LR 16 (Figure~\ref{fig:face_ablation_chart}). The fine-tune without landmark loss has lower NME at LR 24 and LR 32, lower face and DIV2K LPIPS overall, and higher mean face PSNR and SSIM.
 
 These configurations differ in supervision, update count, learning-rate schedule and forward precision. The Natural RGB default prioritizes facial landmark consistency for portrait use, while SRGAN and SRResNet remain selectable for feature similarity and paired fidelity, respectively.
 
@@ -423,7 +423,7 @@ The paired analysis uses the same 5,000 images and shows that most of the observ
 \noindent\begin{minipage}{\textwidth}
 \centering
 \includegraphics[width=\linewidth]{face_landmark_overlay.png}
-\captionof{figure}{Detector overlays for cases 65000 and 65017 from Figure~\ref{fig:face_examples}. Green shows the HR reference positions and red shows positions found in each SR output. Markers show the nose, eye, and mouth landmarks used in face NME. Case 65017 was selected to illustrate a large reduction in landmark error. Table~\ref{tab:face_ablation} reports the aggregate comparison, including SRResNet and the 20k control.}
+\captionof{figure}{Detector overlays for cases 65000 and 65017 from Figure~\ref{fig:face_examples}. Green shows the HR reference positions and red shows positions found in each SR output. Markers show the nose, eye, and mouth landmarks used in face NME. Case 65017 was selected to illustrate a large reduction in landmark error. Table~\ref{tab:face_ablation} reports the aggregate comparison, including SRResNet and the 20k fine-tune without landmark loss.}
 \label{fig:face_landmark_overlay}
 \end{minipage}
 \par\medskip

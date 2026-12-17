@@ -84,7 +84,7 @@ def make_face_ablation_chart() -> bool:
         ("SRGAN (145k, base)", baseline["face_by_lr_size"], baseline["face"], "#6c7a89", "--o"),
         ("SRResNet (995k)", ablation["srresnet_best995k"]["by_lr_size"],
          ablation["srresnet_best995k"]["overall"], "#2a7f62", "-.s"),
-        ("Control (λ_hm=0, 20k)", ablation["control_no_hm_20k_faces"]["by_lr_size"],
+        ("No landmark loss (20k)", ablation["control_no_hm_20k_faces"]["by_lr_size"],
          ablation["control_no_hm_20k_faces"]["overall"], "#d48c2e", "-^"),
         ("SRGAN-Face (50k)", selected["face_by_lr_size"], selected["face"], RED, "-D"),
     ]
@@ -104,7 +104,7 @@ def make_face_ablation_chart() -> bool:
     offsets = {
         "SRGAN": (0.003, 0.0005),
         "SRResNet": (-0.017, 0.0012),
-        "Control": (-0.026, 0.0002),
+        "No landmark loss": (-0.004, 0.0002),
         "SRGAN-Face": (0.0035, -0.0008),
     }
     for label, _, ov, color, style in series:
@@ -113,7 +113,8 @@ def make_face_ablation_chart() -> bool:
         dx, dy = offsets.get(short, (0.002, 0.0008))
         ax2.scatter([ov["LPIPS"]], [ov["face_nme"]], color=color, marker=marker, s=64, label=label, zorder=4)
         ax2.annotate(short, (ov["LPIPS"], ov["face_nme"]),
-                     xytext=(ov["LPIPS"] + dx, ov["face_nme"] + dy), fontsize=8.0, color=color, fontweight="bold")
+                     xytext=(ov["LPIPS"] + dx, ov["face_nme"] + dy), fontsize=8.0, color=color, fontweight="bold",
+                     ha="right" if short == "No landmark loss" else "left")
     ax2.set_xlabel("Face LPIPS ↓ (Perceptual Distance)")
     ax2.set_ylabel("Overall Face NME ↓")
     ax2.set_title("(b) Face Structure vs. Perceptual Trade-Off")

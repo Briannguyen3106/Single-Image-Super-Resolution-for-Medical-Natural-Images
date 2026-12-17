@@ -779,7 +779,7 @@
     },
     {
       "name": "face_ablation_chart.pdf",
-      "sha256": "479d1d13e876f719b6f4c933740167cf22e77b44d1cb57d8fb3c99a403f12bad"
+      "sha256": "1c0bcb8e0f31e1dce0ac9541e9ffbe5e24dc4dd2e5c07bc6c192ae41987357e9"
     },
     {
       "name": "face_div2k_retention.png",
@@ -803,7 +803,7 @@
     },
     {
       "name": "face_tradeoff.pdf",
-      "sha256": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0"
+      "sha256": "84e055d8d27a499228531f93ca4d1d05dd4c5652c05652d34d55a6890d7ddf6d"
     },
     {
       "name": "generator_architecture.pdf",

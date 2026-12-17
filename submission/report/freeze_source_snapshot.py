@@ -23,7 +23,7 @@ def sha(path):
 
 def main():
     paths = set()
-    for scope in ('local_sr', 'training', 'tools', 'models', 'submission/results', 'tests'):
+    for scope in ('data/splits', 'local_sr', 'training', 'tools', 'models', 'submission/results', 'tests'):
         for p in (ROOT/scope).rglob('*'):
             if p.is_file() and not set(p.parts) & {'__pycache__', '.pytest_cache'} and p.suffix not in ('.pyc', '.pyo'):
                 paths.add(p)

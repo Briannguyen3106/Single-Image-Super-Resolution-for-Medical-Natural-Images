@@ -196,7 +196,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 > We select the 50k checkpoint using a validation score that prioritizes landmark consistency while accounting for feature distances on both face and natural images. We then evaluate it on five thousand held-out faces.
 >
-> Compared with the original SRGAN, NME falls by forty point one percent, from zero point zero three zero six to zero point zero one eight three. PSNR increases from twenty-three point six seven to twenty-five point three seven decibels, and SSIM also improves.
+> Compared with the original SRGAN, NME falls by forty point one percent, and by nineteen point nine percent compared with SRResNet. SRResNet still achieves the highest PSNR and SSIM, while SRGAN has the lowest face LPIPS. SRGAN-Face achieves the best landmark consistency of the three.
 >
 > The example illustrates the change in facial structure compared with the HR reference. LPIPS increases, reflecting a trade-off with the perceptual objective. NME measures detector-based landmark agreement, not identity preservation.
 >
@@ -207,25 +207,25 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 ### Slide 13 — IXI Data and Single-Image Generator
 
-**10:30–11:35**
+**10:30–11:35 | 65 giây**
 
 > We split 581 IXI T1 volumes by subject. The example shows a single 64 by 64 grayscale image. The network applies 16 residual blocks and two PixelShuffle stages. A bilinear shortcut carries the same image to the output grid.
 
 ### Slide 14 — MRI Reconstruction Training
 
-**11:35–12:40**
+**11:35–12:40 | 65 giây**
 
 > We train from scratch using Charbonnier loss for intensity, a Fourier loss for frequency agreement and SSIM for structure. We validate every ten thousand updates. Foreground PSNR reaches 26.18 dB on the 57 validation subjects at the selected 60k checkpoint.
 
 ### Slide 15 — IXI Quantitative Results
 
-**12:40–14:00**
+**12:40–14:00 | 80 giây**
 
 > We average slices within each subject, then average the 60 subject scores. The MRI model reaches 26.16 dB in the foreground region, up 3.06 dB over Bicubic. The 95 percent bootstrap interval is 25.74 to 26.61 dB. The same model scores 26.15 dB in the eight-bit deployment simulation. The zero-shot GAN gives lower feature distances but lower paired fidelity.
 
 ### Slide 16 — IXI Qualitative Results
 
-**14:00–14:50**
+**14:00–14:50 | 50 giây**
 
 > The red box locates the same 84 by 84 region on IXI363 for both methods. Crop MAE falls from 0.0816 with Bicubic to 0.0612 with SRResNet-MRI. Both error maps use the same scale. These are individual crop scores.
 
@@ -259,6 +259,8 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **Lời thoại**
 
+>
+> SRResNet reaches 29.01 dB on DIV2K. Face adaptation reduces landmark error by 40.1% relative to SRGAN and 19.9% relative to SRResNet. Single-image MRI reaches 26.16 dB offline and 26.15 dB with eight-bit input and output.
 >
 > We integrate these models into one application, letting users select a model according to their image domain and reconstruction objective. Future work includes evaluation on acquired low-resolution images. Our current MRI results support research visualization, not clinical diagnosis.
 >

@@ -64,7 +64,8 @@ for row in service['workloads']:
     for key in ('runner_ms','upload_to_png_download_ms'):
         assert abs(statistics.median(r[key] for r in samples)-row['median'][key]) < 1e-9
         assert row['range'][key] == [min(r[key] for r in samples),max(r[key] for r in samples)]
-        assert f"{row['median'][key]:.1f}" in text
+        decimals = 1 if key == "runner_ms" else 2
+        assert f"{row['median'][key]:.{decimals}f}" in text
     assert hashlib.sha256((ROOT/row['input']).read_bytes()).hexdigest() == row['input_sha256']
 for model in models.values():
     assert hashlib.sha256((ROOT/'models'/model['file']).read_bytes()).hexdigest() == model['sha256']
@@ -195,6 +196,10 @@ final_path = ROOT / selected["test_report"]
 final = json.loads(final_path.read_text("utf-8"))
 assert final["best_step"] == 50000 and final["test_used_for_checkpoint_selection"] is False
 baseline, adapted = final["baseline"], final["selected"]
+ablation = json.loads((ROOT/"submission/results/face_ablation/summary.json").read_text())
+resnet_nme = ablation["srresnet_best995k"]["overall"]["face_nme"]
+relative_gain = 100 * (1 - adapted["face"]["face_nme"] / resnet_nme)
+assert f"{relative_gain:.1f}\\% relative to SRResNet" in text
 for record, folder in [(baseline, "baseline_final_test"), (adapted, "best_final_test")]:
     assert record["complete"] and record["coverage"] == {"faces": 5000, "natural": 100}
     for group, filename, count, identifiers in [
