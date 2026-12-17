@@ -1,0 +1,5 @@
+{
+  "sha256": "6077ce9419209d732a4550a2776f204467a56d57b863c207fcfdef84d4cf3f1f",
+  "path": "training/face_sr/repro/assets_template/div2k_inventory.json",
+  "role": "Exact DIV2K paired-train file inventory used in FFHQ adaptation"
+}

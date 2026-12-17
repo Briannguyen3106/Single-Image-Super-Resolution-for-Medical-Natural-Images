@@ -1,11 +1,15 @@
-# Face-Structure Fine-Tuning (`training/face_sr/`)
+# SRGAN-Face: geometry-guided domain adaptation
 
-Reference implementation for the 50k `SRGAN-Face` (`srgan_face50k`) fine-tune from `SRGAN best145k`, using frozen 68-point FAN landmark heatmap guidance (`fan68_arch.py`), multi-level VGG19 features, L1 pixel loss, and frozen `G0` natural-image retention, evaluated with an independent 98-point WFLW landmark model (`fan98_arch.py`).
+Fine-tune the DIV2K SRGAN 145k generator using paired FFHQ128 images, frozen FAN68 landmark heatmap guidance, VGG19 features, L1 pixel loss and frozen natural-image retention. An independent frozen WFLW98 landmark detector measures NME.
 
-## Key Modules
-- `face_data.py`: Deterministic FFHQ128 (60k train / 5k val / 5k test across `LR 12/16/24/32`) and DIV2K natural retention sampling.
-- `face_models.py`: Frozen FAN68/WFLW98 landmark extractors, perceptual loss, and tiled inference helpers.
-- `face_workflow.py` & `face_evaluation.py`: Microbatch training loop and 5,000-face + 100-DIV2K evaluation logic.
-- `test_face_recipe.py`: Unit tests for the face-adaptation recipe.
-- Controlled ablation (`SRResNet 995k` + `λ_hm = 0` control): see [tools/run_face_ablation.py](../../tools/run_face_ablation.py).
-- Packaged inference checkpoint & SHA256: [models/manifest.json](../../models/manifest.json).
+## Train from 0 to 50k
+
+Use **[lesson_26_srgan_face_0_to_50k_kaggle.ipynb](../../lesson_26_srgan_face_0_to_50k_kaggle.ipynb)**. Follow [the dataset setup](../../data/README.md#2-ffhq128-and-face-adaptation) to obtain and verify FFHQ128, DIV2K and the exact training assets. Attach the input folders to Kaggle and enable GPU. The notebook starts with the selected DIV2K SRGAN and switches from the first 20k recipe to the 30k continuation automatically. It supports resuming an interrupted Kaggle session without a separate notebook.
+
+The original code is preserved in face_workflow.py, continuation.py, policy.py, face_data.py, face_models.py and face_evaluation.py. The original configurations and exact historical 20k parent resume state are in repro/. The included 20k parent is optional; the notebook defaults to training a new parent from zero face updates, then binds continuation to the newly completed parent.
+
+The original runs used GPU T4 and the environment versions recorded in repro/run_config_20k.json and repro/run_config_50k.json. Different hardware/software may alter numerical results; a resumed session must retain its matching source, inputs and runtime identity.
+
+## Controlled comparison
+
+SRGAN-Face (20k, no landmark loss) is a fine-tune with the heatmap loss weight set to zero. Reproduce the comparison using [tools/run_face_ablation.py](../../tools/run_face_ablation.py). The original comparison uses different forward precision for the no-landmark-loss and guided runs, so it cannot isolate the causal effect of landmark loss alone.

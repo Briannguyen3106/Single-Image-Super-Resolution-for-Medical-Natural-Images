@@ -321,7 +321,10 @@ for group,key,label,color in [("face","face_nme","Face NME",BLUE),
     ax.plot([s/1000 for s in steps],[r[group][key]/base for r in records],
             marker="o",lw=1.8,label=label,color=color)
 ax.axhline(1,color="#8d959c",ls="--",lw=.8)
-ax.axvline(20,color="#75558a",ls=":",lw=1)
+ax.axvline(50,color="#75558a",ls=":",lw=1.2)
+ax.annotate("Selected checkpoint", xy=(50,1.25), xytext=(-8,0),
+            textcoords="offset points", ha="right", va="center",
+            color="#59416a", fontsize=9, fontweight="medium")
 ax.set(xlabel="Cumulative face fine-tuning updates (thousands)",
        ylabel="Metric / initial SRGAN metric",xticks=[0,10,20,30,40,50])
 ax.grid(axis="y",alpha=.18)

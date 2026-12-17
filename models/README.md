@@ -1,11 +1,13 @@
 # Inference checkpoints
 
-These are the three selected generators used by the current web application. Each is a byte-identical copy of the locally audited inference checkpoint; full training/resume archives and datasets are not included. `manifest.json` records the SHA256, source training run and selected step. The loader checks these identities before inference.
+All five selected generators used in the web application are included. Each is a byte-identical copy of the selected checkpoint; full training/resume archives and datasets are not included. [manifest.json](manifest.json) records the SHA-256, source training run and selected step.
 
 | File | Role |
-| --- | --- |
-| `srresnet_best995k.pt` | SRResNet baseline trained on DIV2K |
-| `srgan_best145k.pt` | SRGAN baseline trained on DIV2K |
-| `srgan_face50k.pt` | SRGAN-Face; default web model, 50k face adaptation |
+|---|---|
+| srresnet_best995k.pt | SRResNet, DIV2K, 995k |
+| srgan_best145k.pt | SRGAN, DIV2K, 145k |
+| srgan_face50k.pt | SRGAN-Face, FFHQ128 adaptation, 50k; Natural default |
+| srresnet_mri_25d.pt | SRResNet-MRI, IXI T1, 60k; MRI default |
+| srgan_mri_25d.pt | SRGAN-MRI, IXI T1, 20k |
 
-The generator implementation is adapted from BasicSR at the commit documented in the source; see [BasicSR license](../LICENSES/BasicSR.txt). Dataset, pretrained feature-network and other third-party terms remain with their respective sources. This repository does not assert ownership of third-party datasets. Historical `source_local` paths in the manifest describe provenance, not additional files needed to run these inference weights.
+The generator implementation is adapted from BasicSR at the commit documented in the source; see [BasicSR license](../LICENSES/BasicSR.txt). Dataset, pretrained feature-network and other third-party terms remain with their respective sources. Historical source_local paths in the manifest describe provenance, not additional files required for inference.

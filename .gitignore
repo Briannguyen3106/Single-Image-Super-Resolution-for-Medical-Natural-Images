@@ -1,5 +1,6 @@
 # Large datasets; keep reproducible split manifests
 /data/*
+!/data/README.md
 !/data/splits/
 /data/splits/*
 !/data/splits/*.json

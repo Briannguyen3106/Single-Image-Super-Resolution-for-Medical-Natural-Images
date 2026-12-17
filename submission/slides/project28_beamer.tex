@@ -486,23 +486,24 @@ rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
 \begin{frame}{Face Results}
 \subline{Held-out FFHQ128: 5,000 faces. Visual example: case 65005, LR 16 px}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.58\textwidth}
+\begin{column}{0.64\textwidth}
 \tabstyle\small
-\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
 \toprule
-\textbf{Metric} & \textbf{SRGAN} & \textbf{SRGAN-Face}\\
+\textbf{Metric} & \textbf{SRResNet} & \textbf{SRGAN} & \textbf{SRGAN-Face}\\
 \midrule
-NME $\downarrow$ & 0.0306 & \best{0.0183}\\
-PSNR (dB) $\uparrow$ & 23.67 & \best{25.37}\\
-SSIM $\uparrow$ & 0.719 & \best{0.791}\\
-LPIPS $\downarrow$ & \best{0.070} & 0.108\\
+NME $\downarrow$ & 0.0229 & 0.0306 & \best{0.0183}\\
+PSNR (dB) $\uparrow$ & \best{25.66} & 23.67 & 25.37\\
+SSIM $\uparrow$ & \best{0.802} & 0.719 & 0.791\\
+F-LPIPS $\downarrow$ & 0.149 & \best{0.070} & 0.108\\
 \bottomrule
 \end{tabularx}
 \end{column}
-\begin{column}{0.39\textwidth}
+\begin{column}{0.33\textwidth}
 \panelhead{Landmark consistency}
 {\fontsize{21}{24}\selectfont\bfseries\color{Teal} $-40.1\%$ NME}\par
-\small Lower detector-derived error vs. SRGAN. NME does not establish identity preservation.
+\small vs. SRGAN; $-19.8\%$ vs. SRResNet. NME does not establish identity preservation.
 \end{column}
 \end{columns}
 \vspace{0.02cm}
@@ -520,8 +521,8 @@ LR & SRGAN & SRGAN-Face & HR
 \end{frame}
 
 % 12 --------------------------------------------------------------
-\begin{frame}{IXI Data and 2.5D Generator}
-\subline{Use adjacent slices as channels to reconstruct the central sagittal plane}
+\begin{frame}{IXI Data and MRI Generator}
+\subline{Single-slice super-resolution with a contextual 2.5D extension}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.52\textwidth}
 \panelhead{IXI T1 data}
@@ -534,21 +535,18 @@ LR & SRGAN & SRGAN-Face & HR
 \end{itemize}
 \end{column}
 \begin{column}{0.45\textwidth}
-\panelhead{3-slice input, 1-slice output}
+\panelhead{2D: single-image SR}
 \begin{itemize}
-\item First convolution mixes three adjacent slices.
-\item Bilinear skip uses only the center slice.
+\item One grayscale LR slice to one HR slice.
+\item Same residual trunk and PixelShuffle head.
 \end{itemize}
 \[
-\begin{aligned}
-G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
-&=R_\theta(x_{z-1:z+1})\\
-&\quad+\operatorname{Bilinear}_{\times4}(x_z)
-\end{aligned}
+G_\theta^{\mathrm{2D}}(x_z)=R_\theta(x_z)+\operatorname{Bilinear}_{\times4}(x_z)
 \]
 \end{column}
 \end{columns}
 \begin{center}
+\small\textbf{2.5D extension:} three adjacent LR slices, one central SR slice.\par
 \includegraphics[width=0.96\linewidth,height=3.45cm,keepaspectratio,trim=0 119 0 0,clip]{mri_25d_architecture.pdf}
 \end{center}
 \src{Chapter 5 and Figure 5.1a}
@@ -557,8 +555,8 @@ G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
 
 % 13 --------------------------------------------------------------
 \begin{frame}{Two-Stage MRI Training}
-\subline{Train a fidelity-oriented reconstruction model, then fine-tune for feature similarity}
-\panelhead{Stage I: SRResNet-MRI (60k updates)}
+\subline{Train both reconstruction variants, then extend 2.5D with adversarial learning}
+\panelhead{Stage I: SRResNet-MRI 2D and 2.5D (60k updates)}
 \vspace{-0.12cm}
 \[
 \mathcal L_{\mathrm{MRI\text{-}rec}}=
@@ -567,7 +565,7 @@ G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
 \]
 \small\textbf{Checkpoint:} highest validation foreground-head ROI PSNR.
 \vspace{0.12cm}
-\panelhead{Stage II: SRGAN-MRI (25k updates; selected at 20k)}
+\panelhead{Stage II: SRGAN-MRI 2.5D (25k updates; selected at 20k)}
 \vspace{-0.12cm}
 \[
 \mathcal L_G^{\mathrm{MRI}}=\mathcal L_{\mathrm{Charb}}
@@ -611,12 +609,12 @@ SRGAN-MRI 2.5D & 25.39 & 0.814 & \best{0.058} & \best{0.091}\\
 \vspace{0.35cm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
-\panelhead{2.5D vs. matched 2D}
+\panelhead{Contextual extension vs. 2D}
 {\fontsize{21}{23}\selectfont\bfseries\color{Teal} +0.40 dB}\par
 95\% paired CI $[0.388,0.418]$ dB; higher PSNR in all 60 subjects.
 \end{column}
 \begin{column}{0.48\textwidth}
-\panelhead{SRGAN-MRI vs. SRResNet-MRI}
+\panelhead{Adversarial extension (2.5D)}
 {\fontsize{21}{23}\selectfont\bfseries\color{HustRed} $-1.17$ dB}\par
 Lower PSNR but stronger paired feature similarity (LPIPS and DISTS).
 \end{column}
@@ -627,7 +625,7 @@ Lower PSNR but stronger paired feature similarity (LPIPS and DISTS).
 
 % 15 --------------------------------------------------------------
 \begin{frame}{IXI Qualitative Results}
-\subline{Held-out IXI363, sagittal slice 59, matched $84\times84$ regions}
+\subline{2.5D extension: IXI363, sagittal slice 59, matched $84\times84$ regions}
 \centering
 \setlength{\tabcolsep}{5pt}
 {\small
@@ -699,8 +697,8 @@ Single-slice input: $[I,I,I]$
 \small Face NME vs. SRGAN
 \end{column}
 \begin{column}{0.32\textwidth}
-{\fontsize{20}{23}\selectfont\bfseries\color{Teal} +0.40 dB}\par
-\small MRI 2.5D vs. 2D ROI PSNR
+{\fontsize{20}{23}\selectfont\bfseries\color{Teal} 26.16 dB}\par
+\small MRI single-slice ROI PSNR
 \end{column}
 \end{columns}
 \vspace{0.22cm}
@@ -714,8 +712,8 @@ Single-slice input: $[I,I,I]$
 Natural images: pixel fidelity & SRResNet\\
 Natural images: perceptual feature similarity & SRGAN\\
 Aligned portraits: landmark consistency & SRGAN-Face\\
-MRI: reference fidelity & SRResNet-MRI\\
-MRI: feature similarity & SRGAN-MRI\\
+MRI: single-slice fidelity & SRResNet-MRI 2D\\
+MRI: context-assisted fidelity & SRResNet-MRI 2.5D\\
 \bottomrule
 \end{tabularx}
 \vspace{0.22cm}
@@ -763,7 +761,7 @@ Support MRI slice stacks, acquired LR data and additional MRI sequences.
 \midrule
 SRGAN (base, 145k) & 0.03062 & 23.67 & 0.7190 & 0.06971\\
 SRResNet (995k) & 0.02288 & 25.66 & 0.8015 & 0.14865\\
-Control, 20k, no heatmap & 0.01921 & 25.58 & 0.7986 & 0.10345\\
+Face fine-tune, no landmark loss (20k) & 0.01921 & 25.58 & 0.7986 & 0.10345\\
 SRGAN-Face, 20k, heatmap & 0.01862 & 25.33 & 0.7894 & 0.10825\\
 SRGAN-Face, 50k, heatmap & \best{0.01834} & 25.37 & 0.7909 & 0.10811\\
 \bottomrule
@@ -776,7 +774,7 @@ NME decreases from 0.01921 to 0.01862.
 \end{column}
 \begin{column}{0.48\textwidth}
 \panelhead{Interpretation}
-Control uses BF16 and face adaptation uses FP16; this comparison does not isolate heatmap loss alone.
+The no-landmark-loss run uses BF16; guided adaptation uses FP16. The comparison therefore does not isolate landmark loss alone.
 \end{column}
 \end{columns}
 \src{Table 4.8}

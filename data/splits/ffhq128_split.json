@@ -1,0 +1,34 @@
+{
+  "dataset": "FFHQ128",
+  "source": "https://www.kaggle.com/datasets/greatgamedota/ffhq-face-data-set",
+  "id_ranges_inclusive": {
+    "train": [
+      0,
+      59999
+    ],
+    "validation": [
+      60000,
+      64999
+    ],
+    "test": [
+      65000,
+      69999
+    ]
+  },
+  "counts": {
+    "train": 60000,
+    "validation": 5000,
+    "test": 5000
+  },
+  "evaluation_lr_sizes": [
+    12,
+    16,
+    24,
+    32
+  ],
+  "validation_test_case_rule": "size = lr_sizes[(id - split_start) % 4]",
+  "cases_per_lr_size": 1250,
+  "rgb_catalog_sha256": "8d09ed3b9cd7042195d6244c00fbac3f4b4501bce73b70fc4b1a23bc40e6e2c8",
+  "identity_disjoint_claim": false,
+  "exact_index": "ffhq128_index.json"
+}

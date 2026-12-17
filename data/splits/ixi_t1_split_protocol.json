@@ -1,0 +1,39 @@
+{
+  "dataset": "IXI T1",
+  "source": "https://brain-development.org/ixi-dataset/",
+  "archive": "https://biomedic.doc.ic.ac.uk/brain-development/downloads/IXI/IXI-T1.tar",
+  "status": "Recorded protocol plus reconstructed subject-ID list from public T1 filename catalog",
+  "seed": 42,
+  "algorithm": "training/mri_sr/prepare_ixi.py:stratified_patient_split",
+  "patient_disjoint": true,
+  "site_stratified": true,
+  "subjects": 581,
+  "quarantined": 0,
+  "counts": {
+    "train": 464,
+    "val": 57,
+    "test": 60
+  },
+  "site_counts": {
+    "Guys": {
+      "train": 257,
+      "val": 32,
+      "test": 33
+    },
+    "HH": {
+      "train": 148,
+      "val": 18,
+      "test": 19
+    },
+    "IOP": {
+      "train": 59,
+      "val": 7,
+      "test": 8
+    }
+  },
+  "recorded_val_slices": 6756,
+  "recorded_test_slices": 7059,
+  "recreated_exact_id_manifest": "data/IXI/prepared/split.json",
+  "note": "Reconstructed from all 581 actual T1 filename IDs using original preparation code, seed 42 and recorded QC totals. Original server split.json has not been recovered for direct ID-by-ID verification.",
+  "reconstructed_subject_manifest": "ixi_t1_subject_split_seed42.json"
+}

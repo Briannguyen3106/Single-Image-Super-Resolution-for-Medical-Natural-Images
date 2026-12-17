@@ -60,7 +60,11 @@ for row in service['workloads']:
     for key in ('runner_ms','upload_to_png_download_ms'):
         assert abs(statistics.median(r[key] for r in samples)-row['median'][key]) < 1e-9
         assert row['range'][key] == [min(r[key] for r in samples),max(r[key] for r in samples)]
-        assert f"{row['median'][key]:.1f}" in text
+        digits = 1 if key == 'runner_ms' else 2
+        assert f"{row['median'][key]:.{digits}f}" in text
+        if key == 'upload_to_png_download_ms':
+            lo, hi = row['range'][key]
+            assert f'{lo:.2f}--{hi:.2f}' in text
     assert hashlib.sha256((ROOT/row['input']).read_bytes()).hexdigest() == row['input_sha256']
 for model in models.values():
     assert hashlib.sha256((ROOT/'models'/model['file']).read_bytes()).hexdigest() == model['sha256']

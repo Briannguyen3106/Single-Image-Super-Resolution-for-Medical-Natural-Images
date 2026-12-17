@@ -11,8 +11,17 @@ Standalone 2.5D ×4 Brain MRI Super-Resolution pipeline on the official **IXI T1
   2. `train_srgan.py`: Initialized from Stage 1 `best.pt`, `UNetDiscriminatorSN(1ch)`, `Charbonnier + 0.1 * 2D_FFT + 0.15 * ShallowVGG19(conv2_2+conv3_4) + 0.005 * GAN_BCE`, `25,000` updates.
 - **Evaluation**: Subject-macro Full-FOV and Brain-ROI **PSNR**, **SSIM**, **DISTS** (primary perceptual), **HFEN** (high-frequency edge norm), **FSIM**, and **LPIPS-Alex** (secondary comparability column), plus 95% subject-bootstrap CIs.
 
-## Quick Commands (`tmux`)
-```bash
-bash training/mri_sr/launch_tmux.sh prepare
-bash training/mri_sr/launch_tmux.sh train_all
+## Reproduce on another machine
+
+Install the evaluation dependencies and MRI-specific packages (h5py, nibabel, piq). Run from the extracted project root. The reported primary experiment uses the bicubic degradation setting. Retraining requires the external IXI T1 dataset.
+
+```sh
+python -m pip install -r requirements-evaluation.txt
+python -m pip install h5py nibabel piq
+python -m training.mri_sr.prepare_ixi --data-root data/IXI
+python -m training.mri_sr.train_srresnet --h5-path data/IXI/prepared/ixi_t1_x4.h5 --run-dir outputs/runs/srresnet_mri/bicubic_v1 --degradation bicubic --total-updates 60000 --val-every 5000 --batch-size 32 --resume auto
+python -m training.mri_sr.train_srgan --h5-path data/IXI/prepared/ixi_t1_x4.h5 --pretrain-g outputs/runs/srresnet_mri/bicubic_v1/best.pt --run-dir outputs/runs/srgan_mri/bicubic_v1 --degradation bicubic --perceptual shallow_vgg19 --total-updates 25000 --val-every 2500 --batch-size 32 --resume auto
+python -m training.mri_sr.evaluate_mri --h5-path data/IXI/prepared/ixi_t1_x4.h5 --out-dir outputs/evaluation/mri --split test --degradation bicubic --batch-size 64 --srresnet-mri outputs/runs/srresnet_mri/bicubic_v1/best.pt --srgan-mri outputs/runs/srgan_mri/bicubic_v1/best.pt
 ```
+
+The selected released SRGAN-MRI inference checkpoint is at 20k, from a run budget of 25k. Adjust batch size and environment to available GPU memory. The original launch_tmux.sh is retained as the historical training-server launcher; its hard-coded paths must be adapted before use on another machine.

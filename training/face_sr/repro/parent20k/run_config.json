@@ -1,0 +1,59 @@
+{
+  "kind": "face_sr_frozen_geometry_v1",
+  "seed": 20261211,
+  "scale": 4,
+  "features": 64,
+  "blocks": 16,
+  "lr_sizes": [
+    12,
+    16,
+    24,
+    32
+  ],
+  "micro_batch": 2,
+  "face_microbatches": 6,
+  "natural_microbatches": 2,
+  "total_updates": 20000,
+  "lr": 1e-05,
+  "minimum_lr": 1e-06,
+  "gradient_clip": 1.0,
+  "perceptual_weight": 0.01,
+  "geometry_weight": 0.05,
+  "landmark_peak": 0.15,
+  "evaluation_batch": 4,
+  "validate_every": 5000,
+  "save_every": 250,
+  "precision": "AMP16_G_FP32_parameters_FAN_VGG_metrics",
+  "train_only": "G",
+  "selection": "geometry_and_nose_improve; eyes_mouth_small_sizes_failures_faceLPIPS_naturalLPIPS_preserved",
+  "recipe_status": "Project adaptation of frozen heatmap supervision; not an exact Super-FAN reproduction",
+  "input_identity": {
+    "ffhq_rgb_signature": "8d09ed3b9cd7042195d6244c00fbac3f4b4501bce73b70fc4b1a23bc40e6e2c8",
+    "assets_manifest": "61a8a2c80429ab09ba03faaa58eeb6bd844b0b36a688a16f1dc5bdaead3fb4c0",
+    "natural_inventory": "6077ce9419209d732a4550a2776f204467a56d57b863c207fcfdef84d4cf3f1f",
+    "split": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48"
+  },
+  "runtime_versions": {
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "Pillow": "13.0.0",
+    "scikit-image": "0.25.2",
+    "scipy": "1.16.3"
+  },
+  "GPU": "Tesla T4",
+  "source_hashes": {
+    "face_data.py": "b747f1b18ef70b675479b361b530f9cf2652c677279ac74fc1be289c995fefa1",
+    "face_models.py": "022ca161c85f3c4396c90650a8849fd9d28ca2338ef33369f7acbfd93bb5fd9b",
+    "face_evaluation.py": "77e2da62376fca87e955beb40e66a378d792bbba8d4ad17609a6ffdbfd60f498",
+    "face_workflow.py": "819449f4563f84d11cbff47239bd4b58cbd6a0cab1a299f8b6b64429cf3bf234",
+    "model_arch.py": "81d8adb669377b43ac133c0e056acae07c719d64292d7bd5cf989a4410358669",
+    "fan68_arch.py": "14ac257b0e3d82eae747ad2f4bdbd3d761b00ab0aaf6c11b1f25beeee331e5c0",
+    "fan98_arch.py": "bfac515218b46ca1b8be0a96cb573297f4d157c9bc07e1062857ce4963be12d9",
+    "LICENSE.BasicSR.txt": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415",
+    "LICENSE.FAN.txt": "cc001863f05fce94105ec8488ee55a273e1a85bffc788920705c63f2e7aeac0f",
+    "LICENSE.FaceXLib.txt": "db131d6ba4392941108e6adea4216475221b30accd1f59c20f69de619fd39fd8"
+  },
+  "run_id": "fb0a02ab3aa6650fac5fd67c",
+  "source_G_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+}

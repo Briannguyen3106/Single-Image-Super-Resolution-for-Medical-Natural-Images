@@ -8,7 +8,7 @@ The browser combines the natural-image and MRI workflows in one local \(\times4\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{live_application_demo.png}
-\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The application returned a downloadable PNG. The displayed time belongs to this demonstration run. Section~\ref{sec:runtime_results} defines the benchmark timing scopes.}
+\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The displayed 2.37\,s is the runner time for a separate interactive run (which can include model loading; warm-up state unverified). The controlled warm runner and HTTP upload-to-PNG medians are 92.0\,ms and 236.11\,ms, respectively (Table~\ref{tab:service_latency}).}
 \label{fig:application}
 \end{figure}
 
@@ -132,12 +132,12 @@ We additionally send actual image bytes to the running FastAPI service using its
 \toprule
 Method & LR size & Runner median & API median & API range \\
 \midrule
-SRResNet & $192\times128$ & 75.0 & 210.4 & 179.6--385.3 \\
-SRGAN & $192\times128$ & 75.0 & 206.8 & 183.4--225.9 \\
-SRGAN-Face & $192\times128$ & 92.0 & 236.1 & 188.8--261.2 \\
+SRResNet & $192\times128$ & 75.0 & 210.36 & 179.65--385.27 \\
+SRGAN & $192\times128$ & 75.0 & 206.76 & 183.39--225.94 \\
+SRGAN-Face & $192\times128$ & 92.0 & 236.11 & 188.78--261.23 \\
 \midrule
-SRResNet-MRI & $64\times64$ & 19.5 & 93.3 & 63.8--103.5 \\
-SRGAN-MRI & $64\times64$ & 22.5 & 93.3 & 75.0--103.5 \\
+SRResNet-MRI & $64\times64$ & 19.5 & 93.25 & 63.76--103.48 \\
+SRGAN-MRI & $64\times64$ & 22.5 & 93.33 & 75.02--103.54 \\
 \bottomrule
 \end{tabular}
 \end{table}

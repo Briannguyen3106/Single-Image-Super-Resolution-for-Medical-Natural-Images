@@ -581,7 +581,7 @@
     },
     {
       "path": "submission/report/freeze_source_snapshot.py",
-      "sha256": "3283f6f94137781479c0ff8e6360f020d077cd4d88f5764631f300a2df9364d2",
+      "sha256": "bdd37f08969c5c88b5fe607b43d8daed992b41a2879990448edf5fb744e94f48",
       "role": "Content-addressed source receipt."
     },
     {
@@ -616,7 +616,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4cc1140c3e269246b7bd29eb4764f58a1aedc12784219dbd76abc99294a8ce8f",
+      "sha256": "b495ec4cb217629ff408b8aff3e1ca7706b47f926bc25050617693004d8f8603",
       "role": "Project model selection documentation."
     },
     {
@@ -663,8 +663,8 @@
     },
     {
       "name": "face_tradeoff.pdf",
-      "sha256": "e683cf27f4b9578e33681e6406c2de0bc40ee88d7bf2a8bc82fac79c7be585b0",
-      "bytes": 15249
+      "sha256": "84e055d8d27a499228531f93ca4d1d05dd4c5652c05652d34d55a6890d7ddf6d",
+      "bytes": 15532
     },
     {
       "name": "generator_architecture.pdf",

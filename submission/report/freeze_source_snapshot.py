@@ -23,7 +23,7 @@ def sha(path):
 
 def main():
     paths = set()
-    for scope in ('local_sr', 'training', 'tools', 'models', 'submission/results', 'tests'):
+    for scope in ('local_sr', 'training', 'tools', 'models', 'submission/results', 'tests', 'data/splits'):
         for p in (ROOT/scope).rglob('*'):
             if p.is_file() and not set(p.parts) & {'__pycache__', '.pytest_cache'} and p.suffix not in ('.pyc', '.pyo'):
                 paths.add(p)
@@ -31,7 +31,9 @@ def main():
         paths.update(p for p in (HERE/scope).rglob('*') if p.is_file())
     paths.update(p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.tex','.py','.ps1','.md'))
     paths.update(ROOT/p for p in ('README.md','requirements-evaluation.txt','requirements-local-web.txt',
-                 'start_local_web.cmd','docs/REPORT_FEEDBACK_LATEST.md','submission/report/evidence_manifest.json'))
+                 'start_local_web.cmd','docs/REPORT_FEEDBACK_LATEST.md','submission/report/evidence_manifest.json',
+                 'data/README.md','lesson_24_msrresnet_baseline_kaggle.ipynb',
+                 'lesson_25_msrgan_kaggle.ipynb','lesson_26_srgan_face_0_to_50k_kaggle.ipynb'))
     manifest = json.loads((HERE/'evidence_manifest.json').read_text('utf-8'))
     paths.update(ROOT/s['path'] for s in manifest['sources'] if 'git_revision' not in s)
     entries = {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}

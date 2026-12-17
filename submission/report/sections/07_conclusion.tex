@@ -2,9 +2,9 @@
 \chapter{Conclusion}
 \label{ch:conclusion}
 
-The local service enlarges natural photographs and T1-weighted brain MRI slices by $\times4$. It supports model selection, visual comparison, and PNG download. The natural-image benchmarks favor SRResNet for paired fidelity and SRGAN for lower LPIPS. On aligned FFHQ faces, SRGAN-Face lowers mean detector-derived NME by 40.1\% relative to SRGAN, with higher face LPIPS.
+The local service enlarges natural photographs and T1-weighted brain MRI slices by $\times4$. It supports model selection, visual comparison, and PNG download. The natural-image benchmarks favor SRResNet for paired fidelity and SRGAN for lower LPIPS. On aligned FFHQ faces, SRGAN-Face lowers mean detector-derived NME by 40.1\% relative to SRGAN and 19.8\% relative to SRResNet, with higher face LPIPS than SRGAN.
 
-In the offline IXI T1 benchmark with simulated Bicubic LR, SRResNet-MRI (2.5D) reaches 26.56\,dB mean FG-ROI PSNR using two neighboring slices in addition to the target slice. The paired gain over the matched one-slice model is 0.403\,dB (95\% CI $[0.388,0.418]$\,dB). SRGAN-MRI has lower feature distances and a 1.17\,dB lower mean FG-ROI PSNR than SRResNet-MRI (2.5D).
+In the strict single-slice IXI T1 benchmark with simulated Bicubic LR, SRResNet-MRI (2D) achieves 26.16\,dB mean FG-ROI PSNR, compared with 23.10\,dB for Bicubic. The contextual 2.5D extension reaches 26.56\,dB, a paired gain of 0.403\,dB (95\% CI $[0.388,0.418]$\,dB). Within the 2.5D extension, SRGAN-MRI has lower feature distances and a 1.17\,dB lower mean FG-ROI PSNR than SRResNet-MRI.
 
 The three natural-image generators share the same topology and have similar loaded-runner costs. On the built-in samples, warm HTTP upload-to-PNG medians are 207--236\,ms for the three natural models ($192\times128$ LR) and about 93\,ms for the MRI models ($64\times64$ LR) on the RTX 2050. These end-to-end measurements characterize the service under the respective input dimensions, including HTTP and application overhead.
 

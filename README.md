@@ -1,71 +1,73 @@
-# Single-Image Super-Resolution for Medical & Natural Images (×4)
+# Project 28 | Final submission
 
-Introduction to Deep Learning (IT3320E), Application Track — Topic 28.
-This repository provides a clean, end-to-end **×4 Super-Resolution** codebase covering two tracks:
+**Single-Image Super-Resolution for Medical/Natural Images (x4)**  
+Introduction to Deep Learning (IT3320E), Application Track
 
-1. **Natural Images & Face Adaptation (`DIV2K` + `FFHQ128`)**: `SRResNet`, `SRGAN`, and `SRGAN-Face` served through a local FastAPI web workbench ([local_sr/](local_sr/)).
-2. **Medical Brain MRI (`IXI T1`)**: Standalone 2.5D ×4 Brain MRI pipeline ([training/mri_sr/](training/mri_sr/)) using `MSRResNet25D`, `UNetDiscriminatorSN`, `Charbonnier + 2D FFT + ShallowVGG19`, BF16 AMP, EMA, and subject-macro MRI evaluation (`PSNR`, `SSIM`, `DISTS`, `HFEN`, `FSIM`, `LPIPS`).
+## Run the application
 
----
+Extract the ZIP, open a terminal in the extracted Project28_Source directory, and use Python 3.11 (recommended):
 
-## Repository Layout
-
-| Path | Purpose |
-| --- | --- |
-| `local_sr/` | Local FastAPI web application (`python -m local_sr`, served at `http://127.0.0.1:8765`) |
-| `models/` | Audited inference checkpoints (`srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`) and SHA256 [manifest.json](models/manifest.json) |
-| `training/mri_sr/` | Standalone 2.5D IXI T1 ×4 Brain MRI preparation, training, evaluation, and `tmux` launcher ([README](training/mri_sr/README.md)) |
-| `training/face_sr/` | Core `SRGAN-Face` geometry-guided fine-tuning and WFLW 98-point evaluation modules |
-| `lesson_24_msrresnet_baseline_kaggle.ipynb` | Original DIV2K `SRResNet` training notebook (L1, 1M updates) |
-| `lesson_25_msrgan_kaggle.ipynb` | Original DIV2K `SRGAN` training notebook (VGG19 + GAN, 400k updates) |
-| `tools/` | Active evaluation, rigorous latency/tiling/FLOPs benchmarking ([benchmark_rigorous.py](tools/benchmark_rigorous.py)), and face ablation ([run_face_ablation.py](tools/run_face_ablation.py)) |
-| `tests/` | Automated test suite covering `local_sr`, `training/mri_sr`, evaluation, and notebook contracts |
-| `docs/` | Consolidated documentation ([PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md), [MODELS.md](docs/MODELS.md), [EVALUATION.md](docs/EVALUATION.md), [LOCAL_WEB.md](docs/LOCAL_WEB.md)) |
-| `submission/` | English LaTeX report & [report.pdf](submission/report/report.pdf), curated [results/](submission/results/), and [slides/](submission/slides/) |
-
----
-
-## Quick Start
-
-### 1. Run the Local Web Application
-```bash
+```sh
 python -m pip install -r requirements-local-web.txt
 python -m local_sr
 ```
-Open **http://127.0.0.1:8765** (on Windows, `start_local_web.cmd` launches directly). PyTorch uses CUDA when available and CPU otherwise.
 
-### 2. Run the Standalone 2.5D IXI T1 MRI Pipeline
-```bash
-# Download official IXI T1 (581 subjects), run QC, patient-disjoint split & uint16 HDF5 prep
-python -m training.mri_sr.prepare_ixi --data-root data/IXI
+Open http://127.0.0.1:8765 in a browser. CUDA is used when available; CPU is also supported. On Windows, after installing the dependencies, start_local_web.cmd can also launch the application. No training or dataset download is needed for the demo. The Natural Image and Brain MRI tabs contain sample images. Choose an input, select one or more methods, run super-resolution, and inspect/download the x4 outputs.
 
-# Run sequential zero-shot eval -> Stage 1 SRResNet-MRI (60k) -> Stage 2 SRGAN-MRI (25k) -> Final test eval
-bash training/mri_sr/launch_tmux.sh train_all
-```
+The five bundled inference checkpoints are verified against [models/manifest.json](models/manifest.json):
 
-### 3. Run Benchmarks & Tests
-```bash
-# Full automated test suite
-python -m pytest tests/ -q
+| Model | Selected step | Primary role |
+|---|---:|---|
+| SRResNet (DIV2K) | 995,000 | Pixel fidelity |
+| SRGAN (DIV2K) | 145,000 | Perceptual detail |
+| SRGAN-Face (FFHQ128; Natural default) | 50,000 | Face geometry |
+| SRResNet-MRI (IXI T1; MRI default) | 60,000 | MRI reconstruction fidelity |
+| SRGAN-MRI (IXI T1) | 20,000 | MRI perceptual detail |
 
-# Rigorous 30-repeat latency, tiled-vs-full equivalence, and MACs/GFLOPs audit
-python tools/benchmark_rigorous.py
-```
+Bicubic is also implemented as a nonlearned baseline. The MRI demo supports single uploaded slices by replicating the input channels; offline 2.5D evaluation uses true adjacent-slice context. MRI results are for research visualization, not clinical diagnosis.
 
----
+## Datasets
 
-## Included Models
+| Domain | Dataset and download | Recorded split |
+|---|---|---|
+| Natural images | [DIV2K official](https://data.vision.ee.ethz.ch/cvl/DIV2K/) | 750 / 50 / 100 images |
+| Face adaptation | [FFHQ128 exact Kaggle mirror](https://www.kaggle.com/datasets/greatgamedota/ffhq-face-data-set) | 60,000 / 5,000 / 5,000 images |
+| Brain MRI | [IXI T1 official](https://brain-development.org/ixi-dataset/) | 464 / 57 / 60 subjects |
 
-| Model | Role | Architecture |
-| --- | --- | --- |
-| **SRGAN-Face** *(Natural tab default)* | Facial structure-preserving natural SR | Modified SRResNet noBN (16 blocks / 64 feat, 3→3ch, ×4, 1.52M params) |
-| **SRGAN** (`best145k`) | Natural-image perceptual detail | Same generator; VGG19 + VGGStyleDiscriminator128 |
-| **SRResNet** (`best995k`) | Natural-image pixel fidelity baseline | Same generator; L1 objective |
-| **SRResNet-MRI (2.5D)** *(MRI tab default)* | Brain MRI reconstruction fidelity | `MSRResNet25D` (3 adjacent slices → 1 center slice, 1.52M params) |
-| **SRGAN-MRI (2.5D)** | Brain MRI perceptual/adversarial SR | `MSRResNet25D` + `UNetDiscriminatorSN(1ch)` + `ShallowVGG19` |
-| **Bicubic** | Classical interpolation baseline | No learned weights |
+See [data/README.md](data/README.md) for downloads, expected folder layout, fixed splits, verified asset preparation and evaluation commands. Datasets are unnecessary for the interactive demo.
 
----
+## Training
+
+- DIV2K: [SRResNet](lesson_24_msrresnet_baseline_kaggle.ipynb), then [SRGAN](lesson_25_msrgan_kaggle.ipynb).
+- FFHQ128: [Single SRGAN-Face 0-to-50k notebook](lesson_26_srgan_face_0_to_50k_kaggle.ipynb). It starts from the DIV2K SRGAN, uses both historical training schedules, and resumes interrupted sessions. See [face training guide](training/face_sr/README.md).
+- IXI T1: [MRI preparation, training and evaluation guide](training/mri_sr/README.md).
+- Evaluation: [protocols and results](docs/EVALUATION.md).
+
+## Source map
+
+- local_sr/: web app, inference, image comparison, built-in samples.
+- models/: selected generator weights and SHA-256 manifest.
+- lesson_24_msrresnet_baseline_kaggle.ipynb and lesson_25_msrgan_kaggle.ipynb: DIV2K training.
+- training/face_sr/: face-domain fine-tuning and evaluation.
+- training/mri_sr/: IXI T1 preparation, 2.5D MRI training and evaluation. See its README. The original tmux launcher is configured for the training server and must be adapted to another machine.
+- tools/, tests/: evaluation, benchmarking, ablation, and tests.
+- data/: dataset acquisition instructions, exact DIV2K and FFHQ manifests, and the IXI split protocol.
+- submission/results/: curated recorded evaluation results.
+- submission/report/: final report PDF, LaTeX source, figures and audit records.
+- submission/slides/: final Beamer PDF, LaTeX source, assets, and build instructions.
+- [docs/LOCAL_WEB.md](docs/LOCAL_WEB.md): detailed interface usage.
+- [docs/EVALUATION.md](docs/EVALUATION.md): result protocols and evidence links.
+- [models/README.md](models/README.md): checkpoint provenance and third-party licenses.
+- LICENSES/: original third-party attribution.
+
+## Reproduction notes
+
+The ZIP includes the selected inference weights, source code, compact face-training assets, the original face parent resume checkpoint at 20k, and reproducibility metadata. Raw datasets, the large downloadable FAN weights, full historical training archives, and Python environments are excluded. For retraining or full-dataset evaluation, obtain the respective datasets and dependencies from their original providers and follow the training documentation and notebooks. requirements-evaluation.txt specifies the additional evaluation dependencies. Some training workflows need extra dataset-specific libraries and a GPU.
+
+The original report audit records refer to the development workspace and historical run files. Markdown documentation has been consolidated for submission; the results and selected inference weights remain unchanged. These files are retained as provenance; the compact submission contains the curated result evidence, not every historical artifact needed to rerun the entire workspace audit.
+
+To rebuild the final report or Beamer presentation, use the instructions in submission/report/README.md and submission/slides/README_BEAMER.md. The figures used in both final PDFs are already included.
 
 ## Attribution
-The generator derives from BasicSR (commit `b638e0e09efa150293423adab6f47a335fb8cd1a`, Apache-2.0, retained in [LICENSES/BasicSR.txt](LICENSES/BasicSR.txt)). Datasets (`DIV2K`, `FFHQ`, `IXI` CC BY-SA 3.0) and pretrained feature backbones remain under their original provider licenses.
+
+The generator derives from BasicSR (commit b638e0e09efa150293423adab6f47a335fb8cd1a; [Apache-2.0 license](LICENSES/BasicSR.txt)). Datasets and pretrained feature networks remain under their original provider licenses.

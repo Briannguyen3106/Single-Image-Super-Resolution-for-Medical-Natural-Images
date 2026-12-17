@@ -197,7 +197,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 > We select the 50k checkpoint using a validation score that prioritizes landmark consistency while accounting for feature distances on both face and natural images. We then evaluate it on five thousand held-out faces.
 >
-> Compared with the original SRGAN, NME falls by forty point one percent, from zero point zero three zero six to zero point zero one eight three. PSNR increases from twenty-three point six seven to twenty-five point three seven decibels, and SSIM also improves.
+> Compared with the original SRGAN, NME falls by forty point one percent, and by nineteen point eight percent compared with SRResNet. SRResNet still achieves the highest PSNR and SSIM, while SRGAN has the lowest face LPIPS. SRGAN-Face achieves the best landmark consistency of the three.
 >
 > The example illustrates the change in facial structure compared with the HR reference. LPIPS increases, reflecting a trade-off with the perceptual objective. NME measures detector-based landmark agreement, not identity preservation.
 >
@@ -211,11 +211,11 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **Lời thoại**
 
-> For MRI, we use normalized T1 sagittal slices from 581 IXI subjects. Why not use a single-slice 2D SR model? It ignores neighboring slices that contain related anatomy. Full 3D convolution could exploit wider context, but requires volumetric feature tensors. Our target is just one high-resolution plane.
+> MRI is a 3D volume made of consecutive 2D slices. We use T1 MRI from 581 IXI subjects. In single-slice 2D SR, one LR slice enters the network and a 2D convolution moves across height and width. It reconstructs one HR slice but cannot see neighboring anatomy. In full 3D SR, convolution also moves along depth, capturing relationships across slices at higher computational and memory cost.
 >
-> We choose 2.5D as a compromise: three adjacent LR slices enter as channels, while all convolutions remain 2D. The first convolution combines their information, and the existing residual trunk and PixelShuffle head reconstruct the center slice. The bilinear skip uses only that slice to preserve the target plane.
+> We choose 2.5D as a compromise: the previous, center and next LR slices are stacked as three channels, not RGB colors. The first 2D convolution mixes them; the residual blocks and PixelShuffle reconstruct only the center slice, with a bilinear skip from that slice. This exploits local 3D anatomical context without full 3D convolutions.
 >
-> A matched single-slice 2D experiment tests the value of this additional context.
+> We compare against a matched 2D model to measure the benefit of neighboring slices.
 
 *Thao tác:* chỉ sơ đồ ba lát input và một lát output. Lưu ý offline 2.5D có các lát liền kề thực; chưa giải thích chế độ upload một lát cho đến demo.
 
@@ -285,7 +285,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 - Nếu muốn hiện HR bên cạnh, chuẩn bị cặp HR phù hợp cho ảnh upload. Không tự nhận một ảnh HR khác là ground truth.
 - Mở sẵn tab web, file PDF và ảnh demo, ghi nhớ cách chuyển nhanh. Chuẩn bị một video capture hoặc ảnh kết quả chạy thật làm phương án dự phòng; video chưa được cung cấp trong deck.
 - Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 17, không để mất toàn bộ thời lượng demo.
-- Nếu bị hỏi latency: ảnh chụp 2,37 giây là một lần demo tương tác riêng; 236,1 ms ở B7 là median warmed runner của 10 request local trên LR 192×128, không tính HTTP transport. Không dùng hai số như cùng một benchmark.
+- Nếu bị hỏi latency: ảnh chụp 2,37 giây là một lần demo tương tác riêng; 236,1 ms ở B7 là median HTTP upload-to-PNG sau warm-up của 10 request local trên LR 192×128, bao gồm HTTP transport và tải PNG. Không dùng hai số như cùng một benchmark.
 
 ### Slide 18 — Conclusion
 
@@ -293,7 +293,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **Lời thoại**
 
-> To conclude, our project has three main results. SRResNet reaches twenty-nine point zero one decibels on DIV2K. Face adaptation reduces landmark error by forty point one percent. Finally, 2.5D MRI reconstruction improves foreground-region PSNR by zero point four decibels over the matched 2D model.
+> To conclude, our project has three main results. SRResNet reaches twenty-nine point zero one decibels on DIV2K. Face adaptation reduces landmark error by forty point one percent relative to SRGAN, and nineteen point eight percent relative to SRResNet. Finally, 2.5D MRI reconstruction improves foreground-region PSNR by zero point four decibels over the matched 2D model.
 >
 > We integrate these models into one application, letting users select a model according to their image domain and reconstruction objective. Future work includes MRI slice-stack uploads and evaluation on acquired low-resolution data. Our current MRI results support research visualization, not clinical diagnosis.
 >
@@ -326,7 +326,7 @@ Không tính B1–B7 vào 19:05. Phần này để cả team thống nhất câu
 | B4 | Why select MRI Stage II at 20k rather than 25k? | We minimize validation DISTS subject to foreground-region SSIM of at least 0.7703, about 90% of Stage I validation SSIM. The selected combined model is at 20k. The two separate ablations are at 25k, so their endpoints are not perfectly matched. |
 | B5 | Are the results consistent across acquisition sites? | SRResNet-MRI 2.5D leads in ROI PSNR and SSIM at all three sites, while SRGAN-MRI leads in DISTS. Fourier zero-fill uses a separate degradation, so we should not treat it as a directly matched comparison. |
 | B6 | What happens when the web app receives only one MRI slice? | It repeats that slice across the three input channels. Using the same checkpoint on one middle slice per subject, true neighboring inputs achieve 25.67 dB and repeated-slice inputs achieve 25.05 dB. This is a separate test from the full 2D versus 2.5D benchmark. |
-| B7 | How fast is local inference, and why does the demo time differ? | On an RTX 2050 with a 256 by 256 LR input, SRGAN-Face has 194.30 ms median runner latency and 598.5 MiB peak allocated CUDA memory. The 236.1 ms figure is a separate warmed local runner benchmark on a 192 by 128 input, excluding HTTP transport. The 2.37-second screenshot is one interactive demo run. Tiling reduces peak activation memory but may increase latency. |
+| B7 | How fast is local inference, and why does the demo time differ? | On an RTX 2050 with a 256 by 256 LR input, SRGAN-Face has 194.30 ms median runner latency and 598.5 MiB peak allocated CUDA memory. The 236.1 ms figure is a separate warm HTTP upload-to-PNG benchmark on a 192 by 128 input, including HTTP transport and PNG download. The 2.37-second screenshot reports one interactive runner measurement, which can include model loading; its warm-up state is unverified. The matching warm runner median is 92.0 ms. Tiling reduces peak activation memory but may increase latency. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

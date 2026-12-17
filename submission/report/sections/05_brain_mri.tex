@@ -3,7 +3,7 @@
 \label{ch:mri}
 \label{ch:data}
 \section{Task and design requirements}
-The MRI workflow enlarges individual T1-weighted brain slices in plane. The evaluation prioritizes agreement with the paired reference within a foreground-head region. Adjacent slices can provide cross-slice context, so we compare a three-slice input with a matched one-slice model. Our benchmark reconstructs normalized images with simulated LR for research visualization.
+The primary MRI task is single-image super-resolution of one T1-weighted brain slice in plane, using only that slice as input. The evaluation prioritizes agreement with the paired reference within a foreground-head region. As an experimental extension, we compare a three-slice input with the matched single-slice model to measure the benefit of neighboring anatomy. Our benchmark reconstructs normalized images with simulated LR for research visualization.
 
 \section{IXI T1 and paired degradations}
 To evaluate medical-image super-resolution without leaking anatomy across splits, we use the official IXI T1-weighted structural Brain MRI archive~\cite{ixi} containing 581 healthy-subject 3D NIfTI volumes acquired across three London clinical sites: Guy's Hospital (Philips 1.5T, 322 subjects), Hammersmith Hospital (Philips 3T, 185 subjects), and Institute of Psychiatry (GE 1.5T, 74 subjects). All 581 volumes pass integrity, orientation, and dynamic-range validation (zero quarantined).
@@ -15,17 +15,19 @@ Slices with at least 15\% foreground area ($I>0.05$) are retained. The subject-l
 \paragraph{Spatial alignment and degradation protocol.}
 The main MRI comparison uses center-aligned Bicubic $\times4$ downsampling of normalized T1 slices ($256\times256$ HR to $64\times64$ LR). The two zero-shot models, the three MRI-trained models, and the Bicubic upsampling reference share this LR construction. A separate zero-fill reference uses LR obtained by cropping the central 2D Fourier coefficients of the normalized HR image. The two degradation procedures have different sampling grids. The Fourier reference is a simulation derived from image data.
 
-\section{2.5D generator and training}
+\section{Single-slice generator and contextual extension}
 \label{sec:mri_method}
 \subsection{Architecture and slice context}
-Nearby sagittal slices can show the continuation of structures that are ambiguous in the LR center slice. We choose a 2.5D design that uses this context while keeping 2D convolutions and one grayscale output per call. This fits the in-plane task without a volumetric inference pipeline.
+The primary single-slice configuration uses the modified SRResNet backbone with one grayscale input and one grayscale output, retaining the two-dimensional residual blocks and PixelShuffle head. Its reconstruction is $G_{\theta}^{\mathrm{2D}}(x_z)=R_{\theta}(x_z)+\operatorname{Bilinear}_{\times4}(x_z)$. It requires no neighboring slices and directly follows the single-image task.
+
+Nearby sagittal slices can show the continuation of structures that are ambiguous in the LR center slice. We investigate a 2.5D extension that uses this additional context while keeping 2D convolutions and one grayscale output per call. The triplet experiment is context-assisted in-plane reconstruction, rather than strict single-image SR.
 
 The MRI generator (\texttt{MSRResNet25D}) reuses the 16-block, 64-channel residual trunk and PixelShuffle head. The first convolution mixes the three LR slices as channels. The bilinear shortcut uses the center slice alone so that the base image corresponds to the target plane. The neighboring slices contribute through the learned correction:
 \begin{equation}
 G_{\theta}^{\mathrm{MRI}}(x_{z-1:z+1}) = R_{\theta}(x_{z-1:z+1}) + \operatorname{Bilinear}_{\times4}(x_z).
 \label{eq:mri_25d}
 \end{equation}
-The 2.5D model has 1,516,417 parameters. We train a matched 2D reference with the center slice alone and the same Stage I recipe to assess the value of the neighboring inputs. Section~\ref{sec:mri_results} reports the comparison on held-out subjects.
+The 2.5D model has 1,516,417 parameters. Both configurations use the same Stage I recipe to isolate the value of neighboring inputs. Section~\ref{sec:mri_results} reports the comparison on held-out subjects.
 
 \begin{figure}[htbp]
 \centering
@@ -35,7 +37,7 @@ The 2.5D model has 1,516,417 parameters. We train a matched 2D reference with th
 \end{figure}
 
 \subsection{Stage I and Stage II objectives}
-Stage I trains a fidelity-oriented reconstruction model for the MRI workflow. Stage II starts from its exponential moving average (EMA) weights and retains the generator architecture to evaluate whether the added feature and adversarial objectives improve feature similarity. Table~\ref{tab:mri_results} quantifies the accompanying change in paired fidelity.
+Stage I trains the fidelity-oriented single-slice and contextual SRResNet variants. Stage II starts from the EMA weights of the 2.5D variant and retains its architecture to evaluate whether the added feature and adversarial objectives improve feature similarity. The Stage II results are therefore part of the contextual extension. Table~\ref{tab:mri_results} quantifies the accompanying change in paired fidelity.
 
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
 \item \textbf{Stage I (\texttt{SRResNet-MRI}).} Trained from scratch on IXI T1 for 60,000 updates (batch 32, $32\times32$ LR / $128\times128$ HR patches, $D_4$ flips/rotations, bfloat16 (BF16) forward autocast with strict FP32 loss computation, Adam with cosine decay $2\times10^{-4}\to 10^{-6}$, EMA decay 0.999) using a frequency- and structure-aware reconstruction loss:
@@ -133,6 +135,9 @@ Fourier zero-fill reference & $0.2244$ & $0.6283$ & $0.8227$ & $0.2972$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Single-slice results and contextual extension.}
+In the strict single-image setting, SRResNet-MRI (2D) achieves 26.16\,dB mean FG-ROI PSNR and 0.8421 SSIM, compared with 23.10\,dB and 0.7158 for Bicubic. The results below assess the additional context separately.
 
 \paragraph{Offline triplets and web uploads.}
 The 2.5D rows in Table~\ref{tab:mri_results} use the target slice and two neighboring LR slices. For a single uploaded slice, the web service repeats the input as $[I,I,I]$ (Section~\ref{sec:application}). In a separate input-sensitivity check on one selected middle slice per test subject, the same 2.5D checkpoint achieves 25.673\,dB with adjacent slices and 25.054\,dB with repetition, illustrating the contribution of neighboring context. The matched 2D--2.5D comparison below instead uses all eligible test slices and the original input formats; the two evaluations have distinct protocols.
