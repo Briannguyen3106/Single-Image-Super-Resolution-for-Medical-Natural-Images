@@ -9,3 +9,4 @@
 
 .zoom-level{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:0 6px;font-size:12px;font-variant-numeric:tabular-nums;color:#315c97;border-left:1px solid #e2e7ef}.viewport,.wipe-viewport{overflow-anchor:none}
 
+.mode-options label[hidden], [data-domain-only][hidden]{display:none!important}

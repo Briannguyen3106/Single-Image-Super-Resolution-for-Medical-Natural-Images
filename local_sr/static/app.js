@@ -65,13 +65,11 @@ function setDomain(domain) {
     if (!visible) input.checked = false;
   });
   if (domain === "mri") {
-    $("domain-note").textContent = "Chế độ MRI T1 não (2.5D): ảnh 2D đơn lát được chuyển mức xám [I,I,I] và phóng lớn ×4.";
+    $("domain-note").textContent = "MRI T1 não (2.5D) · mặc định: SRResNet-MRI. Ảnh đơn lát được chuyển mức xám [I,I,I] và phóng lớn ×4.";
     $("sample-note").textContent = "IXI019 lát cắt giữa não (tập test) · 64 × 64 → 256 × 256 px kèm HR gốc";
     const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri"]:not(:disabled)');
-    const mriGan = document.querySelector('input[name="methods"][value="srgan_mri"]:not(:disabled)');
     document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
     if (mriRes) mriRes.checked = true;
-    if (mriGan) mriGan.checked = true;
     const panel = $("methods-panel");
     if (panel) panel.open = true;
   } else {
@@ -173,8 +171,8 @@ function render(items) {
   if (generated.length > 1) compareView = "grid";
   const wipeTarget = generated.length === 1 ? generated[0]
     : (items.find(item => item.method === "srgan_face50k")
-       || items.find(item => item.method === "srgan_mri")
        || items.find(item => item.method === "srresnet_mri")
+       || items.find(item => item.method === "srgan_mri")
        || items.find(item => item.method === "srgan")
        || generated[0]);
   beforeAfter.setPair(items.find(item => item.method === "input"), wipeTarget);
@@ -412,4 +410,5 @@ fetch("/api/health").then(apiJSON).then(health => {
     input.disabled = !ready;
     if (!ready) input.checked = false;
   }
+  setBusy(busy);
 }).catch(() => {});

@@ -58,10 +58,10 @@ python tools/benchmark_rigorous.py
 
 | Model | Role | Architecture |
 | --- | --- | --- |
-| **SRGAN-Face** *(web default)* | Facial structure-preserving natural SR | Modified SRResNet noBN (16 blocks / 64 feat, 3→3ch, ×4, 1.52M params) |
+| **SRGAN-Face** *(Natural tab default)* | Facial structure-preserving natural SR | Modified SRResNet noBN (16 blocks / 64 feat, 3→3ch, ×4, 1.52M params) |
 | **SRGAN** (`best145k`) | Natural-image perceptual detail | Same generator; VGG19 + VGGStyleDiscriminator128 |
 | **SRResNet** (`best995k`) | Natural-image pixel fidelity baseline | Same generator; L1 objective |
-| **SRResNet-MRI (2.5D)** | Brain MRI reconstruction baseline | `MSRResNet25D` (3 adjacent slices → 1 center slice, 1.52M params) |
+| **SRResNet-MRI (2.5D)** *(MRI tab default)* | Brain MRI reconstruction fidelity | `MSRResNet25D` (3 adjacent slices → 1 center slice, 1.52M params) |
 | **SRGAN-MRI (2.5D)** | Brain MRI perceptual/adversarial SR | `MSRResNet25D` + `UNetDiscriminatorSN(1ch)` + `ShallowVGG19` |
 | **Bicubic** | Classical interpolation baseline | No learned weights |
 

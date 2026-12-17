@@ -1,0 +1,132 @@
+{
+  "protocol": "Fixed content-based LR crops, RGB PNG, learned inference with 48 LR pixel context; equal-size 256px display; outputs clamped/rounded uint8 like the web. Not image-level metrics.",
+  "models": {
+    "srresnet": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
+    "srgan": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33",
+    "srgan_face50k": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+  },
+  "cases": [
+    {
+      "id": "0846",
+      "label": "Building edges",
+      "lr_box": [
+        224,
+        108,
+        288,
+        172
+      ],
+      "hr_box": [
+        896,
+        432,
+        1152,
+        688
+      ],
+      "context_lr_box": [
+        176,
+        60,
+        336,
+        220
+      ],
+      "lr_sha256": "1ed26d96cbd5885f73dfdffbebbe9a048276036bf050c435a4da190199a932a0",
+      "hr_sha256": "eaef63b3b0889ea99559e1e959240393505d9f6d4d5cb7f6a90729b024b4ffb4",
+      "crop_mae_uint8": {
+        "Bicubic": 0.09637165942223243,
+        "SRResNet": 0.06934497309666054,
+        "SRGAN": 0.07946530011744282,
+        "SRGAN-Face": 0.07717087689568014
+      }
+    },
+    {
+      "id": "0805",
+      "label": "Animal fur",
+      "lr_box": [
+        312,
+        128,
+        376,
+        192
+      ],
+      "hr_box": [
+        1248,
+        512,
+        1504,
+        768
+      ],
+      "context_lr_box": [
+        264,
+        80,
+        424,
+        240
+      ],
+      "lr_sha256": "e2b12af50a65a348152d23a7c1284db7d754eb5bfc994f2fdaffed4665329c08",
+      "hr_sha256": "e28d56feee10c2e2663f347dda574fff736894dba37341d37b91bac2ecd863b2",
+      "crop_mae_uint8": {
+        "Bicubic": 0.03049362282347835,
+        "SRResNet": 0.026307508680555557,
+        "SRGAN": 0.040543180976817805,
+        "SRGAN-Face": 0.0404104594311683
+      }
+    },
+    {
+      "id": "0891",
+      "label": "Small signage",
+      "lr_box": [
+        48,
+        176,
+        112,
+        240
+      ],
+      "hr_box": [
+        192,
+        704,
+        448,
+        960
+      ],
+      "context_lr_box": [
+        0,
+        128,
+        160,
+        288
+      ],
+      "lr_sha256": "788d70aff36f26bced602f2cab890832aa08959209c8b5839464678686aa3448",
+      "hr_sha256": "8e36e76f3675831c87b2e645e70ef33513b898dc09beb20b0bdcc61cc6d63bed",
+      "crop_mae_uint8": {
+        "Bicubic": 0.03138900457643995,
+        "SRResNet": 0.016361131855085784,
+        "SRGAN": 0.025094584546058007,
+        "SRGAN-Face": 0.022885211620455474
+      }
+    },
+    {
+      "id": "0821",
+      "label": "Geometric pattern",
+      "lr_box": [
+        180,
+        100,
+        244,
+        164
+      ],
+      "hr_box": [
+        720,
+        400,
+        976,
+        656
+      ],
+      "context_lr_box": [
+        132,
+        52,
+        292,
+        212
+      ],
+      "lr_sha256": "4b9fcdd4e94516f3ea12badfa967ff5762aa0afe905f5dc6de87dacc50767cd0",
+      "hr_sha256": "0eb14dfcb1d21cb5d3437dc5135c458154cd7fabed8147fbdc415d3ef671c14b",
+      "crop_mae_uint8": {
+        "Bicubic": 0.030704652873519197,
+        "SRResNet": 0.012838266410079657,
+        "SRGAN": 0.019008422053717323,
+        "SRGAN-Face": 0.01711292142182394
+      }
+    }
+  ],
+  "figure_sha256": "d16c178c3bb32c3460ae409c5e7134e2bb03db9e19644d42121a2ecfed40e5fc",
+  "face_retention_figure_sha256": "4f44605916754eefdbf29740b86f2358cb29388a566f66df688dc4a04b1fee9f"
+}

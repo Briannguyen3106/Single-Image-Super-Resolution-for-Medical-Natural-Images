@@ -6,9 +6,9 @@
   <meta name="color-scheme" content="light">
   <title>Chi tiết · SRResNet / SRGAN ×4</title>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/x-icon">
-  <link rel="stylesheet" href="/static/style.css?v=tabs-20261215">
+  <link rel="stylesheet" href="/static/style.css?v=domain-models-20261217">
   <script src="/static/before_after.js?v=tabs-20261215" defer></script>
-  <script src="/static/app.js?v=tabs-20261215" defer></script>
+  <script src="/static/app.js?v=domain-models-20261217" defer></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="/" aria-label="Trang chủ"><span class="brand-mark">×4</span> Chi tiết <span class="brand-sub">/ Image workbench</span></a><span class="local-badge"><i></i> Chạy trên máy của bạn</span></header>
@@ -32,12 +32,12 @@
         <p id="sample-note" class="sample-note">Crop thật từ DIV2K 0518 · 192 × 128 px</p>
         <details class="advanced-methods" id="methods-panel"><summary>So sánh phương pháp · nâng cao</summary>
         <fieldset><legend><span class="section-number">02</span> Phương pháp phóng lớn</legend><div class="mode-options">
-          <label data-domains="natural,mri"><input type="checkbox" name="methods" value="srresnet"><span>SRResNet<small>Ảnh tự nhiên (hoặc đối chiếu zero-shot trên MRI).</small></span></label>
+          <label data-domains="natural"><input type="checkbox" name="methods" value="srresnet"><span>SRResNet<small>Ảnh tự nhiên; ưu tiên độ trung thực điểm ảnh.</small></span></label>
           <label data-domains="natural"><input type="checkbox" name="methods" value="srgan"><span>SRGAN<small>Ảnh tự nhiên; ưu tiên chi tiết và chất liệu bề mặt.</small></span></label>
           <label id="face50k-option" data-domains="natural"><input type="checkbox" name="methods" value="srgan_face50k" checked><span>SRGAN-Face<small>Mặc định · Ảnh có người; ưu tiên đường nét khuôn mặt.</small></span></label>
-          <label id="mri-resnet-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srresnet_mri"><span>SRResNet-MRI<small>MRI não IXI T1 (2.5D); ưu tiên trung thực cấu trúc (+1.13 dB vs 0-shot).</small></span></label>
-          <label id="mri-gan-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srgan_mri"><span>SRGAN-MRI<small>MRI não IXI T1 (2.5D); ưu tiên độ nét mô và biên ranh giới (DISTS 0.091).</small></span></label>
-          <label data-domains="natural,mri"><input type="checkbox" name="methods" value="bicubic"><span>Bicubic<small>Phóng lớn nhanh để xem hoặc so sánh.</small></span></label>
+          <label id="mri-resnet-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srresnet_mri"><span>SRResNet-MRI<small>Mặc định · MRI T1; ưu tiên độ trung thực cường độ và cấu trúc.</small></span></label>
+          <label id="mri-gan-option" data-domains="mri" hidden><input type="checkbox" name="methods" value="srgan_mri"><span>SRGAN-MRI<small>MRI T1; ưu tiên chi tiết cảm nhận và đối chiếu trực quan.</small></span></label>
+          <label data-domains="natural"><input type="checkbox" name="methods" value="bicubic"><span>Bicubic<small>Phóng lớn nhanh để xem hoặc so sánh.</small></span></label>
         </div><p class="selection-note">Chọn một hoặc nhiều phương pháp để so sánh.</p></fieldset>
         </details>
         <button id="process" class="primary" type="button" disabled>Phóng lớn ảnh ×4</button>
@@ -66,7 +66,7 @@
         <div class="result-footer"><span class="sync-indicator"><i></i> Thu phóng và cuộn đồng bộ</span><span>PNG · RGB · ×4 mỗi chiều</span></div>
       </section>
     </div>
-    <footer><span>SRGAN-Face · SRGAN · SRResNet · SRResNet-MRI · SRGAN-MRI · Bicubic</span><p>HR từ data dùng để đối chiếu hình ảnh. Web chưa tính PSNR/SSIM.</p></footer>
+    <footer><span data-domain-only="natural">SRGAN-Face · SRGAN · SRResNet · Bicubic</span><span data-domain-only="mri" hidden>SRResNet-MRI · SRGAN-MRI</span><p>HR từ data dùng để đối chiếu hình ảnh. Web chưa tính PSNR/SSIM.</p></footer>
   </main>
 </body>
 </html>

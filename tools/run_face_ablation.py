@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import gc
 import json
 import math
@@ -57,13 +58,14 @@ class TorchvisionVGGMulti(nn.Module):
         return out
 
 
-def discover_ffhq(ffhq_root: Path) -> dict[int, Path]:
+def discover_ffhq(ffhq_root: Path, test_only: bool = False) -> dict[int, Path]:
     faces: dict[int, Path] = {}
     for p in ffhq_root.rglob("*.png"):
         if re.fullmatch(r"\d{5}", p.stem):
             faces[int(p.stem)] = p
-    if len(faces) < 70000:
-        raise RuntimeError(f"Expected 70,000 FFHQ PNGs under {ffhq_root}, found {len(faces)}")
+    expected = set(range(65000,70000)) if test_only else set(range(70000))
+    if not expected.issubset(faces):
+        raise RuntimeError(f"Missing {len(expected-set(faces))} required FFHQ PNGs under {ffhq_root}")
     return faces
 
 
@@ -104,6 +106,7 @@ def evaluate_faces_5000(
     ref_cache: dict[int, tuple[torch.Tensor, torch.Tensor]],
     label: str,
     batch_size: int = 32,
+    per_case_dir: Path | None = None,
 ) -> dict:
     model.eval()
     cases = validation_cases(65000, 70000, [12, 16, 24, 32])
@@ -167,6 +170,12 @@ def evaluate_faces_5000(
         f"PSNR={overall['PSNR_dB']:.4f} SSIM={overall['SSIM']:.4f} LPIPS={overall['LPIPS']:.5f} ({dt:.1f}s)",
         flush=True,
     )
+    if per_case_dir is not None:
+        per_case_dir.mkdir(parents=True, exist_ok=True)
+        fields = sorted({key for row in rows for key in row})
+        with (per_case_dir / f'{label}_face_per_case.csv').open('w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader(); writer.writerows(rows)
     return {"overall": overall, "by_lr_size": by_size, "seconds": round(dt, 2), "n_cases": len(rows)}
 
 
@@ -303,14 +312,17 @@ def main() -> None:
     parser.add_argument("--fan98", type=Path, default=ROOT / "outputs/pretrained/face_sr/fan98.pth")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "outputs/evaluation/face_ablation")
     parser.add_argument("--control-updates", type=int, default=20000)
+    parser.add_argument("--control-checkpoint", type=Path, help="Evaluate an archived no-heatmap checkpoint without retraining")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    faces = discover_ffhq(args.data_root / "FFHQ128")
+    faces = discover_ffhq(args.data_root / "FFHQ128", test_only=args.control_checkpoint is not None)
     div2k_root = args.data_root / "DIV2K"
-    patches = build_natural_lr_patches(
-        div2k_root, ROOT / "data/splits/div2k_750_50_seed42.json", args.out_dir / "natural_lr32.npy"
-    )
+    patches = None
+    if args.control_checkpoint is None:
+        patches = build_natural_lr_patches(
+            div2k_root, ROOT / "data/splits/div2k_750_50_seed42.json", args.out_dir / "natural_lr32.npy"
+        )
 
     evaluator = IndependentLandmarks(args.fan98).to(device).eval()
     lpips_fn = frozen(lpips.LPIPS(net="alex", version="0.1", verbose=False).to(device))
@@ -320,19 +332,19 @@ def main() -> None:
 
     # 1. Cross-check SRGAN best145k (published NME = 0.03062)
     m_gan = load_generator(ROOT / "models/srgan_best145k.pt", device)
-    results["srgan_best145k_check"] = evaluate_faces_5000(m_gan, faces, evaluator, lpips_fn, device, ref_cache, "SRGAN_145k")
+    results["srgan_best145k_check"] = evaluate_faces_5000(m_gan, faces, evaluator, lpips_fn, device, ref_cache, "SRGAN_145k", per_case_dir=args.out_dir)
     del m_gan
     torch.cuda.empty_cache()
 
     # 2. Evaluate SRResNet best995k on exact 5,000 test faces
     m_res = load_generator(ROOT / "models/srresnet_best995k.pt", device)
-    results["srresnet_best995k"] = evaluate_faces_5000(m_res, faces, evaluator, lpips_fn, device, ref_cache, "SRResNet_995k")
+    results["srresnet_best995k"] = evaluate_faces_5000(m_res, faces, evaluator, lpips_fn, device, ref_cache, "SRResNet_995k", per_case_dir=args.out_dir)
     del m_res
     torch.cuda.empty_cache()
 
     # 3. Evaluate SRGAN-Face 50k cross-check (optional consistency check)
     m_face50 = load_generator(ROOT / "models/srgan_face50k.pt", device)
-    results["srgan_face50k_check"] = evaluate_faces_5000(m_face50, faces, evaluator, lpips_fn, device, ref_cache, "SRGAN_Face_50k")
+    results["srgan_face50k_check"] = evaluate_faces_5000(m_face50, faces, evaluator, lpips_fn, device, ref_cache, "SRGAN_Face_50k", per_case_dir=args.out_dir)
     del m_face50
     torch.cuda.empty_cache()
 
@@ -341,13 +353,20 @@ def main() -> None:
     lpips_fn.cpu()
     gc.collect()
     torch.cuda.empty_cache()
-    ctrl_ckpt = train_control_no_heatmap(
-        faces, patches, ROOT / "models/srgan_best145k.pt", args.out_dir, device, total_updates=args.control_updates
-    )
+    if args.control_checkpoint is None:
+        ctrl_ckpt = train_control_no_heatmap(
+            faces, patches, ROOT / "models/srgan_best145k.pt", args.out_dir, device, total_updates=args.control_updates
+        )
+    else:
+        ctrl_ckpt = args.control_checkpoint
+        meta = torch.load(ctrl_ckpt, map_location='cpu', weights_only=True)
+        if meta.get('kind') != 'face_ablation_no_hm_20k' or meta.get('step') != args.control_updates or meta.get('geometry_weight') != 0:
+            raise ValueError('Expected archived no-heatmap control at the requested update count')
+        del meta
     evaluator.to(device)
     lpips_fn.to(device)
     m_ctrl = load_generator(ctrl_ckpt, device)
-    results["control_no_hm_20k_faces"] = evaluate_faces_5000(m_ctrl, faces, evaluator, lpips_fn, device, ref_cache, "Control_noHM_20k")
+    results["control_no_hm_20k_faces"] = evaluate_faces_5000(m_ctrl, faces, evaluator, lpips_fn, device, ref_cache, "Control_noHM_20k", per_case_dir=args.out_dir)
     results["control_no_hm_20k_div2k"] = evaluate_div2k_100(m_ctrl, div2k_root, lpips_fn, device, "Control_noHM_20k")
     del m_ctrl
     torch.cuda.empty_cache()

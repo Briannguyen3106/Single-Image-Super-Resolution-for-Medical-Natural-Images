@@ -1,0 +1,53 @@
+{
+  "case_counts": {
+    "SRGAN": {
+      "n_cases": 5000,
+      "n_geometry_evaluable": 5000,
+      "mean_hr_point_coverage": 1.0,
+      "mean_sr_point_failure_rate": 8.88888888888889e-06,
+      "n_faces_with_any_failed_sr_point": 1,
+      "n_failed_sr_points": 2,
+      "n_valid_hr_points": 225000,
+      "source_sha256": "d7970760c9d91c904febd55f86f3b78ca82ac4ab9eb28809451fe92c4061d02e"
+    },
+    "SRGAN-Face (20k)": {
+      "n_cases": 5000,
+      "n_geometry_evaluable": 5000,
+      "mean_hr_point_coverage": 1.0,
+      "mean_sr_point_failure_rate": 0.0,
+      "n_faces_with_any_failed_sr_point": 0,
+      "n_failed_sr_points": 0,
+      "n_valid_hr_points": 225000,
+      "source_sha256": "07859796e41d5c712d94a4e8274a391a732621c4668fcd2ddeeae754534b1578"
+    },
+    "SRGAN-Face (50k)": {
+      "n_cases": 5000,
+      "n_geometry_evaluable": 5000,
+      "mean_hr_point_coverage": 1.0,
+      "mean_sr_point_failure_rate": 0.0,
+      "n_faces_with_any_failed_sr_point": 0,
+      "n_failed_sr_points": 0,
+      "n_valid_hr_points": 225000,
+      "source_sha256": "e9fbc368adf6907bb643fa28b3ad40d3dcf91648311692c4878b8ce2d7225b43"
+    }
+  },
+  "nme_delta": {
+    "n_pairs": 5000,
+    "improved": 4239,
+    "worsened": 756,
+    "unchanged": 5,
+    "mean": -0.012287125594566265,
+    "min": -0.6175065006646846,
+    "max": 0.06219398710462781
+  },
+  "failure_preview": {
+    "id": 65040,
+    "lr_size": 12,
+    "baseline_nme": 0.021292526192135282,
+    "adapted_nme": 0.026966823099388016,
+    "selection": "greatest NME increase among 80 saved fixed preview IDs",
+    "source_sha256": "8fef6ea6bd540b9aa989c58c79b35fef44a17caef0f0049af002d00712753227",
+    "figure_sha256": "bb47f2a3199ca36aa164514ebef317840010653e746e7e7f46799718ddc07092"
+  },
+  "delta_figure_sha256": "34f50bfa3a2e1551f2c014274b5b1941f7e4e68baecf58a5b1e82e6fb5a77715"
+}

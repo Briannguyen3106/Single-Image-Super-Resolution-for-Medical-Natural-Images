@@ -2,7 +2,7 @@
 \chapter{Related Work}
 \label{ch:related}
 
-\section{Interpolation and Reconstruction-Based Super-Resolution}
+\section{Interpolation and reconstruction-based super-resolution}
 Bicubic interpolation estimates output values from neighboring input pixels. It is fast, deterministic, and requires no training data. We include Pillow's Bicubic resize as a practical lower-cost reference. Its role is to establish whether a learned model adds value beyond a conventional resize; it does not estimate missing scene detail from a learned image distribution.
 
 Residual convolutional models provide a learnable alternative. SRResNet and SRGAN were introduced by Ledig et al.~\cite{ledig2017}. Residual connections allow a block to learn a correction to its input representation. For spatial enlargement, sub-pixel convolution, introduced by Shi et al.~\cite{shi2016}, rearranges feature channels into a higher-resolution grid. These ideas support a generator that performs most feature extraction at LR resolution before upsampling.
@@ -11,29 +11,31 @@ EDSR removes batch normalization from its residual blocks~\cite{lim2017}. BasicS
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{srgan_reference_generator.jpg}
+\includegraphics[width=.94\linewidth]{srgan_reference_generator.jpg}
 \caption{Original SRResNet generator from Ledig et al.~\cite{ledig2017}. The label $k$ denotes kernel size, $n$ the output channels, and $s$ the stride. Figure~\ref{fig:implemented_generator} shows the implemented variant.}
 \label{fig:generator}
 \end{figure}
 
-\section{Perceptual and Adversarial Super-Resolution}
+\section{Perceptual and adversarial super-resolution}
 A pixel objective rewards numerical agreement with a paired HR target. Where the LR observation is ambiguous, optimizing pixelwise $L_2$ loss targets the conditional mean while $L_1$ targets the conditional median of plausible HR reconstructions; both tend to favor smoother estimates over a specific high-frequency texture. Feature-based perceptual losses compare learned representations rather than only corresponding pixels. Johnson et al.~\cite{johnson2016} showed how a fixed pretrained VGG network~\cite{simonyan2015} can provide an objective for image transformation and super-resolution.
 
 SRGAN adds a discriminator that supplies an adversarial learning signal~\cite{goodfellow2014,ledig2017}. Ledig et al.\ use a VGG-style classifier for image crops. Real-ESRGAN uses a spectral-normalized U-Net discriminator with spatial outputs~\cite{wang2021realesrgan}. The natural and MRI chapters explain how we use these design options.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{srgan_reference_discriminator.jpg}
+\includegraphics[width=.94\linewidth]{srgan_reference_discriminator.jpg}
 \caption{Original SRGAN discriminator from Ledig et al.~\cite{ledig2017}. The implemented natural-image discriminator and training paths appear in Figure~\ref{fig:training_roles}.}
 \label{fig:original_discriminator}
 \end{figure}
 
 LPIPS uses learned features to assess paired image similarity~\cite{zhang2018}. The perception--distortion trade-off motivates reporting complementary criteria~\cite{blau2018}. MRI image-quality studies assess feature-based metrics against reader ratings for specific tasks and distortions~\cite{kastryulin2023,adamson2025}.
 
-\section{Structure-Aware Face Super-Resolution}
+\section{Structure-aware face super-resolution}
 Small faces expose a limitation of texture-oriented reconstruction: additional apparent detail can coexist with displaced eyes, nose, or mouth. Super-FAN integrates facial alignment and super-resolution using heatmap supervision~\cite{bulat2018}. It motivates using the response of a landmark network as a structural learning signal.
 
-Our extension uses frozen landmark guidance with the existing generator. Chapter~\ref{ch:natural} describes how guidance and evaluation use separate landmark networks.
+Our extension uses frozen landmark guidance with the existing generator to address this structural limitation. It is evaluated on aligned portraits; agreement with a landmark network remains a proxy rather than proof of identity preservation. Chapter~\ref{ch:natural} describes how guidance and evaluation use separate landmark networks.
 
 \section{Brain MRI super-resolution}
-Three-dimensional approaches such as DCSRN process volumetric brain MRI inputs with 3D convolutions~\cite{chen2018dcsrn}. The 2.5D model in this project stacks neighboring slices as channels for 2D convolutions and reconstructs the central slice. SynthSR evaluates tasks such as segmentation and morphometry on reconstructed brain volumes~\cite{iglesias2023synthsr}. Our IXI T1 benchmark evaluates paired reconstruction of slices with simulated in-plane downsampling. Learned reconstruction priors can introduce details unsupported by the measurements~\cite{bhadra2021hallucinations}. We interpret crop appearance separately from quantitative similarity to the paired reference.
+Three-dimensional approaches such as DCSRN process volumetric brain MRI inputs with 3D convolutions~\cite{chen2018dcsrn}. Our in-plane task does not require volumetric output: we retain 2D convolutions but stack neighboring slices as channels to supply limited cross-slice context. This 2.5D compromise cannot enforce consistency throughout a reconstructed volume. SynthSR evaluates tasks such as segmentation and morphometry on reconstructed brain volumes~\cite{iglesias2023synthsr}. Our IXI T1 benchmark instead evaluates paired reconstruction of slices with simulated in-plane downsampling. Learned reconstruction priors can introduce details unsupported by the measurements~\cite{bhadra2021hallucinations}. This motivates measuring reference fidelity separately from feature distance and limiting the service to research visualization rather than clinical inference.
+
+In summary, interpolation provides a low-cost reference but cannot infer missing detail from training data. Residual learning improves paired reconstruction, while feature and adversarial objectives target texture at the expense of possible spatial mismatch. Landmark guidance addresses a particular structural failure in portraits. MRI introduces a different structural requirement: adjacent-slice context and MRI-domain reconstruction losses may improve paired fidelity, but feature similarity alone cannot establish anatomy. These complementary limitations motivate the selectable methods rather than a single universally preferred generator.

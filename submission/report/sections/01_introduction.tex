@@ -3,21 +3,37 @@
 \label{ch:introduction}
 
 \section{Motivation}
-\noindent\textbf{Natural images.} Low-resolution photographs often look soft when enlarged for viewing or reuse. We aim to make these images clearer at larger sizes, with model options that emphasize reconstruction fidelity, finer-looking texture, or facial landmark consistency in aligned portraits.
+\noindent\textbf{Natural images.} Users enlarge low-resolution photographs for viewing or reuse. The choice of model depends on whether fidelity, visible texture, or facial landmark consistency matters most.
 
 \noindent\textbf{Medical images.} We aim to make enlarged T1-weighted brain MRI slices easier to inspect for research while preserving visible anatomical structures.
 
-For both workflows, users upload an image, choose a model, preview the result, and download a PNG.
+Several high-resolution (HR) images can produce the same low-resolution (LR) observation. This ambiguity motivates separate measures for fidelity and perceptual similarity.
 
-Single-image super-resolution (SISR) is ill-posed because several high-resolution (HR) images can produce the same low-resolution (LR) observation. We therefore evaluate reconstruction fidelity and perceptual similarity separately.
+\section{Objectives and scope}
+We deliver a local $\times4$ web service for the IT3320E Application Track. \textbf{Natural RGB} handles photographs and portraits. \textbf{Brain MRI} handles individual T1-weighted slices for research visualization. Section~\ref{sec:application} shows the browser interface.
 
-\section{Objectives and Scope}
-For the IT3320E Application Track, we deliver an end-to-end $\times4$ service. We compare reconstruction quality against Bicubic on paired DIV2K photographs and held-out IXI T1 patients with simulated LR inputs. FFHQ128 provides a face-landmark evaluation. We measure inference latency and peak memory at specified input sizes, precisions, and hardware configurations.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\begingroup
+\setlength{\fboxsep}{5pt}
+\definecolor{flowborder}{HTML}{CAD9E5}
+\definecolor{flowfill}{HTML}{EDF4FA}
+\newcommand{\flowstep}[1]{\fcolorbox{flowborder}{flowfill}{\parbox[c][13pt][c]{0.18\linewidth}{\centering\sffamily\small\bfseries #1}}}
+\flowstep{Upload an image}\hfill$\rightarrow$\hfill
+\flowstep{Choose a model}\hfill$\rightarrow$\hfill
+\flowstep{Preview the result}\hfill$\rightarrow$\hfill
+\flowstep{Download PNG}\par
+\endgroup
+\captionof{figure}{Workflow shared by both application tabs.}
+\label{fig:application_overview}
+\end{minipage}\par\medskip
 
-\section{Project Contributions}
+To guide model selection, we evaluate reconstruction gains over Bicubic (DIV2K and IXI T1), the fidelity--feature-similarity trade-off of adversarial training, portrait adaptation (FFHQ128 and DIV2K), and the value of neighboring slices for offline MRI reconstruction. We also measure processing cost and local upload-to-download response time. Offline 2.5D MRI evaluation differs from the single-slice upload workflow.
+
+\section{Project contributions}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Local application.} We serve five generators and Bicubic in a two-tab web interface, with a benchmark for latency, memory, and tiled output.
-\item \textbf{Natural-image baselines.} We train Modified SRResNet with L1 and use it to initialize SRGAN training with pixel, VGG-feature, and adversarial losses.
-\item \textbf{Face adaptation.} We fine-tune SRGAN with frozen landmark heatmaps for 50k updates and evaluate it against SRResNet and a $\lambda_{\mathrm{hm}}=0$ control.
-\item \textbf{2.5D MRI.} We train MRI models with frequency-aware objectives and compare them with zero-shot baselines on patient-disjoint, multi-site IXI T1 data.
+\item \textbf{Local application.} Five generators and Bicubic, with latency, memory, and tiled-output measurements.
+\item \textbf{Natural images.} Modified SRResNet and an initialized SRGAN trained with pixel, VGG-feature, and adversarial losses.
+\item \textbf{Face adaptation.} A 50k landmark-guided fine-tune, compared with SRResNet and a no-heatmap control.
+\item \textbf{2.5D MRI.} Frequency-aware models evaluated with zero-shot baselines on patient-disjoint, multi-site IXI T1 data.
 \end{enumerate}

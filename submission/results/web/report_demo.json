@@ -1,0 +1,16 @@
+{
+  "scope": "Functional browser demonstration with real inference and verified PNG download; crop of the comparison panel from the recorded browser run.",
+  "input": "Built-in DIV2K 0518 training crop, 192 x 128",
+  "output_size": [
+    768,
+    512
+  ],
+  "method": "srgan_face50k",
+  "checkpoint_step": 50000,
+  "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff",
+  "device": "cuda",
+  "png_download_verified": true,
+  "output_sha256": "3de71d54fe9fb1ead28a375402131348f35c2bd16f77e7b28ceb3af49ab96c26",
+  "screenshot_sha256": "10909469ddb106d428d855bb258a7c0040d9c565aa526b99a890f9e69cf3f2a5",
+  "original_screenshot_sha256": "022b645cc34d5ede67341892caa031915b46ddc8b48bdfc541d75b81020c6ddb"
+}

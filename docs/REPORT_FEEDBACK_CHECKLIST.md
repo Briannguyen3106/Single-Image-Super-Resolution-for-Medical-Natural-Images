@@ -1,5 +1,7 @@
 # Checklist phản biện đồ án Deep Learning
 
+**Lưu ý:** File này theo dõi đợt review 7,5/10. Đợt review 7,8/10 mới hơn sử dụng hệ mã F01–F28 độc lập, xem [REPORT_FEEDBACK_LATEST.md](REPORT_FEEDBACK_LATEST.md).
+
 Nguồn chính là feedback 7,5/10 trong `Pasted text(4).txt`, gồm 317 dòng. Mục **Nguyên văn feedback** ở cuối file lưu toàn bộ nội dung để đối chiếu. Các vị trí và số trang dưới đây dùng bản PDF mà nhóm dùng để bắt đầu rà soát, tại commit `62ffbd9`. Dùng tên mục, hình và bảng để định vị khi phân trang thay đổi.
 
 Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đề thực tế, xây hệ thống đầu cuối, chuẩn bị dữ liệu mở, thích nghi mô hình và đánh giá chất lượng theo miền cùng latency và bộ nhớ. Đây là căn cứ nhóm dùng để chốt F01. Các yêu cầu chi tiết về cách tính điểm và quy cách nộp vẫn được theo dõi ở F45–F46.
@@ -51,7 +53,7 @@ Theo mô tả Track 1 mà nhóm cung cấp, hồ sơ cần đặt một vấn đ
 
 Báo cáo hiện có 41 trang. Ba chương đầu nêu động lực, công trình liên quan và bài toán chung. Chương 4 trình bày Natural Images từ DIV2K đến kết quả và mở rộng FFHQ. Chương 5 đi từ IXI T1 đến kiến trúc 2.5D, kết quả và giới hạn. Chương 6 tập hợp giao diện, các phép đo và lựa chọn mô hình. Các số mục trong checklist chi tiết bên dưới vẫn đối chiếu với bản reviewer đã đọc.
 
-- Natural Images bắt đầu ở trang PDF 9; hình generator ở trang 11 và CI NME ở trang 18.
+- Natural Images bắt đầu ở trang PDF 9; hình generator ở trang 11 và CI NME ở trang 19.
 - Brain MRI bắt đầu ở trang PDF 23; bảng kết quả chính ở trang 26 và CI gộp ở trang 41. Bảng ablation hai loss MRI ở trang PDF 27.
 - Application and Deployment bắt đầu ở trang PDF 30.
 

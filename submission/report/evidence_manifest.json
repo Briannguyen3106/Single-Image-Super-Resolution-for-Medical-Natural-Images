@@ -1,6 +1,6 @@
 {
   "training_executed": false,
-  "inference_executed": false,
+  "inference_executed": true,
   "selected_face": {
     "display_name": "SRGAN-Face",
     "step": 50000,
@@ -70,6 +70,15 @@
       "gutter_width": 20,
       "outer_padding": 12,
       "image_top": 636,
+      "image_height": 256
+    },
+    {
+      "asset": "div2k_baseline_detail.png",
+      "columns": 5,
+      "cell_width": 256,
+      "gutter_width": 14,
+      "outer_padding": 3,
+      "image_top": 38,
       "image_height": 256
     }
   ],
@@ -447,7 +456,7 @@
     },
     {
       "path": "training/mri_sr/models.py",
-      "sha256": "de3ecd2b2856557d1a24991f571843c38486d44d3f2050651cd6d76939de954c",
+      "sha256": "a6fac09ed5e39e6d748447830969c26a75641ee2827cef69d0d37d5c42728d54",
       "role": "Implemented 2.5D generator and spectral-normalized discriminator"
     },
     {
@@ -479,6 +488,156 @@
       "path": "training/mri_sr/train_srgan.py",
       "sha256": "d674d08145812b9c7387e20d5a4f127389584d780dfc89aedace7ab312b6e81d",
       "role": "MRI Stage II implementation with independently configurable VGG and adversarial weights."
+    },
+    {
+      "path": "submission/results/web/report_demo.json",
+      "sha256": "b1f6f508e745ff27ed4cd284ec615b3e1a97eceeb617b6bd31dc54835227524a",
+      "role": "Local browser demonstration using SRGAN-Face with real inference and a verified PNG download."
+    },
+    {
+      "path": "submission/results/web/mri_report_demo.json",
+      "sha256": "5cc0d6bb34f0108d45de3b01bedf3946428133a51bacf302aa7d3399358fe267",
+      "role": "Real MRI application demo with SRResNet-MRI and PNG download."
+    },
+    {
+      "path": "submission/results/web/service_latency.json",
+      "sha256": "7977158a6589d6c0518c3d8e66e9c3240a457ff338456500570c1ce3d58df983",
+      "role": "Actual warm upload-to-PNG HTTP measurement."
+    },
+    {
+      "path": "tools/benchmark_service.py",
+      "sha256": "9f2ecea9524023aae63bfe1a2bca69d11b267b36effec6f48545b2295c6f3d23",
+      "role": "Reproducible local HTTP benchmark."
+    },
+    {
+      "path": "submission/results/evaluation/div2k_qualitative.json",
+      "sha256": "908c970622918a952cbda6e65217e94b08e79a346f369cd473bb4611e46e4014",
+      "role": "Held-out crop coordinates, input/model hashes and local inference evidence."
+    },
+    {
+      "path": "submission/results/face50k/feedback_case_statistics.json",
+      "sha256": "d3c78581f88b3f1eac692a36c3b3d2557a0d356e9ba8eb708a7327cb96724980",
+      "role": "Detector coverage, failures, paired NME directions and selected failure preview."
+    },
+    {
+      "path": "submission/report/make_feedback_figures.py",
+      "sha256": "0f0e49798992852996aeddeeaf053397a23bfdae5bb677e085b840db01bc3588",
+      "role": "Natural and face figure generation and evaluation record extraction."
+    },
+    {
+      "path": "submission/results/mri/srgan_history.json",
+      "sha256": "e67d33119e8c4ccee78d317763bd1b8f5ecd342ba8a3489575362009b58f5d4c",
+      "role": "MRI Stage II validation history; validation slice count and SSIM floor."
+    },
+    {
+      "path": "submission/results/mri/srresnet_history.json",
+      "sha256": "486931b420488d4206ab6a03529eb8a37698e16e63f727fb69f41a906981e0e2",
+      "role": "MRI Stage I validation history; validation slice count."
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/selection_0050000.json",
+      "sha256": "bfd3f00391fc39baec648519a1958ea119cca9cfb39fa9619b8a651bb6c23520",
+      "role": "Selected face candidate 50k and accepted guards."
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/parent20k_final_test/complete.json",
+      "sha256": "560bc78d10610d7bb79943045a7d3d5c241972c4e30997ce7ba11d8fa53d6aee",
+      "role": "Saved heatmap 20k final test summary."
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/parent20k_final_test/face_per_case.csv",
+      "sha256": "07859796e41d5c712d94a4e8274a391a732621c4668fcd2ddeeae754534b1578",
+      "role": "Saved equal-budget heatmap 20k per-face scores."
+    },
+    {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/best_final_test/previews/65040_lr12.png",
+      "sha256": "8fef6ea6bd540b9aa989c58c79b35fef44a17caef0f0049af002d00712753227",
+      "role": "Measured failure case selected from fixed preview set."
+    },
+    {
+      "path": "submission/results/face50k/feedback_paired_analysis.json",
+      "sha256": "56804a7d96a718cecc08a00e54132884f89bf188550f54bd95ae736be538a461",
+      "role": "Stratified paired bootstrap and detector counts, 5000 fixed test faces."
+    },
+    {
+      "path": "submission/report/analyze_face_feedback.py",
+      "sha256": "acd001088d3f996bb6455af184be35de084bd592577ad5284c86b424fe1113a7",
+      "role": "Reproducible paired face analysis."
+    },
+    {
+      "path": "training/mri_sr/evaluate_feedback.py",
+      "sha256": "4b2a905a33e6e33c19fb999ab316dfd9ef681f7471582e7d7a6d1e7d1720bf70",
+      "role": "Matched Stage II endpoint and MRI adverse-case evaluation (requires original IXI HDF5; not run)."
+    },
+    {
+      "path": "submission/results/web/service_latency_all_models.json",
+      "sha256": "4c2e33978212f82c49f97e6480e028f693c3d10fa042f1ee035afdf71b3f55ab",
+      "role": "Five-model warm HTTP service measurement (50 timed requests)."
+    },
+    {
+      "path": "tools/run_completion_job.py",
+      "sha256": "73190266851050d2befdc4401288f97b22f6d33d46934d8147c7e5b0772a2d4f",
+      "role": "Completion-only task launcher."
+    },
+    {
+      "path": "submission/report/freeze_source_snapshot.py",
+      "sha256": "3283f6f94137781479c0ff8e6360f020d077cd4d88f5764631f300a2df9364d2",
+      "role": "Content-addressed source receipt."
+    },
+    {
+      "path": "training/mri_sr/metrics.py",
+      "sha256": "9b4a61a781ba6a00e6eadf414e27eb206dd7a20b00e2e9993ff54af8d3249360",
+      "role": "MRI evaluation metric protocol and original float inference, including ROI PSNR."
+    },
+    {
+      "path": "tools/run_face_ablation.py",
+      "sha256": "a763d685ac0eebdfaf71b1af88b90d9a25e7d765d36e14b32b63c83fd0f80ac6",
+      "role": "Archived control checkpoint and matched face test evaluator."
+    },
+    {
+      "path": "tests/test_mri_feedback_roi.py",
+      "sha256": "8a444a8c54e7ed2bca6aef6b42c048189b4e80c5b8c5392278acfec677f95b1e",
+      "role": "Unit tests for exact foreground ROI evaluation and checkpoint endpoint validation."
+    },
+    {
+      "path": "local_sr/static/app.js",
+      "sha256": "c26d51187fbacd17a224b2b60da8ebbb9238825ff867771947dda3f8a7eb604c",
+      "role": "Domain-specific browser selection and defaults."
+    },
+    {
+      "path": "local_sr/static/index.html",
+      "sha256": "f7fc4f9a25dc9106ea41a8b65fac6eee90c1d746cf8531f036c3f5ca80d4d446",
+      "role": "Disjoint Natural/MRI method options and descriptions."
+    },
+    {
+      "path": "local_sr/static/style.css",
+      "sha256": "4f12dee543310db0eb7bcb534b86c57242f860ec4449125ff632fe8966781f14",
+      "role": "Domain-only hidden controls and responsive styling."
+    },
+    {
+      "path": "README.md",
+      "sha256": "4cc1140c3e269246b7bd29eb4764f58a1aedc12784219dbd76abc99294a8ce8f",
+      "role": "Project model selection documentation."
+    },
+    {
+      "path": "docs/LOCAL_WEB.md",
+      "sha256": "d5b8fb5e8812e357feaed04750a685c9f276265b37990228c3a0e187c32f0f73",
+      "role": "Domain-specific app choices and defaults."
+    },
+    {
+      "path": "submission/results/web/mri_default_ui.jpg",
+      "sha256": "1b4531c8362dbe37fd3db3ab90889c20fd08e329eec1de549b00728c91fe8997",
+      "role": "Original browser capture of updated MRI selector."
+    },
+    {
+      "path": "submission/results/web/mri_default_output.png",
+      "sha256": "93fc8240148aafe2f3a33ffc2c53171c3c0644f21b89fb05c448eef15b20e01c",
+      "role": "Actual downloadable MRI default PNG from recorded job."
+    },
+    {
+      "path": "tests/test_local_sr_domain_menu.py",
+      "sha256": "d48514bb93964f4e8b61c19abe82a94d24369398425e3862909c2bfb93caa229",
+      "role": "Regression tests for disjoint browser model lists."
     }
   ],
   "assets": [
@@ -581,6 +740,41 @@
       "name": "web_interface.png",
       "sha256": "359e02f7ce44115e00d6df180195c2ed7475ab66911d338a512bdeaf119c4b15",
       "bytes": 104462
+    },
+    {
+      "name": "live_application_demo.png",
+      "sha256": "10909469ddb106d428d855bb258a7c0040d9c565aa526b99a890f9e69cf3f2a5",
+      "bytes": 543065
+    },
+    {
+      "name": "div2k_baseline_detail.png",
+      "sha256": "f75c975482f924081aed4a049d7ab42ccf421c74f4249ed21fd04ac62867e8e8",
+      "bytes": 372836
+    },
+    {
+      "name": "mri_application_demo.png",
+      "sha256": "638f4ba22b7ae230b1cdfe22fd9eedee2be630b4949f2aaa264b91fb0aef906d",
+      "bytes": 192968
+    },
+    {
+      "name": "div2k_qualitative.png",
+      "sha256": "d16c178c3bb32c3460ae409c5e7134e2bb03db9e19644d42121a2ecfed40e5fc",
+      "bytes": 2379200
+    },
+    {
+      "name": "face_div2k_retention.png",
+      "sha256": "4f44605916754eefdbf29740b86f2358cb29388a566f66df688dc4a04b1fee9f",
+      "bytes": 1881323
+    },
+    {
+      "name": "face_failure_case.png",
+      "sha256": "bb47f2a3199ca36aa164514ebef317840010653e746e7e7f46799718ddc07092",
+      "bytes": 39210
+    },
+    {
+      "name": "face_nme_delta.pdf",
+      "sha256": "34f50bfa3a2e1551f2c014274b5b1941f7e4e68baecf58a5b1e82e6fb5a77715",
+      "bytes": 17170
     }
   ],
   "logo": {
@@ -588,5 +782,6 @@
     "publisher": "Hanoi University of Science and Technology",
     "accessed": "2026-12-13",
     "use": "Unmodified institutional cover emblem"
-  }
+  },
+  "benchmark_executed": true
 }

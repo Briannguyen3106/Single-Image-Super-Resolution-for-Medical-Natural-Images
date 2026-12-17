@@ -50,7 +50,27 @@
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{1em}
-\linespread{1.12}
+\linespread{1.08}
+% Allow a large figure and its interpretation to share a page where possible.
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+% Retain the standard chapter type sizes but reduce excessive opening whitespace.
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{16\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \huge\bfseries \@chapapp\space \thechapter
+      \par\nobreak\vskip 8\p@
+    \fi
+    \interlinepenalty\@M \Huge\bfseries #1\par\nobreak\vskip 16\p@
+  }}
+\makeatother
 \setlist{nosep,topsep=4pt,leftmargin=1.5em}
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{5pt}

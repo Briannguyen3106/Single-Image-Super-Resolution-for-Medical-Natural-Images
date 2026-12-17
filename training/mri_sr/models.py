@@ -7,7 +7,6 @@ import random
 from typing import Iterable
 
 import numpy as np
-import piq
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -138,7 +137,7 @@ class UNetDiscriminatorSN(nn.Module):
 
 
 class ShallowVGG19Perceptual(nn.Module):
-    """Frozen pre-ReLU VGG19 conv2_2 + conv3_4 perceptual loss (avoids deep conv5_4 hallucination)."""
+    """Frozen local VGG19 feature loss. The in-place ReLU starting block_3_4 mutates f2, so the first L1 term uses post-ReLU conv2_2 and the second uses pre-ReLU conv3_4. Preserve this behavior for checkpoint reproduction."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -176,6 +175,7 @@ class DISTSPerceptualLoss(nn.Module):
 
     def __init__(self) -> None:
         super().__init__()
+        import piq
         self.dists = piq.DISTS().eval()
         for p in self.dists.parameters():
             p.requires_grad_(False)
@@ -241,6 +241,7 @@ def charbonnier_fft_ssim_loss(
             parts["fft"] = float(fft_l1.detach())
 
         if ssim_weight > 0.0:
+            import piq
             ssim_val = piq.ssim(sr_f.clamp(0.0, 1.0), hr_f.clamp(0.0, 1.0), data_range=1.0)
             ssim_loss = 1.0 - ssim_val
             total = total + ssim_weight * ssim_loss

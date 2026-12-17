@@ -1,0 +1,336 @@
+{
+  "protocol": "Same 5000 FFHQ test IDs, stratified paired image bootstrap, 10000 replicates, seed 42. No training-seed CI.",
+  "sources": {
+    "SRGAN": {
+      "path": "submission/results/face50k/baseline_final_test/face_per_case.csv",
+      "sha256": "d7970760c9d91c904febd55f86f3b78ca82ac4ab9eb28809451fe92c4061d02e"
+    },
+    "Face20k": {
+      "path": "outputs/runs/face_sr/45341c03c2e84c50ca440e91/sessions/intake_20261213T165547Z_a4d50d1e/payload/evaluation/parent20k_final_test/face_per_case.csv",
+      "sha256": "07859796e41d5c712d94a4e8274a391a732621c4668fcd2ddeeae754534b1578"
+    },
+    "Face50k": {
+      "path": "submission/results/face50k/best_final_test/face_per_case.csv",
+      "sha256": "e9fbc368adf6907bb643fa28b3ad40d3dcf91648311692c4878b8ce2d7225b43"
+    }
+  },
+  "comparisons": {
+    "Face20k_minus_SRGAN": {
+      "overall": {
+        "face_nme": {
+          "mean": -0.012002965078606374,
+          "ci95": [
+            -0.012988742733817244,
+            -0.011097552194196617
+          ]
+        },
+        "LPIPS": {
+          "mean": 0.03854293632302433,
+          "ci95": [
+            0.037669240403403526,
+            0.0394353398738848
+          ]
+        },
+        "PSNR_dB": {
+          "mean": 1.6556242969490602,
+          "ci95": [
+            1.6398609796186305,
+            1.6717109170373143
+          ]
+        },
+        "SSIM": {
+          "mean": 0.07041475857134354,
+          "ci95": [
+            0.06962891898479849,
+            0.07121235588384787
+          ]
+        }
+      },
+      "by_lr_size": {
+        "12": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.03146381432031591,
+            "LPIPS": 0.050892676704376937,
+            "PSNR_dB": 2.091320047686451,
+            "SSIM": 0.10082604138127708
+          },
+          "nme_improved": 1152,
+          "nme_worsened": 98
+        },
+        "16": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.01167032839283348,
+            "LPIPS": 0.038689024834334854,
+            "PSNR_dB": 1.787088197735862,
+            "SSIM": 0.0789370113638793
+          },
+          "nme_improved": 1102,
+          "nme_worsened": 148
+        },
+        "24": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.003178073925789858,
+            "LPIPS": 0.02864742599874735,
+            "PSNR_dB": 1.5367675132928929,
+            "SSIM": 0.0583050768216331
+          },
+          "nme_improved": 965,
+          "nme_worsened": 283
+        },
+        "32": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.0016996436754862473,
+            "LPIPS": 0.035942617754638195,
+            "PSNR_dB": 1.2073214290810343,
+            "SSIM": 0.04359090471858448
+          },
+          "nme_improved": 955,
+          "nme_worsened": 292
+        }
+      }
+    },
+    "Face50k_minus_SRGAN": {
+      "overall": {
+        "face_nme": {
+          "mean": -0.012287125594566265,
+          "ci95": [
+            -0.013272336780902005,
+            -0.01138271895233408
+          ]
+        },
+        "LPIPS": {
+          "mean": 0.038403351202793416,
+          "ci95": [
+            0.03752973597944249,
+            0.0392926723543927
+          ]
+        },
+        "PSNR_dB": {
+          "mean": 1.6950053810446137,
+          "ci95": [
+            1.6791111885471481,
+            1.7112815551764784
+          ]
+        },
+        "SSIM": {
+          "mean": 0.0719526883847608,
+          "ci95": [
+            0.07115803132476553,
+            0.0727575444006936
+          ]
+        }
+      },
+      "by_lr_size": {
+        "12": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.031906635798546995,
+            "LPIPS": 0.05099258179292083,
+            "PSNR_dB": 2.1353734734793286,
+            "SSIM": 0.10289804257189403
+          },
+          "nme_improved": 1162,
+          "nme_worsened": 88
+        },
+        "16": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.012084586159322015,
+            "LPIPS": 0.038669156435132024,
+            "PSNR_dB": 1.8315660118058334,
+            "SSIM": 0.08078987903632497
+          },
+          "nme_improved": 1114,
+          "nme_worsened": 136
+        },
+        "24": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.0033855841491288634,
+            "LPIPS": 0.02830133537352085,
+            "PSNR_dB": 1.5780273535695293,
+            "SSIM": 0.05965320888157139
+          },
+          "nme_improved": 984,
+          "nme_worsened": 265
+        },
+        "32": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.0017716962712672035,
+            "LPIPS": 0.03565033120959997,
+            "PSNR_dB": 1.2350546853237696,
+            "SSIM": 0.04446962304925305
+          },
+          "nme_improved": 979,
+          "nme_worsened": 267
+        }
+      }
+    },
+    "Face50k_minus_Face20k": {
+      "overall": {
+        "face_nme": {
+          "mean": -0.00028416051595989204,
+          "ci95": [
+            -0.00032437845963726044,
+            -0.00024652414403338415
+          ]
+        },
+        "LPIPS": {
+          "mean": -0.00013958512023091316,
+          "ci95": [
+            -0.00018690936816856266,
+            -9.244314923882485e-05
+          ]
+        },
+        "PSNR_dB": {
+          "mean": 0.03938108409555326,
+          "ci95": [
+            0.03861094108133782,
+            0.04013760867013188
+          ]
+        },
+        "SSIM": {
+          "mean": 0.0015379298134172539,
+          "ci95": [
+            0.0015134731289861256,
+            0.0015625627978445836
+          ]
+        }
+      },
+      "by_lr_size": {
+        "12": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.0004428214782310854,
+            "LPIPS": 9.99050885438919e-05,
+            "PSNR_dB": 0.04405342579287625,
+            "SSIM": 0.0020720011906165746
+          },
+          "nme_improved": 756,
+          "nme_worsened": 489
+        },
+        "16": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.0004142577664885259,
+            "LPIPS": -1.986839920282364e-05,
+            "PSNR_dB": 0.044477814069970235,
+            "SSIM": 0.0018528676724456205
+          },
+          "nme_improved": 771,
+          "nme_worsened": 467
+        },
+        "24": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -0.00020751022333900134,
+            "LPIPS": -0.00034609062522649765,
+            "PSNR_dB": 0.04125984027663272,
+            "SSIM": 0.0013481320599382758
+          },
+          "nme_improved": 743,
+          "nme_worsened": 446
+        },
+        "32": {
+          "n": 1250,
+          "mean_delta": {
+            "face_nme": -7.205259578095542e-05,
+            "LPIPS": -0.00029228654503822327,
+            "PSNR_dB": 0.02773325624273382,
+            "SSIM": 0.0008787183306685467
+          },
+          "nme_improved": 613,
+          "nme_worsened": 472
+        }
+      }
+    }
+  },
+  "detector": {
+    "SRGAN": {
+      "failed_points": 2,
+      "faces_with_any_failed_point": 1,
+      "mean_nme_successful_points": 0.03061772558890514
+    },
+    "Face20k": {
+      "failed_points": 0,
+      "faces_with_any_failed_point": 0,
+      "mean_nme_successful_points": 0.018619347685215372
+    },
+    "Face50k": {
+      "failed_points": 0,
+      "faces_with_any_failed_point": 0,
+      "mean_nme_successful_points": 0.018335187169255484
+    }
+  },
+  "aggregate_detector": {
+    "srresnet_best995k": {
+      "failed_points_derived_from_aggregate": 8,
+      "faces_with_any_failed_point_bounds": [
+        1,
+        8
+      ],
+      "note": "Exact affected-image count unavailable unless zero."
+    },
+    "control_no_hm_20k_faces": {
+      "failed_points_derived_from_aggregate": 0,
+      "faces_with_any_failed_point_bounds": [
+        0,
+        0
+      ],
+      "note": "Exact affected-image count unavailable unless zero."
+    }
+  },
+  "worst_face50k_vs_srgan": [
+    {
+      "id": 68808,
+      "lr_size": 12,
+      "srgan_nme": 0.07136628780927923,
+      "face50k_nme": 0.13356027491390704,
+      "delta_nme": 0.06219398710462781,
+      "srgan_lpips": 0.06816903501749039,
+      "face50k_lpips": 0.15776373445987701
+    },
+    {
+      "id": 68576,
+      "lr_size": 12,
+      "srgan_nme": 0.03548855425582992,
+      "face50k_nme": 0.09055240932438109,
+      "delta_nme": 0.055063855068551174,
+      "srgan_lpips": 0.0463995486497879,
+      "face50k_lpips": 0.07628461718559265
+    },
+    {
+      "id": 68424,
+      "lr_size": 12,
+      "srgan_nme": 0.07619769242074755,
+      "face50k_nme": 0.10190284690923161,
+      "delta_nme": 0.025705154488484067,
+      "srgan_lpips": 0.04373481869697571,
+      "face50k_lpips": 0.07098258286714554
+    },
+    {
+      "id": 65168,
+      "lr_size": 12,
+      "srgan_nme": 0.04033343386318949,
+      "face50k_nme": 0.0648744176245398,
+      "delta_nme": 0.02454098376135031,
+      "srgan_lpips": 0.09139260649681091,
+      "face50k_lpips": 0.1746850311756134
+    },
+    {
+      "id": 69484,
+      "lr_size": 12,
+      "srgan_nme": 0.06838195168723663,
+      "face50k_nme": 0.09272850985742277,
+      "delta_nme": 0.024346558170186147,
+      "srgan_lpips": 0.05156692489981651,
+      "face50k_lpips": 0.0647631585597992
+    }
+  ],
+  "control_limitation": "No per-image control rows; cannot calculate paired CI for heatmap versus control. The two 20k configurations also differ in training arithmetic."
+}

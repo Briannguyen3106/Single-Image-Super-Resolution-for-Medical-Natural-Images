@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import statistics
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -44,6 +45,44 @@ for item in manifest["sources"]:
 for item in manifest["assets"]:
     path = HERE / "figures" / item["name"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
+
+# Verify the current five-model HTTP evidence against its original samples,
+# exact checkpoint digests, input dimensions and numbers presented in LaTeX.
+service = json.loads((ROOT/'submission/results/web/service_latency_all_models.json').read_text('utf-8'))
+models = json.loads((ROOT/'models/manifest.json').read_text('utf-8'))['models']
+assert {r['method'] for r in service['workloads']} == set(models)
+assert service['repeats_per_method'] == 10 and service['warmups_per_method'] == 2
+for row in service['workloads']:
+    assert row['output_size'] == [s*4 for s in row['input_size']]
+    samples = [r for r in row['samples'] if not r['warmup']]
+    assert len(samples) == 10 and len(row['samples']) == 12
+    assert all(r['checkpoint_sha256'] == models[row['method']]['sha256'] for r in row['samples'])
+    for key in ('runner_ms','upload_to_png_download_ms'):
+        assert abs(statistics.median(r[key] for r in samples)-row['median'][key]) < 1e-9
+        assert row['range'][key] == [min(r[key] for r in samples),max(r[key] for r in samples)]
+        assert f"{row['median'][key]:.1f}" in text
+    assert hashlib.sha256((ROOT/row['input']).read_bytes()).hexdigest() == row['input_sha256']
+for model in models.values():
+    assert hashlib.sha256((ROOT/'models'/model['file']).read_bytes()).hexdigest() == model['sha256']
+
+paired = json.loads((ROOT/'submission/results/face50k/feedback_paired_analysis.json').read_text('utf-8'))
+for info in paired['sources'].values():
+    assert hashlib.sha256((ROOT/info['path']).read_bytes()).hexdigest() == info['sha256']
+assert paired['detector']['SRGAN']['failed_points'] == 2
+assert paired['aggregate_detector']['srresnet_best995k']['failed_points_derived_from_aggregate'] == 8
+assert paired['aggregate_detector']['control_no_hm_20k_faces']['failed_points_derived_from_aggregate'] == 0
+assert paired['comparisons']['Face50k_minus_Face20k']['overall']['face_nme']['ci95'][1] < 0
+worst_face = paired['worst_face50k_vs_srgan'][0]
+assert worst_face['id'] == 68808 and worst_face['lr_size'] == 12
+assert all(f"{worst_face[k]:.5f}" in text for k in ('srgan_nme','face50k_nme','srgan_lpips','face50k_lpips'))
+
+snapshot = json.loads((HERE/'source_snapshot.json').read_text('utf-8'))
+for rel, expected in snapshot['files'].items():
+    h = hashlib.sha256()
+    with (ROOT/rel).open('rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''): h.update(chunk)
+    assert h.hexdigest() == expected, f'Snapshot changed: {rel}'
+assert hashlib.sha256(json.dumps(snapshot['files'],sort_keys=True,separators=(',',':')).encode()).hexdigest() == snapshot['content_sha256']
 
 from PIL import Image
 for layout in manifest.get("panel_layouts", []):
@@ -155,14 +194,25 @@ result = {"source_files": len(files), "labels": len(labels), "citations": len(se
           "inference_executed_by_audit": False, "benchmark_executed_by_audit": False,
           "recorded_benchmark_cases_verified": len(benchmark["cases"]),
           "recorded_gallery_crops_verified": len(gallery["cases"]),
+          "five_model_service_benchmark_verified": True,
+          "paired_face_analysis_sources_verified": True,
+          "source_snapshot_sha256": snapshot['content_sha256'],
           "pdf_checked": False}
 pdf = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE / "report.pdf"
 if pdf.is_file():
-    from pypdf import PdfReader
-    reader=PdfReader(pdf)
-    pages=[page.extract_text() or "" for page in reader.pages]
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        import pdfplumber
+        with pdfplumber.open(pdf) as document:
+            pages=[page.extract_text() or "" for page in document.pages]
+            title=document.metadata.get("Title")
+    else:
+        reader=PdfReader(pdf)
+        pages=[page.extract_text() or "" for page in reader.pages]
+        title=reader.metadata.title
     joined="\n".join(pages)
-    assert reader.metadata.title == official_title, "Incorrect compiled PDF title"
+    assert title == official_title, "Incorrect compiled PDF title"
     cover_text = re.sub(r"\s+", " ", pages[0])
     assert official_title in cover_text, "Official title missing from compiled cover"
     for phrase in ["202400094", "202400111", "202400093", "202416739", "29.0144", "0.1254", "194.30", "598.5", "53.6"]:

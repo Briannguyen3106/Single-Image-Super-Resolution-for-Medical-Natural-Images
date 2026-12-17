@@ -22,13 +22,16 @@ Face training and ablation & \sourcepath{training/face_sr/} and \sourcepath{tool
 Selected face run & \sourcepath{45341c03c2e84c50ca440e91}; selected at 50,000 cumulative fine-tuning updates \\
 Face test \& ablation & \sourcepath{submission/results/face50k/final_report.json} and \sourcepath{submission/results/face_ablation/summary.json} \\
 MRI training and evaluation & \sourcepath{training/mri_sr/}, \sourcepath{submission/results/mri/summary.json}, and \sourcepath{submission/results/mri/ablation_2d_vs_25d.json} \\
-MRI Stage II loss ablation & \sourcepath{submission/results/mri/ablation_vgg_vs_gan.json} and \sourcepath{training/mri_sr/train_srgan.py} \\
+MRI Stage II loss ablation & \sourcepath{submission/results/mri/ablation_vgg_vs_gan.json}; \sourcepath{training/mri_sr/train_srgan.py}; matched endpoint evaluator \sourcepath{training/mri_sr/evaluate_feedback.py} \\
 Serving source & \sourcepath{local_sr/} (Natural and Brain MRI tabs) \\
+Browser examples & \sourcepath{submission/results/web/report_demo.json} and \sourcepath{submission/results/web/mri_report_demo.json} (input, checkpoint, and PNG download records) \\
+Local service timing & \sourcepath{submission/results/web/service_latency_all_models.json}; \sourcepath{tools/benchmark_service.py} \\
+Natural and face evidence & \sourcepath{submission/results/evaluation/div2k_qualitative.json}; \sourcepath{submission/results/face50k/feedback_case_statistics.json}; \sourcepath{submission/results/face50k/feedback_paired_analysis.json} \\
 \bottomrule
 \end{longtable}
 \endgroup
 
-The source repository is available on GitHub (branch \texttt{main}).\\
+The source repository is available on GitHub. The base source revision is \texttt{5ca564280a1d}. The exact report source, checkpoints, scripts and result files for this edition are identified by individual file hashes and an aggregate SHA256 in \sourcepath{submission/report/source_snapshot.json}.\\
 {\small\href{https://github.com/Briannguyen3106/Single-Image-Super-Resolution-for-Medical-Natural-Images}{\texttt{github.com/Briannguyen3106/\allowbreak Single-Image-Super-Resolution-\allowbreak for-Medical-Natural-Images}}}.\\
 The model manifest (\sourcepath{models/manifest.json}) identifies the verified inference checkpoints by full SHA256 digest:
 \begin{center}
@@ -44,21 +47,19 @@ SRGAN-MRI (2.5D, 20k) & \texttt{0063926e2f70a6880807a8012305cdb83888daf01164d74f
 Generator provenance is kept separate from pretrained VGG and FAN asset provenance.
 
 \section{Running the application and building the report}
-The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The Natural tab defaults to SRGAN-Face. The application includes DIV2K and IXI T1 demo samples.
+The launcher \sourcepath{start_local_web.cmd} (or \texttt{python -m local\_sr} on Linux/macOS) starts the application at \url{http://127.0.0.1:8765}. Usage instructions are in \sourcepath{docs/LOCAL_WEB.md} and \sourcepath{README.md}. The Natural tab defaults to SRGAN-Face and the MRI tab defaults to SRResNet-MRI. The application includes DIV2K and IXI T1 demo samples.
 
 Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \texttt{-Engine xelatex} for the XeLaTeX font branch. Bibliographic entries are maintained directly in \texttt{references.tex}; no separate BibTeX tool is needed.
 
-\clearpage
 \section{Additional training curves}
 \label{app:training}
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{training_loss_report.pdf}
+\includegraphics[width=.9\textwidth]{training_loss_report.pdf}
 \caption{Recorded training loss and learning-rate curves. The original definitions and scales differ by stage; cross-stage loss magnitudes are not a model-quality ranking. The curves were drawn from saved training histories.}
 \label{fig:loss_lr}
 \end{figure}
 
-\clearpage
 \section{Saved application example}
 \label{app:interface}
 \noindent\begin{minipage}{\textwidth}
@@ -71,24 +72,41 @@ Run \texttt{build.ps1} from the report directory to compile with pdfLaTeX. Use \
 \label{app:mri_uncertainty}
 Table~\ref{tab:mri_extra_ci} gives the recorded 95\% subject-bootstrap intervals for the other metrics in Table~\ref{tab:mri_results}. The intervals pool all 60 held-out IXI T1 subjects and give each subject equal weight. The single-slice row comes from the matched 2D--2.5D evaluation. The Fourier zero-fill reference has a separate degradation protocol.
 
-\begin{table}[htbp]
-\centering\scriptsize
+\begin{table}[!htb]
+\centering\small
 \setlength{\tabcolsep}{4pt}
 \caption{Pooled 95\% intervals for individual methods (60 subjects). HFEN is measured on the full image.}
 \label{tab:mri_extra_ci}
-\begin{tabular}{@{}lcccccc@{}}
+\textbf{Pixel and feature intervals}\par\smallskip
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Method & PSNR$_{\mathrm{full}}$ (dB) & SSIM$_{\mathrm{FG\text{-}ROI}}$ & DISTS & HFEN & FSIM & LPIPS \\
+Method & PSNR$_{\mathrm{full}}$ (dB) & SSIM$_{\mathrm{FG\text{-}ROI}}$ & DISTS \\
 \midrule
-Bicubic $\times4$ & [24.05, 24.73] & [0.7069, 0.7260] & [0.2251, 0.2288] & [0.6953, 0.7083] & [0.8083, 0.8179] & [0.3204, 0.3326] \\
-SRResNet-DIV2K (0-shot) & [26.28, 27.18] & [0.8044, 0.8202] & [0.1894, 0.1927] & [0.4621, 0.4868] & [0.8595, 0.8685] & [0.1765, 0.1870] \\
-SRGAN-DIV2K (0-shot) & [23.98, 24.98] & [0.7186, 0.7392] & [0.1579, 0.1600] & [0.5690, 0.6044] & [0.8495, 0.8581] & [0.1093, 0.1165] \\
+Bicubic $\times4$ & [24.05, 24.73] & [0.7069, 0.7260] & [0.2251, 0.2288] \\
+SRResNet-DIV2K (0-shot) & [26.28, 27.18] & [0.8044, 0.8202] & [0.1894, 0.1927] \\
+SRGAN-DIV2K (0-shot) & [23.98, 24.98] & [0.7186, 0.7392] & [0.1579, 0.1600] \\
 \midrule
-SRResNet-MRI (2D, 1-slice) & [26.98, 27.94] & [0.8355, 0.8490] & [0.1682, 0.1729] & [0.4219, 0.4471] & [0.8903, 0.8980] & [0.1564, 0.1669] \\
-SRResNet-MRI (2.5D) & [27.38, 28.35] & [0.8491, 0.8619] & [0.1656, 0.1706] & [0.3910, 0.4154] & [0.8982, 0.9056] & [0.1461, 0.1563] \\
-SRGAN-MRI (2.5D) & [26.21, 27.17] & [0.8068, 0.8223] & [0.0894, 0.0930] & [0.4312, 0.4580] & [0.8979, 0.9044] & [0.0562, 0.0603] \\
+SRResNet-MRI (2D, 1-slice) & [26.98, 27.94] & [0.8355, 0.8490] & [0.1682, 0.1729] \\
+SRResNet-MRI (2.5D) & [27.38, 28.35] & [0.8491, 0.8619] & [0.1656, 0.1706] \\
+SRGAN-MRI (2.5D) & [26.21, 27.17] & [0.8068, 0.8223] & [0.0894, 0.0930] \\
 \midrule
-Fourier zero-fill reference & [24.62, 25.39] & [0.6754, 0.6987] & [0.2232, 0.2255] & [0.6192, 0.6365] & [0.8179, 0.8280] & [0.2916, 0.3026] \\
+Fourier zero-fill reference & [24.62, 25.39] & [0.6754, 0.6987] & [0.2232, 0.2255] \\
+\bottomrule
+\end{tabular}\par\medskip
+\textbf{Frequency, structure and feature intervals}\par\smallskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & HFEN & FSIM & LPIPS \\
+\midrule
+Bicubic $\times4$ & [0.6953, 0.7083] & [0.8083, 0.8179] & [0.3204, 0.3326] \\
+SRResNet-DIV2K (0-shot) & [0.4621, 0.4868] & [0.8595, 0.8685] & [0.1765, 0.1870] \\
+SRGAN-DIV2K (0-shot) & [0.5690, 0.6044] & [0.8495, 0.8581] & [0.1093, 0.1165] \\
+\midrule
+SRResNet-MRI (2D, 1-slice) & [0.4219, 0.4471] & [0.8903, 0.8980] & [0.1564, 0.1669] \\
+SRResNet-MRI (2.5D) & [0.3910, 0.4154] & [0.8982, 0.9056] & [0.1461, 0.1563] \\
+SRGAN-MRI (2.5D) & [0.4312, 0.4580] & [0.8979, 0.9044] & [0.0562, 0.0603] \\
+\midrule
+Fourier zero-fill reference & [0.6192, 0.6365] & [0.8179, 0.8280] & [0.2916, 0.3026] \\
 \bottomrule
 \end{tabular}
 \end{table}

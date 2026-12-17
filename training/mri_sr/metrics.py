@@ -6,9 +6,7 @@ import math
 import time
 from typing import Callable
 
-import lpips
 import numpy as np
-import piq
 from PIL import Image
 import torch
 from torch.nn import functional as F
@@ -125,7 +123,9 @@ class MRIComputeMetrics:
     """Fast vectorized GPU metric suite (PSNR, SSIM, DISTS, HFEN, FSIM, LPIPS) — zero per-slice GPU sync."""
 
     def __init__(self, device: torch.device, include_lpips: bool = True, include_fsim: bool = True) -> None:
+        import piq
         self.device = device
+        self._piq = piq
         self.log_kernel = _log_kernel_15(device)
         self.gauss_kernel = _gaussian_kernel_11(device)
         self.dists_fn = piq.DISTS(reduction="none").to(device).eval()
@@ -133,6 +133,7 @@ class MRIComputeMetrics:
             p.requires_grad_(False)
         self.lpips_fn = None
         if include_lpips:
+            import lpips
             self.lpips_fn = lpips.LPIPS(net="alex", version="0.1").to(device).eval()
             for p in self.lpips_fn.parameters():
                 p.requires_grad_(False)
@@ -166,7 +167,7 @@ class MRIComputeMetrics:
         dists_vals = self.dists_fn(sr3, hr3).view(b)
 
         if self.include_fsim:
-            fsim_vals = piq.fsim(sr_f, hr_f, data_range=1.0, chromatic=False, reduction="none").view(b)
+            fsim_vals = self._piq.fsim(sr_f, hr_f, data_range=1.0, chromatic=False, reduction="none").view(b)
         else:
             fsim_vals = torch.full((b,), float("nan"), device=self.device)
 
