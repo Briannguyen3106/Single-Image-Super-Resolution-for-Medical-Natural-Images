@@ -1,5 +1,5 @@
 % !LW recipe = LaTeX (latexmk)
-% Project 28. The compiled talk contains 17 main frames plus 7 Q&A frames.
+% Project 28. The compiled talk contains 18 main frames plus 7 Q&A frames.
 \documentclass[aspectratio=169,11pt,t]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[scaled=0.95]{helvet}
@@ -36,7 +36,7 @@
   \noindent{\color{HustRed}\rule{2.1pt}{0.48cm}}\hspace{0.18cm}%
   \usebeamerfont{frametitle}\insertframetitle\par\vspace{0.12cm}%
 }
-\newcommand{\folio}{\insertframenumber\, / 17}
+\newcommand{\folio}{\insertframenumber\, / 18}
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=0.32cm,dp=0.14cm,leftskip=0.55cm,rightskip=0.55cm]{footline}%
     \scriptsize\hfill\folio
@@ -51,6 +51,12 @@
 \newcommand{\key}[2]{\begin{beamercolorbox}[wd=\linewidth,sep=0.14cm]{block body}\textbf{\textcolor{Teal}{#1}}\quad #2\end{beamercolorbox}}
 \newcommand{\tabstyle}{\renewcommand{\arraystretch}{1.38}\setlength{\tabcolsep}{7pt}}
 \newcommand{\simg}[3]{\begin{minipage}[t]{#1}\centering\includegraphics[width=\linewidth,height=2.55cm,keepaspectratio]{#2}\par\scriptsize\textbf{#3}\end{minipage}}
+\newcommand{\comparecrop}[1]{\includegraphics[width=2.72cm]{#1}}
+\newcommand{\signbox}[1]{\begin{tikzpicture}[baseline=(photo.south)]
+  \node[inner sep=0pt] (photo) {\comparecrop{#1}};
+  \draw[HustRed,line width=1.15pt] ([xshift=0.25cm,yshift=0.35cm]photo.south west)
+    rectangle ([xshift=2.45cm,yshift=1.35cm]photo.south west);
+\end{tikzpicture}}
 \tikzset{flow/.style={draw=Rule,fill=Paper,rounded corners=1.5pt,minimum height=0.75cm,align=center,inner sep=5pt,font=\small},link/.style={-{Latex[length=2mm]},thick,draw=Slate},lob/.style={draw=Rule,fill=Paper,rounded corners=1pt,align=center,minimum height=0.62cm,inner sep=4pt,font=\small}}
 \setbeameroption{hide notes}
 
@@ -114,8 +120,7 @@ Nguyen Gia Minh & 202400111 & Luu Hieu An & 202400093
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
 \panelhead{Two application domains}
-Natural RGB and T1-weighted brain MRI (research visualization).\par
-\small Paired training: $x=\mathcal D_{\mathrm{bicubic},4}(y)$.
+Natural RGB and T1-weighted brain MRI.
 \end{column}
 \begin{column}{0.48\textwidth}
 \panelhead{Ill-posed inverse problem}
@@ -123,7 +128,7 @@ Different HR images can yield the same LR. Generated details may differ from the
 \end{column}
 \end{columns}
 \src{Chapter 3; Figure 4.4, matched DIV2K 0846 building crops}
-\note{1:00. Contrast the known downsampling operation with the ambiguous inverse. MRI is for research visualization.}
+\note{1:00. Explain why recovering missing image detail from a single LR observation is ambiguous. MRI is for research visualization.}
 \end{frame}
 
 % 03 --------------------------------------------------------------
@@ -134,8 +139,8 @@ Different HR images can yield the same LR. Generated details may differ from the
 \centering
 \simg{0.31\linewidth}{hr.png}{DIV2K}\hfill
 \simg{0.31\linewidth}{sample_ffhq.png}{FFHQ128}\hfill
-\simg{0.31\linewidth}{sample_ixi.png}{IXI T1}
-\vspace{0.18cm}
+\simg{0.31\linewidth}{sample_ixi.png}{IXI T1}\par
+\vspace{0.36cm}
 \tabstyle
 \small
 \begin{tabularx}{\linewidth}{@{}Xrrr@{}}
@@ -148,49 +153,60 @@ IXI T1 (subjects) & 464 & 57 & 60\\
 \bottomrule
 \end{tabularx}\par
 \vspace{0.12cm}
-{\scriptsize\raggedright DIV2K: official validation IDs 0801--0900.\\IXI: subject-disjoint split, stratified by site.\par}
+{\scriptsize\raggedright DIV2K: official Bicubic $\times4$ LR pairs (test IDs 0801--0900).\\IXI: subject-disjoint split, stratified by site.\par}
 \end{column}
 \begin{column}{0.35\textwidth}
 \panelhead{Reconstruction metrics}
+\small
 \textbf{PSNR $\uparrow$} \quad Pixel fidelity
 \[
   10\log_{10}\left(\frac{1}{\mathrm{MSE}}\right)
 \]
 \textbf{SSIM $\uparrow$}\par
-\smallskip Luminance, contrast and structure\par
-\medskip
+Luminance, contrast and structure\par\medskip
 \textbf{LPIPS $\downarrow$}\par
-\smallskip Distance in learned feature space
+Distance in learned feature space\par\medskip
+\textbf{NME $\downarrow$}\par
+Mean landmark displacement / face width\par\medskip
+\textbf{DISTS $\downarrow$}\par
+Learned structure and texture distance
 \end{column}
 \end{columns}
 \src{Chapters 3--5; held-out samples from report figures and previews}
-\note{1:00. Explain split unit and direction of metrics. LPIPS is paired feature distance, not a human preference score.}
+\note{1:00. Explain split units and metric directions. NME normalizes the mean detected landmark displacement by the reference face width. DISTS (Deep Image Structure and Texture Similarity) and LPIPS are distances computed with learned features.}
 \end{frame}
 
 % 04 --------------------------------------------------------------
 \begin{frame}{SRResNet Architecture}
 \subline{Modified SRResNet (BasicSR): 16 residual blocks, 64 channels, no batch normalization}
 \begin{center}
-\includegraphics[width=0.96\linewidth,height=3.70cm,keepaspectratio,trim=0 136 0 0,clip]{modified_srresnet_architecture.pdf}
+% Original report architecture (panel a); isolate it without the lower divider.
+\includegraphics[width=0.98\linewidth,height=3.70cm,keepaspectratio,trim=0 133 0 0,clip]{modified_srresnet_architecture.pdf}
 \end{center}
-\vspace{-0.15cm}
+\vspace{0.05cm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.36\textwidth}
-\includegraphics[width=\linewidth,height=3.05cm,keepaspectratio,trim=0 0 233 132,clip]{modified_srresnet_architecture.pdf}
+\begin{column}{0.43\textwidth}
+\centering
+% Original panels b and c: retain both the residual block and upsampling stage.
+\includegraphics[width=\linewidth,height=3.30cm,keepaspectratio,trim=5 8 237 139,clip]{modified_srresnet_architecture.pdf}
 \end{column}
-\begin{column}{0.61\textwidth}
+\begin{column}{0.54\textwidth}
+\panelhead{Residual learning}
 {\small
 \[
- z_{k+1}=z_k+W_{k,2}*\operatorname{ReLU}(W_{k,1}*z_k+b_{k,1})+b_{k,2}
+ \begin{aligned}
+ z_{k+1}&=z_k+W_{k,2}*\operatorname{ReLU}\\
+ &\quad (W_{k,1}*z_k+b_{k,1})+b_{k,2}
+ \end{aligned}
 \]
 \[
  G_\theta(x)=R_\theta(x)+\operatorname{Bilinear}_{\times4}(x)
 \]}
-\small Two $\times2$ PixelShuffle stages; \textbf{1,517,571} parameters.
+\small \textbf{1,517,571} trainable parameters.
 \end{column}
 \end{columns}
 \src{Figure 4.1 and Section 4.2}
-\note{1:00. Walk through the residual trunk, the repeated PixelShuffle, and the image-level bilinear shortcut.}
+\note{1:05. Explain why a classification ResNet is not a dense reconstruction model. Walk through the report's residual trunk, two PixelShuffle stages, and the image-level bilinear shortcut.}
 \end{frame}
 
 % 05 --------------------------------------------------------------
@@ -230,21 +246,10 @@ Budget & 1,000,000 updates
 \begin{frame}{SRGAN Framework}
 \subline{Initialize the generator from SRResNet at update 995k}
 \begin{center}
-\includegraphics[width=0.95\linewidth,height=5.20cm,keepaspectratio]{srgan_natural_training.pdf}
+\includegraphics[width=\linewidth,height=6.65cm,keepaspectratio]{srgan_natural_training.pdf}
 \end{center}
-\vspace{-0.12cm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\panelhead{Discriminator}
-VGG-style discriminator: one real/fake logit per $128\times128$ RGB crop.
-\end{column}
-\begin{column}{0.48\textwidth}
-\panelhead{Feature extractor}
-Frozen VGG19, \texttt{conv5\_4} before ReLU. Both VGG19 and $D$ are training-only.
-\end{column}
-\end{columns}
 \src{Figure 4.2 and Section 4.3}
-\note{1:00. Explain the roles of generator, discriminator, and frozen feature network. At inference only the generator runs.}
+\note{1:00. Explain the roles of generator, discriminator, and frozen VGG19 feature network (conv5\_4 before ReLU). The discriminator produces one logit per 128-pixel RGB crop. At inference only the generator runs.}
 \end{frame}
 
 % 07 --------------------------------------------------------------
@@ -323,75 +328,158 @@ SRGAN & 26.74 & 0.749 & \best{0.125}\\
 \end{frame}
 
 % 09 --------------------------------------------------------------
-\begin{frame}{DIV2K Visual Comparison}
-\subline{Matched 64-pixel LR crops and $256\times256$ outputs}
+\begin{frame}{Natural-Image Visual Comparison}
+\subline{SRGAN enhances fine textures but can distort text strokes and facial features}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.72\textwidth}
+\begin{column}{0.635\textwidth}
+\panelhead{DIV2K: $64\times64$ LR crops}
 \centering
-\begin{tikzpicture}
-\node[inner sep=0pt] (f) {\includegraphics[width=\linewidth,height=6.65cm,keepaspectratio]{div2k_three_rows.png}};
-% Box the small-signage region in the SRGAN column, for visual comparison.
-\draw[HustRed,line width=1pt] ($(f.south west)!0.617!(f.south east)+(0,0.18cm)$) rectangle ($(f.south west)!0.785!(f.south east)+(0,1.17cm)$);
+\begingroup
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\textbf{LR} & \textbf{Bicubic} & \textbf{SRResNet} & \textbf{SRGAN} & \textbf{HR}\\[2pt]
+\multicolumn{5}{@{}l}{\textbf{Animal fur} \hspace{0.15cm}\textcolor{Slate}{0805}}\\[2pt]
+\includegraphics[width=2.05cm]{div2k_fur_lr.png} &
+\includegraphics[width=2.05cm]{div2k_fur_bicubic.png} &
+\includegraphics[width=2.05cm]{div2k_fur_srresnet.png} &
+\includegraphics[width=2.05cm]{div2k_fur_srgan.png} &
+\includegraphics[width=2.05cm]{div2k_fur_hr.png}\\[5pt]
+\multicolumn{5}{@{}l}{\textbf{Signage} \hspace{0.15cm}\textcolor{Slate}{0891}}\\[2pt]
+\includegraphics[width=2.05cm]{div2k_sign_lr.png} &
+\includegraphics[width=2.05cm]{div2k_sign_bicubic.png} &
+\includegraphics[width=2.05cm]{div2k_sign_srresnet.png} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.05cm]{div2k_sign_srgan.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.19cm,yshift=0.26cm]photo.south west)
+rectangle ([xshift=1.85cm,yshift=1.02cm]photo.south west);
+\end{tikzpicture} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.05cm]{div2k_sign_hr.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.19cm,yshift=0.26cm]photo.south west)
+rectangle ([xshift=1.85cm,yshift=1.02cm]photo.south west);
 \end{tikzpicture}
+\end{tabular}\par
+\endgroup
 \end{column}
-\begin{column}{0.25\textwidth}
-\panelhead{SRResNet}
-Smoother edges and textures.
-\medskip
-\panelhead{SRGAN}
-More pronounced texture and fine strokes.
-\medskip
-\panelhead{Artifact risk}
-Generated strokes may differ from the HR signage (boxed).
+\begin{column}{0.34\textwidth}
+\panelhead{FFHQ: portrait 65005}
+\centering
+{\small\textbf{LR} ($16\times16$)}\par\vspace{0.05cm}
+\includegraphics[width=1.95cm]{slide9_face65005_lr.png}\par
+\vspace{0.13cm}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{@{}cc@{}}
+\textbf{SRGAN} & \textbf{HR}\\[2pt]
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.62cm]{slide9_face65005_srgan.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.73cm,yshift=0.43cm]photo.south west)
+rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
+\end{tikzpicture} &
+\begin{tikzpicture}[baseline=(photo.south)]
+\node[inner sep=0pt] (photo) {\includegraphics[width=2.62cm]{slide9_face65005_hr.png}};
+\draw[HustRed,line width=0.9pt] ([xshift=0.73cm,yshift=0.43cm]photo.south west)
+rectangle ([xshift=1.89cm,yshift=1.06cm]photo.south west);
+\end{tikzpicture}
+\end{tabular}\par
+\endgroup
 \end{column}
 \end{columns}
-\src{Figure 4.4; first three rows}
-\note{1:00. Point to building windows, fur and the boxed small signage. Compare the same spatial regions, not unrelated images.}
+\vspace{0.16cm}
+\begin{beamercolorbox}[wd=\linewidth,sep=0.14cm]{block body}
+\small\textbf{Motivation for face adaptation:} preserve landmark consistency as well as texture.
+\end{beamercolorbox}
+\src{Report figures: DIV2K qualitative comparison and FFHQ test case 65005 (LR side 16).}
+\note{0:45. Compare fur texture, boxed text strokes, and the distorted mouth of FFHQ image 65005 relative to its HR reference. The portrait is a separate FFHQ case, not DIV2K. This motivates explicit landmark supervision; the next slides introduce SRGAN-Face.}
 \end{frame}
 
 % 10 --------------------------------------------------------------
 \begin{frame}{Landmark-Guided Face Adaptation}
 \subline{Small portraits can contain displaced eyes, noses and mouths}
+\panelhead{Portrait supervision}
+\begin{center}
+\begin{tikzpicture}
+\node[flow,text width=1.45cm,minimum height=0.95cm] (lr) at (0,0) {\textbf{Face LR}};
+\node[flow,text width=2.10cm,minimum height=0.95cm] (g) at (2.7,0) {Trainable\\generator};
+\node[flow,text width=2.65cm,minimum height=0.95cm] (pair) at (6.05,0) {Generated SR\\+ paired HR};
+\node[flow,text width=2.50cm,minimum height=0.95cm,fill=Teal!10,draw=Teal] (fan) at (9.75,0) {Frozen 68-point FAN};
+\node[flow,text width=2.45cm,minimum height=0.95cm,fill=Teal!10,draw=Teal] (hm) at (13.35,0) {Heatmap loss};
+\node[flow,text width=2.5cm,minimum height=0.70cm] (pix) at (9.75,-1.25) {Pixel + VGG losses};
+\draw[link] (lr)--(g);\draw[link] (g)--(pair);\draw[link] (pair)--(fan);\draw[link] (fan)--(hm);
+\draw[link] (pair.south) |- (pix.west);
+\end{tikzpicture}
+\end{center}
+\vspace{-0.16cm}
+\panelhead{Natural-image retention}
+\begin{center}
+\begin{tikzpicture}
+\node[flow,text width=2.15cm,minimum height=0.88cm] (nat) at (0,0) {\textbf{Natural LR}};
+\node[flow,text width=3.0cm,minimum height=0.70cm] (adapt) at (4.8,0.53) {Adapted generator};
+\node[flow,text width=3.0cm,minimum height=0.70cm,fill=Teal!10,draw=Teal] (orig) at (4.8,-0.53) {Frozen initial SRGAN};
+\node[flow,text width=3.40cm,minimum height=0.88cm] (keep) at (10,0) {L1 between outputs};
+\draw[link] (nat.east) -- ++(0.55,0) |- (adapt.west);
+\draw[link] (nat.east) -- ++(0.55,0) |- (orig.west);
+\draw[link] (adapt.east) -- ++(0.75,0) |- (keep.west);
+\draw[link] (orig.east) -- ++(0.75,0) |- (keep.west);
+\end{tikzpicture}
+\end{center}
+\vspace{-0.10cm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.67\textwidth}
-\centering
-\includegraphics[width=\linewidth,height=4.15cm,keepaspectratio]{srgan_face_training.pdf}
+\begin{column}{0.48\textwidth}
+\small\textbf{Initialize:} SRGAN 145k\par
+\textbf{Fine-tune:} 50,000 updates
 \end{column}
-\begin{column}{0.30\textwidth}
-\small
-\textbf{Initialize:} SRGAN 145k\par
-\textbf{Fine-tune:} 50,000 updates\par
-\textbf{Guidance:} frozen 68-point FAN\par
-\textbf{LR side:} 12, 16, 24, 32 px\par
-No adversarial loss
+\begin{column}{0.48\textwidth}
+\small\textbf{LR side:} 12, 16, 24, 32 px\par
+\textbf{Guidance:} frozen 68-point FAN
 \end{column}
 \end{columns}
-\vspace{-0.08cm}
-{\small
+\src{Figure 4.5 and Section 4.5}
+\note{0:45. Walk through the portrait and natural retention branches. The face branch learns from paired HR and frozen FAN; the retention branch preserves the original SRGAN output on natural images.}
+\end{frame}
+
+% 11 --------------------------------------------------------------
+\begin{frame}{Face Adaptation Objectives}
+\subline{Improve landmark agreement while retaining natural-image behavior}
+\begin{beamercolorbox}[wd=\linewidth,sep=0.14cm]{block body}
+{\large
 \[
 \mathcal L_{\mathrm{face}}=\mathcal L_{\mathrm{pix}}+0.01\mathcal L_{\mathrm{VGG,multi}}+0.05\mathcal L_{\mathrm{hm}}
-\]
+\]}
+\end{beamercolorbox}
+\vspace{0.25cm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.58\textwidth}
+\begin{column}{0.54\textwidth}
+\panelhead{Landmark heatmap loss}
+{\large
 \[
 \mathcal L_{\mathrm{hm}}=
 \frac{\sum_{i,c}m_{ic}\,
 \dfrac{\|F_c(\hat y_i)-F_c(y_i)\|_2^2}
 {\max(\|F_c(y_i)\|_2^2,10^{-6})}}
 {\sum_{i,c}m_{ic}}
-\]
+\]}
+\small Compare SR and HR landmark heatmaps. Mask $m_{ic}$ selects valid target landmarks.
 \end{column}
-\begin{column}{0.39\textwidth}
+\begin{column}{0.43\textwidth}
+\panelhead{Natural-image retention loss}
+{\large
 \[
-\mathcal L_{\mathrm{keep}}=\frac{1}{N}
-\|G_\theta(x_{\mathrm{nat}})-G_0(x_{\mathrm{nat}})\|_1
-\]
-\centering Face : natural microbatches $=6:2$\par
+\begin{aligned}
+\mathcal L_{\mathrm{keep}}&=\frac{1}{N}\big\|G_\theta(x_{\mathrm{nat}})\\
+&\quad-G_0(x_{\mathrm{nat}})\big\|_1
+\end{aligned}
+\]}
+\small Match the output of the frozen original SRGAN ($G_0$) on natural images.
 \end{column}
 \end{columns}
-}
+\vspace{0.30cm}
+\key{6:2 microbatches}{Face supervision to natural-image retention. No adversarial loss.}
 \src{Figure 4.5 and Section 4.5}
-\note{1:15. FAN produces differentiable landmark heatmaps. The HR confidence mask m selects valid targets, and the heatmap energy normalization scales errors. Explain the natural retention teacher G0 and gradient accumulation.}
+\note{0:45. FAN produces differentiable landmark heatmaps. The HR confidence mask m selects valid targets, and heatmap energy normalization scales errors. Explain the natural retention teacher G0 and gradient accumulation over six face and two natural microbatches.}
 \end{frame}
 
 % 11 --------------------------------------------------------------
@@ -438,16 +526,19 @@ LR & SRGAN & SRGAN-Face & HR
 \begin{column}{0.52\textwidth}
 \panelhead{IXI T1 data}
 \begin{itemize}
-\item 581 volumes across three sites; split by subject.
+\item 581 volumes, three sites; subject-disjoint split.
 \item Sagittal slices: $256\times256$.
-\item Clip positive-voxel intensities to percentiles 0.5--99.5; rescale to $[0,1]$.
+\item Clip positive voxels at 0.5--99.5 percentiles.
+\item Rescale intensities to $[0,1]$.
 \item Simulated Bicubic $\times4$: LR $64\times64$.
 \end{itemize}
 \end{column}
 \begin{column}{0.45\textwidth}
 \panelhead{3-slice input, 1-slice output}
-The first convolution mixes three neighboring slices as channels. The
-bilinear shortcut uses the center slice only.
+\begin{itemize}
+\item First convolution mixes three adjacent slices.
+\item Bilinear skip uses only the center slice.
+\end{itemize}
 \[
 \begin{aligned}
 G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
@@ -474,7 +565,7 @@ G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
 \mathcal L_{\mathrm{Charb}}+0.10\mathcal L_{\mathrm{FFT}}
 +0.10(1-\mathrm{SSIM})
 \]
-\small Selected by highest validation foreground-head ROI PSNR.
+\small\textbf{Checkpoint:} highest validation foreground-head ROI PSNR.
 \vspace{0.12cm}
 \panelhead{Stage II: SRGAN-MRI (25k updates; selected at 20k)}
 \vspace{-0.12cm}
@@ -490,12 +581,14 @@ G_\theta^{\mathrm{MRI}}(x_{z-1:z+1})
 \end{column}
 \begin{column}{0.33\textwidth}
 \small
-U-Net discriminator with spectral normalization.\par\medskip
-Select minimum validation DISTS, with SSIM floor $\approx0.7703$.
+\begin{itemize}
+\item Spectral-normalized U-Net discriminator.
+\item Minimum validation DISTS, subject to an SSIM floor.
+\end{itemize}
 \end{column}
 \end{columns}
 \src{Section 5.3 and Figure 5.1b}
-\note{1:15. Charbonnier is a smooth L1-style loss; FFT compares complex coefficients. Stage II uses shallower VGG layers and dense local adversarial feedback.}
+\note{1:15. Charbonnier is a smooth L1-style loss; FFT compares complex coefficients. Stage II uses shallower VGG layers and dense local adversarial feedback. The SSIM floor is 0.7703 (90 percent of Stage I validation SSIM); detail is in B4.}
 \end{frame}
 
 % 14 --------------------------------------------------------------
@@ -535,22 +628,29 @@ Lower PSNR but stronger paired feature similarity (LPIPS and DISTS).
 % 15 --------------------------------------------------------------
 \begin{frame}{IXI Qualitative Results}
 \subline{Held-out IXI363, sagittal slice 59, matched $84\times84$ regions}
-\begin{center}
-\includegraphics[width=\linewidth,height=5.20cm,keepaspectratio]{mri_ixi_comparison.png}
-\end{center}
-\vspace{-0.15cm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\panelhead{SRResNet-MRI}
-Lower crop error: \best{MAE 0.0589}.
-\end{column}
-\begin{column}{0.48\textwidth}
-\panelhead{SRGAN-MRI}
-More pronounced texture: MAE 0.0668.
-\end{column}
-\end{columns}
-\vspace{0.10cm}
-\key{Interpretation}{A sharper MRI image does not guarantee anatomically accurate structure.}
+\centering
+\setlength{\tabcolsep}{5pt}
+{\small
+\begin{tabular}{@{}ccccc@{}}
+\textbf{HR target} & \textbf{Bicubic} & \textbf{SRResNet-MRI} & \textbf{SRGAN-MRI} & \\[2pt]
+\includegraphics[width=2.75cm]{mri_crop_hr.png} &
+\includegraphics[width=2.75cm]{mri_crop_bicubic.png} &
+\includegraphics[width=2.75cm]{mri_crop_srresnet.png} &
+\includegraphics[width=2.75cm]{mri_crop_srgan.png} & \\[3pt]
+Full slice and ROI & MAE 0.0816 & \best{MAE 0.0589} & MAE 0.0668 & \shortstack{Absolute\\error}\\[2pt]
+\includegraphics[width=2.75cm]{mri_error_hr.png} &
+\includegraphics[width=2.75cm]{mri_error_bicubic.png} &
+\includegraphics[width=2.75cm]{mri_error_srresnet.png} &
+\includegraphics[width=2.75cm]{mri_error_srgan.png} &
+\raisebox{0.22cm}{\begin{tikzpicture}[baseline=(scale.south)]
+\node[inner sep=0pt] (scale) {\includegraphics[width=0.25cm,height=2.25cm]{mri_error_scale.png}};
+\node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.north east) {$0.20+$};
+\node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.east) {$0.10$};
+\node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.south east) {$0.00$};
+\end{tikzpicture}}
+\end{tabular}\par}
+\vspace{0.15cm}
+\small SRResNet-MRI reduces crop error. A sharper SRGAN-MRI image may still differ from HR.
 \src{Figure 5.3. Error maps share the same absolute-error color scale.}
 \note{1:00. Draw attention to the same crop and error-map scale. Report the crop-level MAE only, not a dataset-wide mean.}
 \end{frame}
@@ -583,14 +683,30 @@ Single-slice input: $[I,I,I]$
 \end{column}
 \end{columns}
 \src{Figures 6.1 and 6.2}
-\note{3:00. Demo sequence: natural image (compare SRResNet and SRGAN), portrait (SRGAN-Face), MRI single slice (SRResNet-MRI, optionally SRGAN-MRI). Warm up each model once. Keep screenshots and a separately recorded backup video available.}
+\note{3:00. Demo sequence: natural image (compare SRResNet and SRGAN), portrait (SRGAN-Face), MRI single slice (SRResNet-MRI, optionally SRGAN-MRI). The screenshot's 2.37 seconds is one separate interactive demo run, not the controlled warmed runner median of 236.1 ms over 10 local API requests (192 by 128 LR; B7). The runner timing excludes HTTP transport. Do not treat the two as directly comparable. Warm up each model once. Keep screenshots and a separately recorded backup video available.}
 \end{frame}
 
 % 17 --------------------------------------------------------------
 \begin{frame}{Conclusion}
 \subline{Choose a model based on the image domain and the reconstruction objective}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+{\fontsize{20}{23}\selectfont\bfseries\color{Teal} 29.01 dB}\par
+\small SRResNet DIV2K PSNR
+\end{column}
+\begin{column}{0.32\textwidth}
+{\fontsize{20}{23}\selectfont\bfseries\color{Teal} $-$40.1\%}\par
+\small Face NME vs. SRGAN
+\end{column}
+\begin{column}{0.32\textwidth}
+{\fontsize{20}{23}\selectfont\bfseries\color{Teal} +0.40 dB}\par
+\small MRI 2.5D vs. 2D ROI PSNR
+\end{column}
+\end{columns}
+\vspace{0.22cm}
 \centering
 \tabstyle\small
+\renewcommand{\arraystretch}{1.17}
 \begin{tabularx}{0.98\linewidth}{@{}Xl@{}}
 \toprule
 \textbf{Objective} & \textbf{Recommended model}\\
@@ -602,7 +718,7 @@ MRI: reference fidelity & SRResNet-MRI\\
 MRI: feature similarity & SRGAN-MRI\\
 \bottomrule
 \end{tabularx}
-\vspace{0.30cm}
+\vspace{0.22cm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.48\textwidth}
 \panelhead{Scope and limitations}
@@ -614,10 +730,10 @@ Support MRI slice stacks, acquired LR data and additional MRI sequences.
 \end{column}
 \end{columns}
 \src{Chapter 7 and model-selection summary in Chapter 6}
-\note{0:45. Summarize how the service selects models for different objectives. MRI is research visualization, not a clinically validated diagnostic tool.}
+\note{0:45. Highlight the three measured outcomes, then summarize how the service selects models for different objectives. MRI is research visualization, not a clinically validated diagnostic tool.}
 \end{frame}
 
-% Back-up slides. No additional divider slide; preserve the 17-frame talk.
+% Back-up slides. No additional divider slide; 18-frame main talk.
 \appendix
 \renewcommand{\folio}{B\insertframenumber}
 \setcounter{framenumber}{0}
@@ -702,6 +818,8 @@ SRGAN-MRI (20k selected) & 25.39 & 0.8142 & \best{0.0911} & \best{0.0582}\\
 \end{tabular}\par
 \vspace{0.35cm}
 \key{Observation}{Adding feature/adversarial terms reduces feature distances but lowers reference fidelity. The selected combined model is at 20k; ablation endpoints are at 25k.}
+\vspace{0.20cm}
+\small\textbf{Selection constraint:} validation FG-ROI SSIM $\geq0.7703$ (approximately 90\% of the Stage I validation score).
 \src{Table 5.4}
 \end{frame}
 
