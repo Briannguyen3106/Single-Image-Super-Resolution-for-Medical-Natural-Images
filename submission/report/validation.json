@@ -12,8 +12,8 @@
     "sections/03_problem.tex": "da1a8f3ab6240122c27fd803023057a78ed30e36bd8a9fc1e881812c62f1ad71",
     "sections/04_natural_images.tex": "14dccaa3a0c714c969c485af6efa52af36f9b4cce2f3f6c1e68e1f501b15fd86",
     "sections/05_brain_mri.tex": "d23c99023905111c432f95694c46670643dc091fcbd5ee4968b531934f1e4512",
-    "sections/06_application_deployment.tex": "167ed6e7b97286110c8ec979e492e2604533b52761297e1c5a78ac7d1b0cda2b",
-    "sections/07_conclusion.tex": "5eb6878f47528f304c531a98e7599e8c633b18f7dcd852571a5c6f51708105fc",
+    "sections/06_application_deployment.tex": "c8b5ed9336f209c38cb78859e7e562bdba37bb71e8e8249f6a48c5235409e99f",
+    "sections/07_conclusion.tex": "46324de3b2c697fe0e731873825093d8a2f909d7b764ef4cb386d40b12029ca2",
     "sections/08_reproducibility.tex": "f73ccb580055aebc26a571935f4fb1768de646d7fa5d8150db80d221e3725901"
   },
   "figures_used": 23,
@@ -39,18 +39,18 @@
   "benchmark_executed_by_audit": false,
   "recorded_benchmark_cases_verified": 12,
   "recorded_gallery_crops_verified": 3,
-  "natural_service_benchmark_verified": true,
+  "service_benchmark_verified": true,
   "paired_face_sources_verified": [
     "SRGAN",
     "Face50k"
   ],
-  "source_snapshot_sha256": "da621c5010eed7fc56b09a5bf8870330fec1d2cae121baf27a26f701d7837ace",
+  "source_snapshot_sha256": "aa73b94e4ae48db6f7ee0121f459f0edada0bba9b7581ba3bc52532d15f1b6f9",
   "mri_deployed_slices_verified": 7059,
   "mri_offline_site_rows_verified": 15,
   "pdf_checked": true,
   "pdf_pages": 41,
-  "pdf_sha256": "f0e14700343843d86d992da9553f2bbc00b8128760cd03ecaad419e440a1abe2",
-  "pdf_bytes": 8242839,
+  "pdf_sha256": "45c2bbe324a94cf7f858c5bacc8ecf37952363ed89109ac6a6d805e0b403d3a5",
+  "pdf_bytes": 8246521,
   "page_text_lengths": [
     490,
     1336,
@@ -85,15 +85,13 @@
     2622,
     3062,
     2711,
-    2345,
+    2495,
     768,
-    1796,
+    1856,
     2843,
     3397,
     2246,
     1845,
     1778
-  ],
-  "compiler_log_checked": true,
-  "compiler_log_name": "main.log"
+  ]
 }

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import platform
@@ -21,6 +22,15 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from local_sr.app import create_app
+from local_sr.inference import MODEL_SPECS
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def main() -> None:
@@ -57,6 +67,8 @@ def main() -> None:
                 records = []
                 for method, path in workloads:
                     data = path.read_bytes()
+                    input_sha256 = hashlib.sha256(data).hexdigest()
+                    checkpoint_sha256 = _sha256(MODEL_SPECS[method]['checkpoint'])
                     with Image.open(io.BytesIO(data)) as im:
                         size = im.size
                     rows = []
@@ -90,10 +102,12 @@ def main() -> None:
                                      'upload_to_status_ready_ms': (ready-started)*1000,
                                      'upload_to_png_download_ms': (completed-started)*1000,
                                      'png_bytes': len(png.content), 'device': result['device'],
-                                     'checkpoint_step': result['checkpoint_step']})
+                                     'checkpoint_step': result['checkpoint_step'],
+                                     'checkpoint_sha256': checkpoint_sha256})
                     measured = rows[2:]
                     keys = ['runner_ms', 'upload_to_status_ready_ms', 'upload_to_png_download_ms']
                     records.append({'method': method, 'input': str(path.relative_to(ROOT).as_posix()),
+                                    'input_sha256': input_sha256,
                                     'input_size': list(size), 'output_size': [s*4 for s in size],
                                     'samples': rows, 'median': {k: statistics.median(r[k] for r in measured) for k in keys},
                                     'range': {k: [min(r[k] for r in measured),max(r[k] for r in measured)] for k in keys}})

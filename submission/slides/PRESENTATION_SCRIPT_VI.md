@@ -287,7 +287,7 @@ Không tính B1–B4 vào 19:05. Phần này để cả team thống nhất câu
 | B1 | Kết quả giữa các cơ sở chụp có nhất quán không? | Mô hình MRI dẫn đầu về PSNR và SSIM vùng đầu ở cả ba cơ sở. Nhóm nhỏ nhất chỉ có tám người. |
 | B2 | Heatmap loss có giải thích toàn bộ mức giảm NME không? | Không. Tại 20k, NME là 0,01921 nếu không có heatmap loss và 0,01862 nếu có, nhưng hai run còn khác về độ chính xác số học khi forward. Mức giảm 40,1% phản ánh toàn bộ adaptation 50k so với SRGAN gốc. |
 | B3 | Face adaptation có làm giảm hiệu năng trên ảnh tự nhiên không? | Trên DIV2K, PSNR tăng từ 26,74 lên 27,26 dB và SSIM tăng từ 0,749 lên 0,767, nhưng LPIPS tăng từ 0,125 lên 0,136. Khả năng SR ảnh tự nhiên vẫn được giữ lại, với sự đánh đổi khác giữa fidelity và perception. |
-| B4 | Thời gian xử lý được đo như thế nào? | SRGAN-Face mất 236,11 ms qua HTTP trên RTX 2050. Riêng mô hình MRI chạy CPU mất 158,19 ms trên một luồng, chưa tính HTTP. |
+| B4 | Thời gian xử lý được đo như thế nào? | Trên RTX 4090 (Linux), SRGAN-Face mất 147,9 ms qua HTTP; workload MRI 2D 64×64 mất 35,93 ms. Riêng mô hình MRI chạy CPU mất 158,19 ms trên một luồng, chưa tính HTTP. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

@@ -5,11 +5,11 @@
   "warmups_per_method": 2,
   "repeats_per_method": 10,
   "hardware": {
-    "platform": "Windows-10-10.0.26300-SP0",
-    "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
-    "gpu": "NVIDIA GeForce RTX 2050",
-    "pytorch": "2.9.1+cu128",
-    "python": "3.11.8",
+    "platform": "Linux-5.15.0-139-generic-x86_64-with-glibc2.31",
+    "cpu": "x86_64",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "pytorch": "2.5.1+cu121",
+    "python": "3.10.21",
     "app_device": "cuda"
   },
   "workloads": [
@@ -28,130 +28,142 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 994.0,
-          "upload_to_status_ready_ms": 1108.8219999983266,
-          "upload_to_png_download_ms": 1140.0184999984049,
-          "png_bytes": 300775,
+          "runner_ms": 369.0,
+          "upload_to_status_ready_ms": 458.9088759967126,
+          "upload_to_png_download_ms": 461.7746160365641,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": true,
-          "runner_ms": 78.0,
-          "upload_to_status_ready_ms": 170.30959999829065,
-          "upload_to_png_download_ms": 201.84729999891715,
-          "png_bytes": 300775,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 116.82695196941495,
+          "upload_to_png_download_ms": 119.184501003474,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 83.0,
-          "upload_to_status_ready_ms": 198.71059999786667,
-          "upload_to_png_download_ms": 385.26549999733106,
-          "png_bytes": 300775,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 116.42142897471786,
+          "upload_to_png_download_ms": 119.02773997280747,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 75.0,
-          "upload_to_status_ready_ms": 164.24220000044443,
-          "upload_to_png_download_ms": 184.51189999905182,
-          "png_bytes": 300775,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 117.11414996534586,
+          "upload_to_png_download_ms": 119.44197595585138,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 71.0,
-          "upload_to_status_ready_ms": 152.51480000006268,
-          "upload_to_png_download_ms": 179.6451000009256,
-          "png_bytes": 300775,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 117.07952700089663,
+          "upload_to_png_download_ms": 119.78872399777174,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 70.0,
-          "upload_to_status_ready_ms": 165.4472000009264,
-          "upload_to_png_download_ms": 193.35689999934402,
-          "png_bytes": 300775,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 116.49336200207472,
+          "upload_to_png_download_ms": 118.81106701912358,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 75.0,
-          "upload_to_status_ready_ms": 187.54059999992023,
-          "upload_to_png_download_ms": 211.38059999793768,
-          "png_bytes": 300775,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 117.81206197338179,
+          "upload_to_png_download_ms": 120.3966949833557,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 82.0,
-          "upload_to_status_ready_ms": 202.3040000021865,
-          "upload_to_png_download_ms": 226.0524000012083,
-          "png_bytes": 300775,
+          "runner_ms": 11.0,
+          "upload_to_status_ready_ms": 115.91560702072456,
+          "upload_to_png_download_ms": 117.9783460102044,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 71.0,
-          "upload_to_status_ready_ms": 196.55260000217822,
-          "upload_to_png_download_ms": 225.72450000006938,
-          "png_bytes": 300775,
+          "runner_ms": 9.0,
+          "upload_to_status_ready_ms": 104.47466600453481,
+          "upload_to_png_download_ms": 106.27420502714813,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 71.0,
-          "upload_to_status_ready_ms": 176.32199999934528,
-          "upload_to_png_download_ms": 206.85020000018994,
-          "png_bytes": 300775,
+          "runner_ms": 11.0,
+          "upload_to_status_ready_ms": 108.65923296660185,
+          "upload_to_png_download_ms": 110.7229869812727,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 86.0,
-          "upload_to_status_ready_ms": 185.63519999952405,
-          "upload_to_png_download_ms": 209.33919999879436,
-          "png_bytes": 300775,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 116.25508504221216,
+          "upload_to_png_download_ms": 118.00023604882881,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         },
         {
           "warmup": false,
-          "runner_ms": 77.0,
-          "upload_to_status_ready_ms": 213.02790000117966,
-          "upload_to_png_download_ms": 245.9735999982513,
-          "png_bytes": 300775,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 105.65142903942615,
+          "upload_to_png_download_ms": 108.19190600886941,
+          "png_bytes": 294675,
           "device": "cuda",
-          "checkpoint_sha256": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664"
+          "checkpoint_step": 995000,
+          "checkpoint_sha256": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc"
         }
       ],
       "median": {
-        "runner_ms": 75.0,
-        "upload_to_status_ready_ms": 186.58789999972214,
-        "upload_to_png_download_ms": 210.35989999836602
+        "runner_ms": 12.0,
+        "upload_to_status_ready_ms": 116.338257008465,
+        "upload_to_png_download_ms": 118.4056515339762
       },
       "range": {
         "runner_ms": [
-          70.0,
-          86.0
+          9.0,
+          13.0
         ],
         "upload_to_status_ready_ms": [
-          152.51480000006268,
-          213.02790000117966
+          104.47466600453481,
+          117.81206197338179
         ],
         "upload_to_png_download_ms": [
-          179.6451000009256,
-          385.26549999733106
+          106.27420502714813,
+          120.3966949833557
         ]
       }
     },
@@ -170,130 +182,142 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 225.0,
-          "upload_to_status_ready_ms": 300.0195000022359,
-          "upload_to_png_download_ms": 325.80740000048536,
-          "png_bytes": 573248,
+          "runner_ms": 113.0,
+          "upload_to_status_ready_ms": 251.18461798410863,
+          "upload_to_png_download_ms": 254.03853098396212,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": true,
-          "runner_ms": 70.0,
-          "upload_to_status_ready_ms": 153.7834999980987,
-          "upload_to_png_download_ms": 184.00569999721483,
-          "png_bytes": 573248,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 143.0438250536099,
+          "upload_to_png_download_ms": 146.24510402791202,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 70.0,
-          "upload_to_status_ready_ms": 174.0377999994962,
-          "upload_to_png_download_ms": 204.276899999968,
-          "png_bytes": 573248,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 145.21350199356675,
+          "upload_to_png_download_ms": 148.09060900006443,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 76.0,
-          "upload_to_status_ready_ms": 158.83860000030836,
-          "upload_to_png_download_ms": 183.39299999934155,
-          "png_bytes": 573248,
+          "runner_ms": 11.0,
+          "upload_to_status_ready_ms": 143.18424102384597,
+          "upload_to_png_download_ms": 146.31861197995022,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 80.0,
-          "upload_to_status_ready_ms": 172.93609999978798,
-          "upload_to_png_download_ms": 207.40859999932582,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.6561329755932,
+          "upload_to_png_download_ms": 146.53707295656204,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 74.0,
-          "upload_to_status_ready_ms": 174.7737000005145,
-          "upload_to_png_download_ms": 198.0892000028689,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.54910497786477,
+          "upload_to_png_download_ms": 146.49606897728518,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 77.0,
-          "upload_to_status_ready_ms": 171.45379999783472,
-          "upload_to_png_download_ms": 206.11640000061016,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 141.31450100103393,
+          "upload_to_png_download_ms": 143.73534102924168,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 73.0,
-          "upload_to_status_ready_ms": 160.02109999681124,
-          "upload_to_png_download_ms": 186.88339999789605,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 141.84562297305092,
+          "upload_to_png_download_ms": 144.29634396219626,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 75.0,
-          "upload_to_status_ready_ms": 188.19129999974393,
-          "upload_to_png_download_ms": 219.87000000081025,
-          "png_bytes": 573248,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 144.56055301707238,
+          "upload_to_png_download_ms": 146.919290011283,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 79.0,
-          "upload_to_status_ready_ms": 192.58149999950547,
-          "upload_to_png_download_ms": 217.73189999657916,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 142.14969897875562,
+          "upload_to_png_download_ms": 145.10149095440283,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 71.0,
-          "upload_to_status_ready_ms": 198.8113000006706,
-          "upload_to_png_download_ms": 225.93960000085644,
-          "png_bytes": 573248,
+          "runner_ms": 11.0,
+          "upload_to_status_ready_ms": 141.92416798323393,
+          "upload_to_png_download_ms": 144.41639196593314,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         },
         {
           "warmup": false,
-          "runner_ms": 75.0,
-          "upload_to_status_ready_ms": 181.46100000012666,
-          "upload_to_png_download_ms": 214.55309999873862,
-          "png_bytes": 573248,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.953072023578,
+          "upload_to_png_download_ms": 146.62176102865487,
+          "png_bytes": 543575,
           "device": "cuda",
-          "checkpoint_sha256": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33"
+          "checkpoint_step": 145000,
+          "checkpoint_sha256": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f"
         }
       ],
       "median": {
-        "runner_ms": 75.0,
-        "upload_to_status_ready_ms": 174.40575000000536,
-        "upload_to_png_download_ms": 206.76249999996799
+        "runner_ms": 12.0,
+        "upload_to_status_ready_ms": 143.36667300085537,
+        "upload_to_png_download_ms": 146.4073404786177
       },
       "range": {
         "runner_ms": [
-          70.0,
-          80.0
+          10.0,
+          12.0
         ],
         "upload_to_status_ready_ms": [
-          158.83860000030836,
-          198.8113000006706
+          141.31450100103393,
+          145.21350199356675
         ],
         "upload_to_png_download_ms": [
-          183.39299999934155,
-          225.93960000085644
+          143.73534102924168,
+          148.09060900006443
         ]
       }
     },
@@ -312,130 +336,296 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 172.0,
-          "upload_to_status_ready_ms": 256.7849999977625,
-          "upload_to_png_download_ms": 280.32990000065183,
-          "png_bytes": 540905,
+          "runner_ms": 114.0,
+          "upload_to_status_ready_ms": 247.12261598324403,
+          "upload_to_png_download_ms": 249.71402896335348,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": true,
-          "runner_ms": 69.0,
-          "upload_to_status_ready_ms": 150.9466000024986,
-          "upload_to_png_download_ms": 177.80080000011367,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 146.30266197491437,
+          "upload_to_png_download_ms": 150.24668094702065,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 84.0,
-          "upload_to_status_ready_ms": 208.61579999836977,
-          "upload_to_png_download_ms": 238.80039999858127,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 151.99831797508523,
+          "upload_to_png_download_ms": 156.41372499521822,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 77.0,
-          "upload_to_status_ready_ms": 171.0103999976127,
-          "upload_to_png_download_ms": 195.12140000006184,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.934503023047,
+          "upload_to_png_download_ms": 148.64335401216522,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 80.0,
-          "upload_to_status_ready_ms": 226.25380000317818,
-          "upload_to_png_download_ms": 261.2274000020989,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 146.59950701752678,
+          "upload_to_png_download_ms": 149.42896604770795,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 94.0,
-          "upload_to_status_ready_ms": 182.7143000009528,
-          "upload_to_png_download_ms": 215.82169999965117,
-          "png_bytes": 540905,
+          "runner_ms": 13.0,
+          "upload_to_status_ready_ms": 142.6505900453776,
+          "upload_to_png_download_ms": 145.30740299960598,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 96.0,
-          "upload_to_status_ready_ms": 218.96879999985686,
-          "upload_to_png_download_ms": 247.40010000095936,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 148.95016001537442,
+          "upload_to_png_download_ms": 151.82019100757316,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 98.0,
-          "upload_to_status_ready_ms": 201.1571000002732,
-          "upload_to_png_download_ms": 225.73760000159382,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 144.46879096794873,
+          "upload_to_png_download_ms": 147.22009300021455,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 90.0,
-          "upload_to_status_ready_ms": 205.4790000001958,
-          "upload_to_png_download_ms": 240.25310000070021,
-          "png_bytes": 540905,
+          "runner_ms": 10.0,
+          "upload_to_status_ready_ms": 143.10553995892406,
+          "upload_to_png_download_ms": 145.59324097353965,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 99.0,
-          "upload_to_status_ready_ms": 209.54300000084913,
-          "upload_to_png_download_ms": 237.58119999911287,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.57781602302566,
+          "upload_to_png_download_ms": 146.69154601870105,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 91.0,
-          "upload_to_status_ready_ms": 162.58779999770923,
-          "upload_to_png_download_ms": 188.77950000023702,
-          "png_bytes": 540905,
+          "runner_ms": 12.0,
+          "upload_to_status_ready_ms": 143.98213801905513,
+          "upload_to_png_download_ms": 146.6825870447792,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         },
         {
           "warmup": false,
-          "runner_ms": 93.0,
-          "upload_to_status_ready_ms": 202.2303000012471,
-          "upload_to_png_download_ms": 234.63129999800003,
-          "png_bytes": 540905,
+          "runner_ms": 11.0,
+          "upload_to_status_ready_ms": 149.34712805552408,
+          "upload_to_png_download_ms": 153.25717604719102,
+          "png_bytes": 515394,
           "device": "cuda",
-          "checkpoint_sha256": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+          "checkpoint_step": 50000,
+          "checkpoint_sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
         }
       ],
       "median": {
-        "runner_ms": 92.0,
-        "upload_to_status_ready_ms": 203.85465000072145,
-        "upload_to_png_download_ms": 236.10624999855645
+        "runner_ms": 12.0,
+        "upload_to_status_ready_ms": 144.22546449350193,
+        "upload_to_png_download_ms": 147.93172350618988
       },
       "range": {
         "runner_ms": [
-          77.0,
-          99.0
+          10.0,
+          13.0
         ],
         "upload_to_status_ready_ms": [
-          162.58779999770923,
-          226.25380000317818
+          142.6505900453776,
+          151.99831797508523
         ],
         "upload_to_png_download_ms": [
-          188.77950000023702,
-          261.2274000020989
+          145.30740299960598,
+          156.41372499521822
+        ]
+      }
+    },
+    {
+      "method": "srresnet_mri_2d",
+      "input": "local_sr/static/assets/ixi_t1_sample_lr.png",
+      "input_sha256": "c2a6400e5266c9166d6f07e63c78b6afd119ee822a78e83003938bb62a8de733",
+      "input_size": [
+        64,
+        64
+      ],
+      "output_size": [
+        256,
+        256
+      ],
+      "samples": [
+        {
+          "warmup": true,
+          "runner_ms": 112.0,
+          "upload_to_status_ready_ms": 137.95440597459674,
+          "upload_to_png_download_ms": 140.07910195505247,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": true,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 35.34608200425282,
+          "upload_to_png_download_ms": 36.96661500725895,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.108396037481725,
+          "upload_to_png_download_ms": 35.80693999538198,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 6.0,
+          "upload_to_status_ready_ms": 34.30528100579977,
+          "upload_to_png_download_ms": 35.927521996200085,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.10618199268356,
+          "upload_to_png_download_ms": 36.04047797853127,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 6.0,
+          "upload_to_status_ready_ms": 34.40621797926724,
+          "upload_to_png_download_ms": 36.186456971336156,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 6.0,
+          "upload_to_status_ready_ms": 34.22405902529135,
+          "upload_to_png_download_ms": 35.71610199287534,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.1908450354822,
+          "upload_to_png_download_ms": 35.68362898658961,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 6.0,
+          "upload_to_status_ready_ms": 34.337831020820886,
+          "upload_to_png_download_ms": 35.95620603300631,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.07087898813188,
+          "upload_to_png_download_ms": 35.856775008141994,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.466650045942515,
+          "upload_to_png_download_ms": 36.23666404746473,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 5.0,
+          "upload_to_status_ready_ms": 34.244415001012385,
+          "upload_to_png_download_ms": 35.931474005337805,
+          "png_bytes": 55026,
+          "device": "cuda",
+          "checkpoint_step": 60000,
+          "checkpoint_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+        }
+      ],
+      "median": {
+        "runner_ms": 5.0,
+        "upload_to_status_ready_ms": 34.23423701315187,
+        "upload_to_png_download_ms": 35.929498000768945
+      },
+      "range": {
+        "runner_ms": [
+          5.0,
+          6.0
+        ],
+        "upload_to_status_ready_ms": [
+          34.07087898813188,
+          34.466650045942515
+        ],
+        "upload_to_png_download_ms": [
+          35.68362898658961,
+          36.23666404746473
         ]
       }
     }

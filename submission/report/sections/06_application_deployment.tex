@@ -8,7 +8,7 @@ The browser combines the natural-image and MRI workflows in one local \(\times4\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{live_application_demo.png}
-\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The displayed 2.37\,s is the runner time for a separate interactive run (which can include model loading; warm-up state unverified). The controlled warm runner and HTTP upload-to-PNG medians are 92.0\,ms and 236.11\,ms, respectively (Table~\ref{tab:service_latency}).}
+\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The displayed 2.37\,s is the runner time for a separate interactive run (which can include model loading; warm-up state unverified). The controlled warm runner and HTTP upload-to-PNG medians are 12.0\,ms and 147.93\,ms, respectively (Table~\ref{tab:service_latency}).}
 \label{fig:application}
 \end{figure}
 
@@ -118,7 +118,7 @@ SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.
 \end{table}
 
 \subsection{End-to-end local service latency}
-We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on the RTX 2050 (PyTorch 2.9.1+cu128, FP32). The natural workload is the built-in DIV2K 0518 demonstration crop. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
+We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on an RTX 4090 under Linux (Python 3.10.21, PyTorch 2.5.1+cu121, FP32). Natural workloads use the built-in $192\times128$ DIV2K 0518 crop; the MRI workload is the built-in $64\times64$ single-slice IXI T1 sample. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
 
 \begin{table}[htbp]
 \centering\small
@@ -128,15 +128,16 @@ We additionally send actual image bytes to the running FastAPI service using its
 \toprule
 Method & LR size & Runner median & API median & API range \\
 \midrule
-SRResNet & $192\times128$ & 75.0 & 210.36 & 179.65--385.27 \\
-SRGAN & $192\times128$ & 75.0 & 206.76 & 183.39--225.94 \\
-SRGAN-Face & $192\times128$ & 92.0 & 236.11 & 188.78--261.23 \\
+SRResNet & $192\times128$ & 12.0 & 118.41 & 106.27--120.40 \\
+SRGAN & $192\times128$ & 12.0 & 146.41 & 143.74--148.09 \\
+SRGAN-Face & $192\times128$ & 12.0 & 147.93 & 145.31--156.41 \\
+SRResNet-MRI (2D) & $64\times64$ & 5.0 & 35.93 & 35.68--36.24 \\
 \bottomrule
 \end{tabular}
 \end{table}
-A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table covers natural images only.
+A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the single-slice MRI workload.
 
-For the Natural API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
+For the API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
 
 \section{Choosing a method in the application}
 

@@ -593,11 +593,11 @@
     },
     {
       "path": "submission/results/web/service_latency.json",
-      "sha256": "d59c61b070e050b27757289745bab0d9b6d05dce71a8028151ac8dfbdc871781"
+      "sha256": "9e8e4878b99f4048fe2cc9f24a7de07121025efcca0c3e67b40b87601eb37414"
     },
     {
       "path": "submission/results/web/service_latency_all_models.json",
-      "sha256": "85f3708c6c9ed0d999b006678f446f1311f659fbfe4636a8b666c12c53774db5"
+      "sha256": "3060b9ecc801063f482bbb59bde4f7244762e6737a72d7597a3c5c3045ee7640"
     },
     {
       "path": "tools/benchmark_mri_cpu.py",
@@ -609,7 +609,7 @@
     },
     {
       "path": "tools/benchmark_service.py",
-      "sha256": "de22d099998fcbf3366f6f06fbbec55844fb3a678a8d429d632074bfed66e184"
+      "sha256": "eeb5d0b51ad94299cfc706b81b24efc3184439a1708b323d89313dfe3922c32f"
     },
     {
       "path": "tools/check_mri_demo.py",
@@ -898,8 +898,9 @@
   },
   "benchmark_executed": true,
   "benchmark_checkpoints": {
-    "srresnet": "be330ce803477c746a6e7a56a8880bc31bc3bbdf0aff236f1fcab9ce5b1b1664",
-    "srgan": "3f3902404cb7a3667b046097901f7de8de1d371f877a7cc67f5151e971229d33",
-    "srgan_face50k": "9c6bdec28ae25b1e45f9f1c737ef79c2fc099fa82c16a859cb54125ecedd96ff"
+    "srresnet": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc",
+    "srgan": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f",
+    "srgan_face50k": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e",
+    "srresnet_mri_2d": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
   }
 }

@@ -20,8 +20,8 @@ def main():
     manifest_path = HERE / "evidence_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["selected_face"]["test_report"] = "submission/results/face50k/final_report.json"
-    benchmark = json.loads((ROOT / "submission/results/evaluation/face50k_benchmark/benchmark_summary.json").read_text())
-    manifest["benchmark_checkpoints"] = {m["method"]: m["sha256"] for m in benchmark["model_load"]}
+    models = json.loads((ROOT / "models/manifest.json").read_text())["models"]
+    manifest["benchmark_checkpoints"] = {name: m["sha256"] for name, m in models.items()}
     tracked = subprocess.check_output(["git", "ls-files", "-z", "submission/results", "models",
                                        "local_sr", "training", "tools"], cwd=ROOT, text=True)
     manifest["sources"] = [{"path": name, "sha256": sha(ROOT / name)}

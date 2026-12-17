@@ -6,7 +6,7 @@ The local service enlarges natural photographs and T1-weighted brain MRI slices 
 
 In the offline IXI T1 benchmark with simulated Bicubic LR, SRResNet-MRI (2D, single slice) reaches 26.16\,dB mean FG-ROI PSNR and 0.8421 SSIM, compared with 23.10\,dB and 0.7158 for Bicubic upsampling and 25.43\,dB and 0.8120 for zero-shot SRResNet-DIV2K. It also achieves the lowest mean HFEN (0.4347) and highest mean FSIM (0.8940) among the Bicubic-input methods. The application uses this same single-image model. With eight-bit input and output, the deployment simulation reaches 26.15\,dB and 0.8404 FG-ROI SSIM.
 
-The three natural-image generators share the same topology and have similar loaded-runner costs. On the built-in samples, warm HTTP upload-to-PNG medians are 207--236\,ms for the three natural models ($192\times128$ LR) on the RTX 2050. These end-to-end measurements characterize the service under the natural-image input dimensions, including HTTP and application overhead.
+The three natural-image generators share the same topology and have similar loaded-runner costs. On the built-in samples, warm HTTP upload-to-PNG medians are 118--148\,ms for the three natural models ($192\times128$ LR) and 35.93\,ms for the single-slice MRI workload ($64\times64$ LR) on an RTX 4090 (Linux). These end-to-end measurements characterize the service under the sample input dimensions, including HTTP and application overhead.
 
 The service offers a unified workflow across both domains while allowing users to choose the model according to image type and reconstruction priority. The MRI experiments further illustrate how domain-specific objectives adapt a shared convolutional architecture to a distinct imaging task.
 

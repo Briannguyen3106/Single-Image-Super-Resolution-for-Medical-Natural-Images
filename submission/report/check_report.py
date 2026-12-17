@@ -54,7 +54,7 @@ for item in manifest["assets"]:
 # exact checkpoint digests, input dimensions and numbers presented in LaTeX.
 service = json.loads((ROOT/'submission/results/web/service_latency_all_models.json').read_text('utf-8'))
 models = json.loads((ROOT/'models/manifest.json').read_text('utf-8'))['models']
-assert {r['method'] for r in service['workloads']} == {'srresnet', 'srgan', 'srgan_face50k'}
+assert {r['method'] for r in service['workloads']} == {'srresnet', 'srgan', 'srgan_face50k', 'srresnet_mri_2d'}
 assert service['repeats_per_method'] == 10 and service['warmups_per_method'] == 2
 for row in service['workloads']:
     assert row['output_size'] == [s*4 for s in row['input_size']]
@@ -277,7 +277,7 @@ result = {"source_files": len(files), "labels": len(labels), "citations": len(se
           "inference_executed_by_audit": False, "benchmark_executed_by_audit": False,
           "recorded_benchmark_cases_verified": len(benchmark["cases"]),
           "recorded_gallery_crops_verified": len(gallery["cases"]),
-          "natural_service_benchmark_verified": True,
+          "service_benchmark_verified": True,
           "paired_face_sources_verified": [k for k, v in paired["sources"].items() if (ROOT/v["path"]).is_file()],
           "source_snapshot_sha256": snapshot['content_sha256'],
           "mri_deployed_slices_verified": 7059, "mri_offline_site_rows_verified": len(sites), "pdf_checked": False}
