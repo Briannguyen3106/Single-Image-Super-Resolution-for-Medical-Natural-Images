@@ -1,6 +1,6 @@
 {
-  "base_git_revision": "b6126346f4fa5c3781fb43be1698f6f8fcb892d0",
-  "content_sha256": "a6600c4a4e5b291aace32a02525705e90cf1547b01224989653f88601cb7b7ff",
+  "base_git_revision": "04835d5f77eeb805aec82178cc095f1206b5a086",
+  "content_sha256": "194d94f45ad52ef7cdae6ec1a5370c5cd5fa12d4ad6c92b86f5828d1c04b66fa",
   "files": {
     "README.md": "3fbfbcad88d8ed46fdd265351f3872507b47e7c03e6e70640dd2341931fab239",
     "data/splits/div2k_750_50_seed42.json": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48",
@@ -91,7 +91,7 @@
     "submission/report/sections/05_brain_mri.tex": "54764a78856d2d069a8042fbca15bb9d8565c4cc431b572ab5764a83eb9fa08b",
     "submission/report/sections/06_application_deployment.tex": "1101eff191a9a4ca5f64654070d6e7a7adbf8937d781dc0f7ccb3bce265c74f9",
     "submission/report/sections/07_conclusion.tex": "51ec965d81923736cc598f6fcd7a070d10b1de358df75bbf15208d0cb1f453a2",
-    "submission/report/sections/08_reproducibility.tex": "9a13d2c5ef760437702a453248ba901df24d1e5ca22f821ce1d2c5d0a87e01b3",
+    "submission/report/sections/08_reproducibility.tex": "0c83b03183462e4582f121ead447ef1dd430097741d06e90cae723d1b9dead26",
     "submission/report/sync_report_pdf.ps1": "e7718f045a062dd6df75c6269cb282356dbf0d9b0a5c97f8c17a2bea86246681",
     "submission/results/evaluation/benchmark_samples.csv": "a6e9b4d136222d202961c9d1b7623a6c8caa748a71a718ad779ace1ed81c883d",
     "submission/results/evaluation/benchmark_summary.csv": "ddf3e0fcfa9a8ecc7025b9938c60afde31786b9359334166007e52c5b7082b70",

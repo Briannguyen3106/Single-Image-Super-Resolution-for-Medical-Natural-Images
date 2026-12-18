@@ -14,7 +14,7 @@
     "sections/05_brain_mri.tex": "54764a78856d2d069a8042fbca15bb9d8565c4cc431b572ab5764a83eb9fa08b",
     "sections/06_application_deployment.tex": "1101eff191a9a4ca5f64654070d6e7a7adbf8937d781dc0f7ccb3bce265c74f9",
     "sections/07_conclusion.tex": "51ec965d81923736cc598f6fcd7a070d10b1de358df75bbf15208d0cb1f453a2",
-    "sections/08_reproducibility.tex": "9a13d2c5ef760437702a453248ba901df24d1e5ca22f821ce1d2c5d0a87e01b3"
+    "sections/08_reproducibility.tex": "0c83b03183462e4582f121ead447ef1dd430097741d06e90cae723d1b9dead26"
   },
   "figures_used": 24,
   "source_and_asset_hashes_verified": true,
@@ -44,13 +44,13 @@
     "SRGAN",
     "Face50k"
   ],
-  "source_snapshot_sha256": "a6600c4a4e5b291aace32a02525705e90cf1547b01224989653f88601cb7b7ff",
+  "source_snapshot_sha256": "194d94f45ad52ef7cdae6ec1a5370c5cd5fa12d4ad6c92b86f5828d1c04b66fa",
   "mri_deployed_slices_verified": 7059,
   "mri_offline_site_rows_verified": 15,
   "pdf_checked": true,
   "pdf_pages": 44,
-  "pdf_sha256": "6d26d5ed3d34e1c362ba15ed615de9cd0f909f030b952307afa0860b2aae40f3",
-  "pdf_bytes": 8523304,
+  "pdf_sha256": "81733cbc4b8f578116dbb5327f09789f9e019acec88a7ca04686836bc97edf90",
+  "pdf_bytes": 8523465,
   "page_text_lengths": [
     490,
     1477,
@@ -94,7 +94,7 @@
     2109,
     2058,
     1874,
-    2476,
-    1010
+    2667,
+    808
   ]
 }

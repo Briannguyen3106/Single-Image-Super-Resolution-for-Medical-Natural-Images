@@ -102,6 +102,23 @@ Fourier zero-fill reference & [0.6192, 0.6365] & [0.8179, 0.8280] & [0.2916, 0.3
 
 \section{Additional latency, memory and tiling tables}
 \label{app:latency}
+
+Table~\ref{tab:app_mri_cpu} reports single-thread CPU runner timing for the two MRI models on the built-in $64\times64$ IXI019 sample (Core i9-13900K, PyTorch 2.5.1, FP32; five warm-ups and 30 calls; excludes HTTP and PNG encoding). The RTX 4090 local API table for all five models is Table~\ref{tab:service_latency} in Chapter~\ref{ch:deployment}.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-thread CPU runner timing for the two MRI models. Input is $64\times64$ and output is $256\times256$.}
+\label{tab:app_mri_cpu}
+\begin{tabular*}{0.80\textwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Method} & \textbf{Median (ms)} & \textbf{P95 (ms)} \\
+\midrule
+SRResNet-MRI & 158.19 & 164.23 \\
+SRGAN-MRI & 150.92 & 152.79 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 The RTX 2050 full-runner benchmark covers the four Natural methods only. It uses Python 3.11.8, PyTorch 2.9.1+cu128, two warm-up calls, and five timed full-image repetitions at batch one. CUDA is synchronized around each call. Timing covers the already-loaded runner: input transfer, generator execution, postprocessing, and PIL-image construction. It excludes file decoding, checkpoint loading, PNG writing, HTTP transport, and browser rendering. With five repetitions, P95 is descriptive.
 
 \begin{table}[htbp]
@@ -162,18 +179,3 @@ SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.
 \end{tabular}
 \end{table}
 
-The MRI CPU runner uses one thread on the built-in $64\times64$ IXI019 sample (Core i9-13900K, PyTorch 2.5.1, FP32; five warm-ups and 30 calls; excludes HTTP and PNG encoding). Table~\ref{tab:app_mri_cpu} reports both MRI models. The RTX 4090 local API table for all five models is Table~\ref{tab:service_latency} in Chapter~\ref{ch:deployment}.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Single-thread CPU runner timing for the two MRI models, in milliseconds. Input is $64\times64$, output is $256\times256$.}
-\label{tab:app_mri_cpu}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Method & Median (ms) & P95 (ms) \\
-\midrule
-SRResNet-MRI & 158.19 & 164.23 \\
-SRGAN-MRI & 150.92 & 152.79 \\
-\bottomrule
-\end{tabular}
-\end{table}
