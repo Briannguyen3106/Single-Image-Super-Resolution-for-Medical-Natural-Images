@@ -35,9 +35,10 @@
 - 1:45 đầu: bài toán, dữ liệu và cách đánh giá.
 - 5:30: kiến trúc, huấn luyện và kết quả Natural SR (slide 4–9).
 - 3:15: Face Adaptation (slide 10–12), nhấn mạnh lý do lựa chọn heatmap, retention và kết quả.
-- 3:30: demo sản phẩm; 0:45 kết luận; 0:55 dự phòng.
+- 4:20: MRI (slide 13–17), gồm Stage I, Stage II SRGAN-MRI, kết quả định lượng, định tính và vùng minh họa.
+- 3:30: demo sản phẩm; 0:45 kết luận; 0:20 dự phòng.
 
-Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: người 1 slide 1–7 (5:25), người 2 slide 8–12 (5:05), người 3 slide 13–16 (4:20), người 4 slide 17–18 (4:15). Đây chỉ là gợi ý phân công, chưa gán tên thành viên. Các mốc đã tính cả việc chuyển slide; mỗi người nên tập với đồng hồ.
+Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: người 1 slide 1–7 (5:25), người 2 slide 8–12 (5:05), người 3 slide 13–16 (4:05), người 4 slide 17–19 (5:05). Đây chỉ là gợi ý phân công, chưa gán tên thành viên. Các mốc đã tính cả việc chuyển slide; mỗi người nên tập với đồng hồ.
 
 ## 2. Kịch bản lời nói
 
@@ -210,7 +211,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **10:30–11:35 | 65 giây**
 
-> We split 581 IXI T1 volumes by subject. The example shows a single 64 by 64 grayscale image. The network applies 16 residual blocks and two PixelShuffle stages. A bilinear shortcut carries the same image to the output grid.
+> We split 581 IXI T1 volumes by subject. The example shows a single 64 by 64 grayscale image. The network uses the same residual topology as the natural model, with a one-channel first convolution and 1,515,265 parameters. A bilinear shortcut carries the same image to the output grid.
 
 ### Slide 14 — MRI Reconstruction Training
 
@@ -222,7 +223,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **12:40–13:15 | 35 giây**
 
-> A second stage starts from the selected SRResNet-MRI generator. It adds a spectral-normalized U-Net discriminator, a shallow VGG19 feature loss, a frequency loss and a small adversarial term. The discriminator guides texture while the reconstruction losses keep structure. We train for twenty-five thousand updates, select the step with the lowest validation DISTS under an SSIM guardrail, and deploy step fifteen thousand.
+> A second stage starts from the selected SRResNet-MRI generator. It keeps the frequency loss and adds a spectral-normalized U-Net discriminator, a shallow VGG19 feature loss and a small adversarial term. The discriminator guides texture while the reconstruction losses keep structure. We train for twenty-five thousand updates, select the step with the lowest validation DISTS under an SSIM guardrail, and deploy step fifteen thousand.
 
 *Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator ảnh đơn, khác objective.
 
@@ -230,13 +231,13 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **13:15–14:35 | 80 giây**
 
-> We average slices within each subject, then average the 60 subject scores. The MRI model reaches 26.16 dB in the foreground region, up 3.06 dB over Bicubic. The 95 percent bootstrap interval is 25.74 to 26.61 dB. The same model scores 26.15 dB in the eight-bit deployment simulation. The zero-shot GAN gives lower feature distances but lower paired fidelity.
+> We average slices within each subject, then average the 60 subject scores. The MRI model reaches 26.16 dB in the foreground region, up 3.06 dB over Bicubic. The 95 percent bootstrap interval is 25.74 to 26.61 dB. The same model scores 26.15 dB in the eight-bit deployment simulation. The zero-shot GAN gives lower feature distances but lower paired fidelity. SRGAN-MRI reaches 25.10 dB and 0.8003 SSIM, with lower DISTS 0.1013 and LPIPS 0.0694.
 
 ### Slide 17 — IXI Qualitative Results
 
 **14:35–15:25 | 50 giây**
 
-> The red box locates the same 84 by 84 region on IXI363 for both methods. Crop MAE falls from 0.0816 with Bicubic to 0.0612 with SRResNet-MRI. Both error maps use the same scale. These are individual crop scores.
+> The red box locates the same 84 by 84 region on IXI363 for both methods. Crop MAE falls from 0.0816 with Bicubic to 0.0612 with SRResNet-MRI; SRGAN-MRI gives 0.0685 and crop PSNR 20.17 dB, with more texture. Both error maps use the same scale. These are individual crop scores.
 
 ### Slide 18 — Live Demo
 
@@ -249,7 +250,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 | 0:00–0:20 | Chuyển từ PDF sang web đã mở sẵn. | "Finally, we integrate the models into a local web application. Users upload an image, select a model, compare the outputs, and download a PNG. The application has separate Natural RGB and Brain MRI tabs." |
 | 0:20–1:20 | Natural RGB: dùng sample có sẵn hoặc ảnh LR đã chuẩn bị. Chọn SRResNet và SRGAN, chạy, so sánh cùng vùng chi tiết. Kéo slider LR/SR và zoom nếu cần. | "For natural images, users can run multiple models on the same input. Here, SRResNet prioritizes reference fidelity, while SRGAN enhances textures. The output is four times larger in each dimension. We can compare the results directly, move the before-and-after slider, and zoom into the same region." |
 | 1:20–2:15 | Upload ảnh mặt LR đã chuẩn bị, chọn SRGAN và SRGAN-Face. Quan sát mắt, mũi, miệng; không chờ quá lâu nếu xử lý chậm. | "For portraits, we use SRGAN-Face, the default model for natural images. The adaptation prioritizes landmark consistency. We can compare it with the original SRGAN and inspect details around the eyes, nose, and mouth. The workflow stays the same; only the selected checkpoint changes." |
-| 2:15–3:10 | Chọn MRI Não và mẫu IXI019. | "One grayscale image goes through SRResNet-MRI. Compare the enlarged result with the paired reference." |
+| 2:15–3:10 | Chọn tab MRI Não và mẫu IXI019. Chạy SRResNet-MRI, rồi tick thêm SRGAN-MRI để so sánh cùng vùng; giữ HR để đối chiếu. | "One grayscale image goes through SRResNet-MRI and SRGAN-MRI. Compare the two outputs and the paired reference: SRResNet-MRI favors structural fidelity, while SRGAN-MRI has more texture." |
 | 3:10–3:30 | Download một PNG rồi quay về PDF để kết luận. | "Finally, the user can download the result as a PNG. This completes our end-to-end workflow, from image input to model selection, inference, comparison, and export." |
 
 **Chuẩn bị trước giờ trình bày**
@@ -269,7 +270,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 **Lời thoại**
 
 >
-> SRResNet reaches 29.01 dB on DIV2K. Face adaptation reduces landmark error by 40.1% relative to SRGAN and 19.9% relative to SRResNet. Single-image MRI reaches 26.16 dB offline and 26.15 dB with eight-bit input and output.
+> SRResNet reaches 29.01 dB on DIV2K. Face adaptation reduces landmark error by 40.1% relative to SRGAN and 19.9% relative to SRResNet. Single-image MRI reaches 26.16 dB offline and 26.15 dB with eight-bit input and output; SRGAN-MRI lowers feature distances while trading PSNR and SSIM.
 >
 > We integrate these models into one application, letting users select a model according to their image domain and reconstruction objective. Future work includes evaluation on acquired low-resolution images. Our current MRI results support research visualization, not clinical diagnosis.
 >

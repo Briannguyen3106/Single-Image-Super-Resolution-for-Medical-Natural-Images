@@ -35,10 +35,10 @@
 - 1:45 đầu: bài toán, dữ liệu và cách đánh giá.
 - 5:30: kiến trúc, huấn luyện và kết quả Natural SR (slide 4–9).
 - 3:15: Face Adaptation (slide 10–12), nhấn mạnh lý do lựa chọn heatmap, retention và kết quả.
-- 4:20: MRI một lát cắt, hàm mất mát, kết quả định lượng và vùng minh họa.
-- 3:30: demo sản phẩm; 0:45 kết luận; 0:55 dự phòng.
+- 4:20: MRI (slide 13–17), gồm Stage I, Stage II SRGAN-MRI, kết quả định lượng, định tính và vùng minh họa.
+- 3:30: demo sản phẩm; 0:45 kết luận; 0:20 dự phòng.
 
-Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: người 1 slide 1–7 (5:25), người 2 slide 8–12 (5:05), người 3 slide 13–16 (4:20), người 4 slide 17–18 (4:15). Đây chỉ là gợi ý phân công, chưa gán tên thành viên. Các mốc đã tính cả việc chuyển slide; mỗi người nên tập với đồng hồ.
+Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: người 1 slide 1–7 (5:25), người 2 slide 8–12 (5:05), người 3 slide 13–16 (4:05), người 4 slide 17–19 (5:05). Đây chỉ là gợi ý phân công, chưa gán tên thành viên. Các mốc đã tính cả việc chuyển slide; mỗi người nên tập với đồng hồ.
 
 ## 2. Kịch bản lời nói
 
@@ -210,7 +210,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **10:30–11:35 | 65 giây**
 
-> Nhóm chia 581 ca IXI T1 theo người tham gia. Mỗi lần, mô hình nhận một ảnh xám 64 × 64. Nhánh chính dùng 16 khối residual và hai tầng PixelShuffle. Nhánh tắt nội suy song tuyến tính chính ảnh đầu vào.
+> Nhóm chia 581 ca IXI T1 theo người tham gia. Mỗi lần, mô hình nhận một ảnh xám 64 × 64. Nhánh chính dùng cùng kiến trúc residual với ảnh tự nhiên, chỉ khác convolution đầu vào một kênh; tổng cộng 1.515.265 tham số. Nhánh tắt nội suy song tuyến tính chính ảnh đầu vào.
 
 ### Slide 14 — MRI Reconstruction Training
 
@@ -224,7 +224,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **Lời thoại tiếng Việt**
 
-> Giai đoạn hai bắt đầu từ generator SRResNet-MRI đã chọn. Mô hình thêm discriminator U-Net chuẩn hóa phổ, loss đặc trưng VGG19 nông, loss tần số và thành phần đối kháng nhỏ. Discriminator dẫn dắt texture, còn các loss tái tạo giữ cấu trúc. Nhóm huấn luyện 25.000 bước cập nhật, chọn bước có DISTS validation thấp nhất kèm điều kiện SSIM, và triển khai bước 15.000.
+> Giai đoạn hai bắt đầu từ generator SRResNet-MRI đã chọn. Mô hình giữ loss tần số và thêm discriminator U-Net chuẩn hóa phổ, loss đặc trưng VGG19 nông và thành phần đối kháng nhỏ. Discriminator dẫn dắt texture, còn các loss tái tạo giữ cấu trúc. Nhóm huấn luyện 25.000 bước cập nhật, chọn bước có DISTS validation thấp nhất kèm điều kiện SSIM, và triển khai bước 15.000.
 
 *Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator ảnh đơn, khác objective.
 
@@ -232,13 +232,13 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **13:15–14:35 | 80 giây**
 
-> Nhóm lấy trung bình các lát cắt của từng người rồi tính trung bình trên 60 người trong tập kiểm thử. Mô hình đạt 26,16 dB, cao hơn Bicubic 3,06 dB. Khoảng tin cậy 95% là 25,74 đến 26,61 dB. Khi làm tròn đầu vào và đầu ra về 8 bit, kết quả là 26,15 dB.
+> Nhóm lấy trung bình các lát cắt của từng người rồi tính trung bình trên 60 người trong tập kiểm thử. Mô hình đạt 26,16 dB, cao hơn Bicubic 3,06 dB. Khoảng tin cậy 95% là 25,74 đến 26,61 dB. Khi làm tròn đầu vào và đầu ra về 8 bit, kết quả là 26,15 dB. SRGAN-MRI đạt 25,10 dB và SSIM 0,8003, với DISTS 0,1013 và LPIPS 0,0694 thấp hơn.
 
 ### Slide 17 — IXI Qualitative Results
 
 **14:35–15:25 | 50 giây**
 
-> Khung đỏ đánh dấu vùng 84 × 84 trên lát 59 của IXI363. Sai số tuyệt đối trung bình giảm từ 0,0816 với Bicubic xuống 0,0612 với SRResNet-MRI. Hai bản đồ sai số dùng chung thang màu. Đây là kết quả riêng của vùng minh họa.
+> Khung đỏ đánh dấu vùng 84 × 84 trên lát 59 của IXI363. Sai số tuyệt đối trung bình giảm từ 0,0816 với Bicubic xuống 0,0612 với SRResNet-MRI; SRGAN-MRI đạt 0,0685 và crop PSNR 20,17 dB. Hai bản đồ sai số dùng chung thang màu. Đây là kết quả riêng của vùng minh họa.
 
 ### Slide 18 — Live Demo
 
@@ -251,7 +251,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 | 0:00–0:20 | Chuyển từ PDF sang web đã mở sẵn. | "Cuối cùng, nhóm tích hợp các mô hình vào một ứng dụng web chạy local. Người dùng upload ảnh, chọn mô hình, so sánh kết quả và tải file PNG. Ứng dụng có hai tab Natural RGB và Brain MRI." |
 | 0:20–1:20 | Natural RGB: dùng sample có sẵn hoặc ảnh LR đã chuẩn bị. Chọn SRResNet và SRGAN, chạy, so sánh cùng vùng chi tiết. Kéo slider LR/SR và zoom nếu cần. | "Với ảnh tự nhiên, người dùng có thể chạy nhiều model trên cùng input. SRResNet ưu tiên độ trung thực, còn SRGAN tăng chi tiết kết cấu. Ảnh đầu ra lớn gấp bốn lần mỗi chiều. Ta có thể đối chiếu trực tiếp, kéo thanh before-after và zoom cùng một vùng." |
 | 1:20–2:15 | Upload ảnh mặt LR đã chuẩn bị, chọn SRGAN và SRGAN-Face. Quan sát mắt, mũi, miệng; không chờ quá lâu nếu xử lý chậm. | "Với ảnh chân dung, SRGAN-Face là mô hình mặc định cho ảnh tự nhiên. Mô hình ưu tiên độ khớp landmark. Ta có thể so sánh với SRGAN gốc, quan sát mắt, mũi và miệng. Quy trình sử dụng không đổi, chỉ khác checkpoint được chọn." |
-| 2:15–3:10 | Mở tab MRI Não và chọn mẫu IXI019. | "Mô hình nhận một ảnh xám. Ta có thể đối chiếu kết quả với ảnh HR tương ứng." |
+| 2:15–3:10 | Mở tab MRI Não và chọn mẫu IXI019. Chạy SRResNet-MRI, rồi tick thêm SRGAN-MRI để so sánh cùng vùng; giữ HR để đối chiếu. | "Một ảnh xám đi qua SRResNet-MRI và SRGAN-MRI. Ta so sánh hai kết quả với ảnh HR tương ứng: SRResNet-MRI ưu tiên cấu trúc, còn SRGAN-MRI có nhiều texture hơn." |
 | 3:10–3:30 | Download một PNG rồi quay về PDF để kết luận. | "Cuối cùng, người dùng tải kết quả xuống dưới dạng PNG. Như vậy quy trình từ input, chọn mô hình, inference, so sánh và export đã hoàn chỉnh." |
 
 **Chuẩn bị trước giờ trình bày**
@@ -270,7 +270,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 **Lời thoại tiếng Việt**
 
-> SRResNet đạt 29,01 dB trên DIV2K. SRGAN-Face giảm NME 40,1% so với SRGAN và 19,9% so với SRResNet. Mô hình MRI một lát cắt đạt 26,16 dB khi đánh giá offline và 26,15 dB với đầu vào và đầu ra 8 bit.
+> SRResNet đạt 29,01 dB trên DIV2K. SRGAN-Face giảm NME 40,1% so với SRGAN và 19,9% so với SRResNet. Mô hình MRI một lát cắt đạt 26,16 dB khi đánh giá offline và 26,15 dB với đầu vào và đầu ra 8 bit; SRGAN-MRI giảm khoảng cách đặc trưng nhưng giảm PSNR và SSIM.
 >
 > Ứng dụng cho phép chọn mô hình theo loại ảnh và mục tiêu tái tạo. Kết quả MRI chỉ phục vụ nghiên cứu. Cần kiểm chứng thêm trên ảnh độ phân giải thấp thu trực tiếp.
 >
