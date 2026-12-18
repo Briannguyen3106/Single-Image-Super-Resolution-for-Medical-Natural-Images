@@ -2,7 +2,7 @@
 
 From this directory, run `latexmk -pdf -halt-on-error -no-shell-escape project28_beamer.tex` with a full TeX Live or MiKTeX installation. On Windows, `build_beamer.ps1` runs the same build. The checked-in assets are sufficient for compilation.
 
-The 18 main slides cover the problem, datasets, natural models, face adaptation, single-image MRI, the live demo and conclusions. Backups B1–B4 cover IXI sites, face ablation, natural-image retention and runtime.
+The 18 main slides cover the problem, datasets, natural models, face adaptation, single-image MRI, the live demo and conclusions. Backups B1–B5 cover IXI sites, face ablation, natural-image retention and runtime.
 
 Use the built-in IXI019 sample for the demo. The offline table uses normalized inputs, while the separate deployment simulation rounds input and output to eight bits. CPU runner timings exclude HTTP. The local API timings include upload and download.
 

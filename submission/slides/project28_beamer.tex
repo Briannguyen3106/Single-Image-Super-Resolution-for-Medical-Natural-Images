@@ -691,6 +691,8 @@ Full slice and ROI & \shortstack{MAE 0.0816\\PSNR 18.95} & \shortstack{\textbf{M
 IXI019: $64\times64$ LR to $256\times256$ SR.
 \end{column}
 \end{columns}
+\vspace{0.08cm}
+\small\textbf{Warm local API on RTX 4090:} Natural 99--144\,ms; MRI 24--26\,ms.
 \src{Figures 6.1 and 6.2}
 \note{3:30. Compare natural models, show face adaptation, then use IXI019: run SRResNet-MRI and SRGAN-MRI, compare the matched views, and download the result.}
 \end{frame}
@@ -817,11 +819,33 @@ Face adaptation retains natural-image SR capacity but shifts the balance toward 
 \src{Table 4.10 and companion qualitative figure}
 \end{frame}
 
-\begin{frame}{Backup: Deployment Latency, Memory and Tiling}
-\subline{Warm processing benchmarks and separate local API timings}
+\begin{frame}{Backup: Service Latency Summary}
+\subline{RTX 4090 warm local API, 10 requests per method; separate CPU runner check}
+\centering
+\tabstyle\small
+\begin{tabularx}{0.92\linewidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{LR size} & \textbf{Runner ms} & \textbf{API ms} & \textbf{API range}\\
+\midrule
+SRResNet & $192\times128$ & 7.0 & 99.46 & 98.86--102.84\\
+SRGAN & $192\times128$ & 7.0 & 144.33 & 143.85--147.59\\
+SRGAN-Face & $192\times128$ & 7.0 & 143.49 & 143.30--144.79\\
+SRResNet-MRI & $64\times64$ & 2.0 & 25.69 & 25.46--26.38\\
+SRGAN-MRI & $64\times64$ & 2.0 & 24.44 & 24.13--52.39\\
+\bottomrule
+\end{tabularx}\par
+\vspace{0.25cm}
+\key{CPU runner, one i9-13900K thread, 30 calls}{SRResNet-MRI 158.19 ms; SRGAN-MRI 150.92 ms median (no HTTP or PNG encoding).}
+\vspace{0.12cm}
+\small RTX 2050 Natural-only benchmark and RTX 4090 memory/tiling tables are on B5.\par
+\src{Table 6.2 and Appendix}
+\end{frame}
+
+\begin{frame}{Backup: RTX 2050 Natural Benchmark and RTX 4090 Tiling}
+\subline{Legacy RTX 2050 benchmark covers Natural models only; RTX 4090 tiling audit covers Natural models}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.53\textwidth}
-\panelhead{RTX 2050: LR $256\times256$, batch one}
+\begin{column}{0.50\textwidth}
+\panelhead{RTX 2050: LR $256\times256$, batch one, 5 repeats}
 \small\tabstyle
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}
 \toprule
@@ -834,9 +858,9 @@ SRGAN-Face & 194.30 & 207.44\\
 \bottomrule
 \end{tabularx}\par
 \medskip
-Learned methods: peak CUDA allocated 598.5 MiB; five timed repetitions.
+Peak CUDA allocated 598.5 MiB; RSS values are in the report appendix. Natural methods only.
 \end{column}
-\begin{column}{0.44\textwidth}
+\begin{column}{0.47\textwidth}
 \panelhead{RTX 4090: SRGAN-Face, LR 256}
 \small\tabstyle
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}
@@ -848,14 +872,12 @@ Tiled & 66.69 & 526.8\\
 \bottomrule
 \end{tabularx}\par
 \smallskip
-30 timed repetitions. Core 192, halo 48 LR pixels.
-\medskip
-\key{Tiling}{Bounded GPU activation extent at the cost of repeated context computation.}
+30 timed repetitions. Core 192, halo 48 LR pixels. Full vs tiled maximum absolute difference: 0.0.
 \end{column}
 \end{columns}
-\vspace{0.20cm}
-\small\textbf{Local API (10 requests, RTX 4090):} SRGAN-Face median 143.5 ms for $192\times128$ LR; SRResNet-MRI median 25.7 ms and SRGAN-MRI median 24.4 ms for $64\times64$ LR. MRI CPU runner alone: 158.19 ms median (one i9-13900K thread, 30 calls).
-\src{Tables 6.1--6.4; benchmark scopes differ}
+\vspace{0.18cm}
+\small\textbf{Service latency for all 5 models is on B4.} These tables do not include MRI; do not compare them with MRI API times.\par
+\src{Appendix Tables A.1--A.3}
 \end{frame}
 
 \end{document}

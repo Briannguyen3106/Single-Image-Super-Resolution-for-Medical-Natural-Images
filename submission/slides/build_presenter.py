@@ -51,10 +51,10 @@ def parse_script():
     assert [m["n"] for m in main]==list(range(1,20))
     backup=[]
     for l in s.splitlines():
-        if re.match(r"^\| B[1-4] \|",l):
+        if re.match(r"^\| B[1-5] \|",l):
             tag,question,answer=[z.strip() for z in l.strip("|").split("|")]
             backup.append({"n":19+int(tag[1:]),"tag":tag,"title":question,"paragraphs":[answer]})
-    assert [x["tag"] for x in backup] == ["B1", "B2", "B3", "B4"]
+    assert [x["tag"] for x in backup] == ["B1", "B2", "B3", "B4", "B5"]
     return main+backup
 
 
@@ -129,7 +129,7 @@ def notes_page(item, w, h):
 
 
 def main():
-    source=PdfReader(SOURCE); items=parse_script(); assert len(source.pages)==len(items)==23
+    source=PdfReader(SOURCE); items=parse_script(); assert len(source.pages)==len(items)==24
     writer=PdfWriter(); sizes=[]
     for i,(slide,item) in enumerate(zip(source.pages,items),1):
         w,h=float(slide.mediabox.width),float(slide.mediabox.height)
@@ -140,7 +140,7 @@ def main():
         writer.add_page(page)
     writer.add_metadata({"/Title":"Project 28 - Presenter View", "/Subject":"Private notes below each slide; Pympress notes position: bottom"})
     with OUT.open("wb") as f: writer.write(f)
-    final=PdfReader(OUT); assert len(final.pages)==23
+    final=PdfReader(OUT); assert len(final.pages)==24
     for i,page in enumerate(final.pages):
         assert abs(float(page.mediabox.height)-2*float(source.pages[i].mediabox.height))<.01
         text=page.extract_text(); assert (items[i].get("tag") or f"Slide {i+1:02d}") in text, i+1

@@ -53,69 +53,26 @@ At batch one, the three Natural checkpoints share a generator with 1,517,571 par
 
 \section{Inference latency and memory}
 \label{sec:runtime_results}
-\subsection{Measurement scope}
-We benchmark four Natural methods on a system with an NVIDIA GeForce RTX 2050 (approximately 4\,GiB VRAM), Python 3.11.8, and PyTorch 2.9.1+cu128. Bicubic runs on the CPU and the learned methods run on the GPU. We use the same center crops from DIV2K 0801, two warm-up calls, and five timed full-image repetitions at batch one. CUDA is synchronized around each call.
-
-Timing covers the already-loaded runner: input transfer, generator execution, postprocessing, and PIL-image construction. It excludes file decoding, checkpoint loading, PNG writing, HTTP transport, and browser rendering. These are warm-run measurements, not end-to-end response times. With five repetitions, P95 is descriptive and should not be treated as a robust production tail-latency estimate.
+\subsection{Measurement scopes}
+We report latency in three separate scopes. We do not mix devices or scopes in one comparison. Table~\ref{tab:latency_scopes} summarizes the three scopes; the full RTX 2050 tables and the RTX 4090 full/tiled table are in Appendix~\ref{app:latency}.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Inference latency in milliseconds. Pillow Bicubic uses CPU. The three learned methods use CUDA. Dimensions give the LR and SR side lengths.}
-\label{tab:latency}
-\begin{tabular}{@{}llrrr@{}}
+\caption{Latency measurement scopes. Each row is a separate device and scope, so values are not compared across rows.}
+\label{tab:latency_scopes}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}p{2.5cm}YY@{}}
 \toprule
-Method & Statistic & $64\rightarrow256$ & $128\rightarrow512$ & $256\rightarrow1024$ \\
+Scope & Device & Models covered & Headline result \\
 \midrule
-Bicubic & Median / P95 & 1.24 / 1.57 & 2.67 / 4.92 & 9.60 / 17.14 \\
-SRResNet & Median / P95 & 13.60 / 15.36 & 47.44 / 50.23 & 203.39 / 213.66 \\
-SRGAN & Median / P95 & 11.02 / 17.70 & 50.11 / 51.23 & 208.59 / 215.14 \\
-SRGAN-Face & Median / P95 & 11.39 / 15.51 & 45.05 / 46.31 & 194.30 / 207.44 \\
+Full runner, 5 repeats & RTX 2050 & 4 Natural methods, 3 input sizes & Medians 1.24--208.59\,ms; Tables~\ref{tab:latency}--\ref{tab:memory} in Appendix~\ref{app:latency} \\
+Warm local API, 10 requests & RTX 4090 & 3 Natural and 2 MRI models & Natural 99.46--144.33\,ms; MRI 24.44--25.69\,ms; Table~\ref{tab:service_latency} \\
+Single-thread CPU runner, 30 calls & Core i9-13900K & SRResNet-MRI and SRGAN-MRI & 158.19 and 150.92\,ms median; Appendix~\ref{app:latency} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
-\centering\small
-\caption{Memory in MiB. The three generators have identical peak CUDA allocated and reserved values at each size. RSS is process resident memory sampled every 5\,ms. CPU Bicubic RSS is 493.6, 494.6, and 497.6\,MiB in ascending size order.}
-\label{tab:memory}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-LR side & CUDA alloc. & CUDA reserved & SRResNet RSS & SRGAN RSS & Face RSS \\
-\midrule
-64 & 42.8 & 64.0 & 773.3 & 789.5 & 789.7 \\
-128 & 154.0 & 208.0 & 778.8 & 784.9 & 783.1 \\
-256 & 598.5 & 784.0 & 813.8 & 822.3 & 821.6 \\
-\bottomrule
-\end{tabular}
-\end{table}
+The RTX 2050 full-runner benchmark covers the four Natural methods only and is not an MRI benchmark. On RTX 2050, peak CUDA allocation rises from 42.8 to 598.5\,MiB between LR sides 64 and 256, and the three learned methods have median times from 194.30 to 208.59\,ms at LR side 256. On RTX 4090, a separate numerical audit compares full and tiled Natural outputs (core 192, halo 48). The maximum absolute difference is zero in the recorded cases at LR $256\times256$ and $384\times512$, and both cases have identical uint8 values after rounding.
 
-Each Natural generator has 1,517,571 parameters (5.8\,MiB of FP32 weights) and the same convolution count. On the RTX 2050, peak CUDA allocation rises from 42.8 to 598.5\,MiB between LR sides 64 and 256. At LR side 256, the three median times range from 194.30 to 208.59\,ms in the five-repetition test.
-
-On an RTX 4090, we use five warm-ups and 30 timed calls. The Natural full-image path returns CPU float patches. The tiled path assembles and rounds the result to uint8. For SRGAN-Face at LR $256\times256$, tiling lowers peak CUDA allocation from 598.6 to 526.8\,MiB and increases mean processing time from 29.48 to 66.69\,ms under these execution paths. At $384\times512$, the tiled peaks are 631.0\,MiB.
-
-For the Natural checkpoints, a separate numerical audit compares full and tiled outputs after clamping to $[0,1]$ (core 192, halo 48). The maximum absolute difference is zero in the recorded cases at LR $256\times256$ and $384\times512$. The RGB outputs contain 3,145,728 and 9,437,184 scalar values, respectively. Both cases have identical uint8 values after rounding.
-
-\begin{table}[htbp]
-\centering\small
-\caption{RTX 4090 system measurements with 30 repetitions. Natural processing paths include CPU Bicubic and exclude HTTP transport and browser rendering.}
-\label{tab:rigorous_benchmark}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Method & Mode & LR size & Mean $\pm$ Std (ms) & P95 (ms) & Peak CUDA (MiB) \\
-\midrule
-\multicolumn{6}{@{}l}{\textbf{Natural image processing path}} \\
-Bicubic (CPU) & PIL CPU & $256\times256$ & $5.01 \pm 0.01$ & 5.03 & --- \\
-Bicubic (CPU) & PIL CPU & $384\times512$ & $15.40 \pm 0.45$ & 15.43 & --- \\
-SRResNet & Full FP32 & $256\times256$ & $29.82 \pm 2.67$ & 34.04 & 598.6 \\
-SRGAN & Full FP32 & $256\times256$ & $29.69 \pm 2.10$ & 33.26 & 598.6 \\
-SRGAN-Face & Full FP32 & $256\times256$ & $29.48 \pm 2.42$ & 33.03 & 598.6 \\
-SRGAN-Face & Tiled (192/48) & $256\times256$ & $66.69 \pm 4.32$ & 74.04 & 526.8 \\
-SRResNet & Tiled (192/48) & $384\times512$ & $175.84 \pm 1.18$ & 176.88 & 631.0 \\
-SRGAN & Tiled (192/48) & $384\times512$ & $176.51 \pm 2.31$ & 180.17 & 631.0 \\
-SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.0 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{End-to-end local service latency}
 We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on an RTX 4090 under Linux (Python 3.10.21, PyTorch 2.5.1+cu121, FP32). Natural workloads use the built-in $192\times128$ DIV2K 0518 crop; the MRI workload is the built-in $64\times64$ IXI T1 sample. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
@@ -136,7 +93,7 @@ SRGAN-MRI & $64\times64$ & 2.0 & 24.44 & 24.13--52.39 \\
 \bottomrule
 \end{tabular}
 \end{table}
-A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the MRI workloads.
+A separate single-thread CPU run on the $64\times64$ IXI019 sample used 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). SRResNet-MRI took 158.19\,ms median and 164.23\,ms at the 95th percentile; SRGAN-MRI took 150.92\,ms median and 152.79\,ms at the 95th percentile. These values include input conversion and output rounding and exclude HTTP, PNG encoding and model loading. The API table also includes the MRI workloads.
 
 For the API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
 

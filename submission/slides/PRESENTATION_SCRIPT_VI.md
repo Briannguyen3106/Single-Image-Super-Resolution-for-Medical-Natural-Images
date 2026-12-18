@@ -1,6 +1,6 @@
 # Project 28 — Kịch bản thuyết trình (20 phút)
 
-**Deck:** `project28_beamer.pdf` (slide tiếng Anh) — 19 slide chính, 4 slide backup (B1–B4).
+**Deck:** `project28_beamer.pdf` (slide tiếng Anh) — 19 slide chính, 5 slide backup (B1–B5).
 
 **Mục tiêu:** làm rõ kiến thức Deep Learning, lựa chọn thiết kế, kết quả có kiểm chứng và sản phẩm end-to-end. Không đọc lại toàn bộ slide, bảng số liệu hay công thức. Lời thoại và chỉ dẫn bằng tiếng Việt; giữ các thuật ngữ kỹ thuật tiếng Anh để khớp với slide. Tập nói chậm, rõ và dừng ngắn khi chỉ vào hình.
 
@@ -262,7 +262,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 - Nếu muốn hiện HR bên cạnh, chuẩn bị cặp HR phù hợp cho ảnh upload. Không tự nhận một ảnh HR khác là ground truth.
 - Mở sẵn tab web, file PDF và ảnh demo, ghi nhớ cách chuyển nhanh. Chuẩn bị một video capture hoặc ảnh kết quả chạy thật làm phương án dự phòng; video chưa được cung cấp trong deck.
 - Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 18, không để mất toàn bộ thời lượng demo.
-- Nếu bị hỏi latency: ảnh chụp 2,37 giây là một lần demo tương tác riêng; 236,1 ms ở B4 là median HTTP upload-to-PNG sau warm-up của 10 request local trên LR 192×128, bao gồm HTTP transport và tải PNG. Không dùng hai số như cùng một benchmark.
+- Nếu bị hỏi latency: ảnh chụp 2,37 giây là một lần demo tương tác riêng; B4 là median HTTP upload-to-PNG sau warm-up của 10 request local trên RTX 4090. Không dùng hai số như cùng một benchmark.
 
 ### Slide 19 — Conclusion
 
@@ -291,14 +291,15 @@ Mục tiêu bắt đầu demo ở **15:25**. Mốc bắt buộc kết thúc demo
 
 ## 4. Chuẩn bị Q&A — chỉ mở backup khi được hỏi
 
-Không tính B1–B4 vào 19:40. Phần này để cả team thống nhất câu trả lời.
+Không tính B1–B5 vào 19:40. Phần này để cả team thống nhất câu trả lời.
 
 | Backup | Câu hỏi có thể gặp | Trả lời ngắn |
 |---|---|---|
 | B1 | Kết quả giữa các cơ sở chụp có nhất quán không? | Mô hình MRI dẫn đầu về PSNR và SSIM vùng đầu ở cả ba cơ sở. Nhóm nhỏ nhất chỉ có tám người. |
 | B2 | Heatmap loss có giải thích toàn bộ mức giảm NME không? | Không. Tại 20k, NME là 0,01921 nếu không có heatmap loss và 0,01862 nếu có, nhưng hai run còn khác về độ chính xác số học khi forward. Mức giảm 40,1% phản ánh toàn bộ adaptation 50k so với SRGAN gốc. |
 | B3 | Face adaptation có làm giảm hiệu năng trên ảnh tự nhiên không? | Trên DIV2K, PSNR tăng từ 26,74 lên 27,26 dB và SSIM tăng từ 0,749 lên 0,767, nhưng LPIPS tăng từ 0,125 lên 0,136. Khả năng SR ảnh tự nhiên vẫn được giữ lại, với sự đánh đổi khác giữa fidelity và perception. |
-| B4 | Thời gian xử lý được đo như thế nào? | Trên RTX 4090 (Linux), SRGAN-Face mất 143,5 ms qua HTTP; workload MRI 2D 64×64 mất 25,69 ms. Riêng mô hình MRI chạy CPU mất 158,19 ms trên một luồng, chưa tính HTTP. |
+| B4 | Thời gian xử lý được đo như thế nào? | Trên RTX 4090 (Linux), API ấm cho 5 mô hình: natural 99,46–144,33 ms; MRI 25,69 ms (SRResNet-MRI) và 24,44 ms (SRGAN-MRI). Trên CPU một luồng: SRResNet-MRI 158,19 ms; SRGAN-MRI 150,92 ms. |
+| B5 | Bảng RTX 2050 và tiling RTX 4090 gồm những gì? | Chỉ cho mô hình natural: RTX 2050 chạy full-runner 5 lần; RTX 4090 đo full/tiled cho SRGAN-Face và kiểm tra sai khác tối đa bằng 0. Không trộn với số MRI. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

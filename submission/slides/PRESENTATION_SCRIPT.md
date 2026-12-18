@@ -1,6 +1,6 @@
 # Project 28 — Kịch bản thuyết trình (20 phút)
 
-**Deck:** `project28_beamer.pdf` — 19 slide chính, 4 slide backup (B1–B4).
+**Deck:** `project28_beamer.pdf` — 19 slide chính, 5 slide backup (B1–B5).
 
 **Mục tiêu:** làm rõ kiến thức Deep Learning, lựa chọn thiết kế, kết quả có kiểm chứng và sản phẩm end-to-end. Không đọc lại toàn bộ slide, bảng số liệu hay công thức. Lời thoại bằng tiếng Anh; chỉ dẫn sân khấu và mốc thời gian bằng tiếng Việt. Tập nói chậm, rõ và dừng ngắn khi chỉ vào hình.
 
@@ -260,7 +260,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 - Nếu muốn hiện HR bên cạnh, chuẩn bị cặp HR phù hợp cho ảnh upload. Không tự nhận một ảnh HR khác là ground truth.
 - Mở sẵn tab web, file PDF và ảnh demo, ghi nhớ cách chuyển nhanh. Chuẩn bị một video capture hoặc ảnh kết quả chạy thật làm phương án dự phòng; video chưa được cung cấp trong deck.
 - Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 18, không để mất toàn bộ thời lượng demo.
-- B4 ghi median API 143,5 ms cho SRGAN-Face trên RTX 4090, và 25,69 ms cho MRI (64×64). MRI runner CPU đo riêng 158,19 ms.
+- B4 ghi API RTX 4090 cho cả 5 mô hình: natural 99,46–144,33 ms; MRI 25,69 ms và 24,44 ms. CPU runner một luồng đo riêng SRResNet-MRI 158,19 ms và SRGAN-MRI 150,92 ms. B5 giữ bảng RTX 2050 và tiling RTX 4090 cho mô hình natural.
 
 ### Slide 19 — Conclusion
 
@@ -291,14 +291,15 @@ Mục tiêu bắt đầu demo ở **15:25**. Mốc bắt buộc kết thúc demo
 
 ## 4. Chuẩn bị Q&A — chỉ mở backup khi được hỏi
 
-Không tính B1–B4 vào 19:40. Phần này để cả team thống nhất câu trả lời.
+Không tính B1–B5 vào 19:40. Phần này để cả team thống nhất câu trả lời.
 
 | Backup | Câu hỏi có thể gặp | Trả lời ngắn |
 |---|---|---|
 | B1 | Why do IXI sites differ? | The site groups differ in size and acquisition. The smallest has eight subjects, so the comparison is descriptive. |
 | B2 | Does heatmap loss explain the entire NME reduction? | No. At 20k, NME is 0.01921 without heatmap loss and 0.01862 with it, but the runs also differ in forward precision. The 40.1% reduction represents the full 50k adaptation relative to the original SRGAN. |
 | B3 | Does face adaptation reduce performance on general natural images? | On DIV2K, PSNR rises from 26.74 to 27.26 and SSIM from 0.749 to 0.767, while LPIPS increases from 0.125 to 0.136. General super-resolution capability is retained, with a different fidelity-perception trade-off. |
-| B4 | How fast is inference? | On an RTX 4090 (Linux), SRGAN-Face took 143.5 ms median over ten warm local API requests; the 64×64 MRI workload took 25.69 ms. The MRI CPU runner took 158.19 ms median over 30 single-thread CPU calls without HTTP. |
+| B4 | How fast is inference? | On an RTX 4090 (Linux), warm local API medians are 99.46–144.33 ms for the three Natural models, 25.69 ms for SRResNet-MRI and 24.44 ms for SRGAN-MRI. On one CPU thread, SRResNet-MRI took 158.19 ms and SRGAN-MRI took 150.92 ms median. |
+| B5 | What do the RTX 2050 and tiling tables cover? | Natural models only: RTX 2050 full-runner medians over five repeats, and RTX 4090 full/tiled measurements with maximum absolute difference zero. They are not mixed with MRI API times. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

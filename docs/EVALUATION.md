@@ -48,4 +48,4 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 - Laptop RTX 2050 (5 repeats, all 4 natural methods): [benchmark_summary.csv](../submission/results/evaluation/face50k_benchmark/benchmark_summary.csv), [benchmark_samples.csv](../submission/results/evaluation/face50k_benchmark/benchmark_samples.csv).
 - Desktop RTX 4090 (30 repeats + tiled core 192 / halo 48 + exact `max|Δ| = 0.0` verification + GFLOPs/MACs): [rigorous_benchmark_rtx4090.json](../submission/results/evaluation/rigorous_benchmark_rtx4090.json) via [tools/benchmark_rigorous.py](../tools/benchmark_rigorous.py).
 
-- [Single-image MRI CPU timing](../submission/results/mri/cpu_runner.json) uses one thread and excludes HTTP and PNG encoding. Reproduce with `python tools/benchmark_mri_cpu.py`.
+- [Single-image MRI CPU timing](../submission/results/mri/cpu_runner.json) and [SRGAN-MRI CPU timing](../submission/results/mri/cpu_runner_srgan.json) use one thread and exclude HTTP and PNG encoding. Reproduce with `python tools/benchmark_mri_cpu.py` and `python tools/benchmark_mri_cpu.py --method srgan_mri_2d`.
