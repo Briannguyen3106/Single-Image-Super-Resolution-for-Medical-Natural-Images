@@ -38,7 +38,7 @@ def parse_script():
         paras=[line[2:].strip() for line in body.splitlines() if line.startswith("> ")]
         action=next((line.split(":*",1)[1].strip() for line in body.splitlines() if line.startswith("*Thao")),"")
         item={"n":int(n),"title":title,"begin":beg,"end":end,"duration":f"{duration//60}:{duration%60:02d}","paragraphs":paras,"action":action}
-        if n=="17":
+        if n=="18":
             demo=[]
             labels=(["Mở ứng dụng", "So sánh ảnh tự nhiên", "So sánh ảnh mặt", "Brain MRI", "Tải ảnh và quay lại"] if VI else ["Open the web app", "Natural RGB comparison", "Portrait comparison", "Brain MRI", "Download and return"])
             for l in body.splitlines():
@@ -48,12 +48,12 @@ def parse_script():
             assert len(demo)==5
             item["demo"]=demo
         main.append(item)
-    assert [m["n"] for m in main]==list(range(1,19))
+    assert [m["n"] for m in main]==list(range(1,20))
     backup=[]
     for l in s.splitlines():
         if re.match(r"^\| B[1-4] \|",l):
             tag,question,answer=[z.strip() for z in l.strip("|").split("|")]
-            backup.append({"n":18+int(tag[1:]),"tag":tag,"title":question,"paragraphs":[answer]})
+            backup.append({"n":19+int(tag[1:]),"tag":tag,"title":question,"paragraphs":[answer]})
     assert [x["tag"] for x in backup] == ["B1", "B2", "B3", "B4"]
     return main+backup
 
@@ -129,7 +129,7 @@ def notes_page(item, w, h):
 
 
 def main():
-    source=PdfReader(SOURCE); items=parse_script(); assert len(source.pages)==len(items)==22
+    source=PdfReader(SOURCE); items=parse_script(); assert len(source.pages)==len(items)==23
     writer=PdfWriter(); sizes=[]
     for i,(slide,item) in enumerate(zip(source.pages,items),1):
         w,h=float(slide.mediabox.width),float(slide.mediabox.height)
@@ -140,7 +140,7 @@ def main():
         writer.add_page(page)
     writer.add_metadata({"/Title":"Project 28 - Presenter View", "/Subject":"Private notes below each slide; Pympress notes position: bottom"})
     with OUT.open("wb") as f: writer.write(f)
-    final=PdfReader(OUT); assert len(final.pages)==22
+    final=PdfReader(OUT); assert len(final.pages)==23
     for i,page in enumerate(final.pages):
         assert abs(float(page.mediabox.height)-2*float(source.pages[i].mediabox.height))<.01
         text=page.extract_text(); assert (items[i].get("tag") or f"Slide {i+1:02d}") in text, i+1

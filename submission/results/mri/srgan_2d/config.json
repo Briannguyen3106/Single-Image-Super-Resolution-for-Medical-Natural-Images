@@ -1,0 +1,42 @@
+{
+  "config": {
+    "kind": "mri_srgan2d_ixi_t1_v1",
+    "arch": "MSRResNetMRI",
+    "discriminator": "UNetDiscriminatorSN",
+    "perceptual_backbone": "shallow_vgg19",
+    "degradation": "bicubic",
+    "in_ch": 1,
+    "out_ch": 1,
+    "features": 64,
+    "blocks": 16,
+    "disc_features": 64,
+    "scale": 4,
+    "seed": 0,
+    "batch_size": 32,
+    "lr_patch": 32,
+    "hr_patch": 128,
+    "fg_crop_prob": 0.8,
+    "fg_min_ratio": 0.4,
+    "lr_g": 0.0001,
+    "lr_d": 0.0001,
+    "min_lr": 1e-06,
+    "warmup_steps": 500,
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "grad_clip": 1.0,
+    "total_updates": 25000,
+    "val_every": 2500,
+    "save_every": 1000,
+    "precision": "bf16_amp",
+    "ema_decay": 0.999,
+    "pixel_weight": 1.0,
+    "fft_weight": 0.1,
+    "perceptual_weight": 0.15,
+    "gan_weight": 0.005,
+    "selection": "min_subject_macro_roi_DISTS_guarded",
+    "pretrain_sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+  },
+  "config_digest": "aaa610f3ef95ea46"
+}

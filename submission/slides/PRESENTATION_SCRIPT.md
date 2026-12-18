@@ -1,6 +1,6 @@
 # Project 28 — Kịch bản thuyết trình (20 phút)
 
-**Deck:** `project28_beamer.pdf` — 18 slide chính, 4 slide backup (B1–B4).
+**Deck:** `project28_beamer.pdf` — 19 slide chính, 4 slide backup (B1–B4).
 
 **Mục tiêu:** làm rõ kiến thức Deep Learning, lựa chọn thiết kế, kết quả có kiểm chứng và sản phẩm end-to-end. Không đọc lại toàn bộ slide, bảng số liệu hay công thức. Lời thoại bằng tiếng Anh; chỉ dẫn sân khấu và mốc thời gian bằng tiếng Việt. Tập nói chậm, rõ và dừng ngắn khi chỉ vào hình.
 
@@ -22,11 +22,12 @@
 | 12 | Face Results | 1:10 | 09:20–10:30 | Rất cao |
 | 13 | IXI Data and Single-Image Generator | 1:05 | 10:30–11:35 | Cao |
 | 14 | MRI Reconstruction Training | 1:05 | 11:35–12:40 | Rất cao |
-| 15 | IXI Quantitative Results | 1:20 | 12:40–14:00 | Rất cao |
-| 16 | IXI Qualitative Results | 0:50 | 14:00–14:50 | Cao |
-| 17 | Live Demo | 3:30 | 14:50–18:20 | Rất cao |
-| 18 | Conclusion | 0:45 | 18:20–19:05 | Cao |
-| | **Dự phòng chuyển người, thao tác, sự cố** | **0:55** | **19:05–20:00** | |
+| 15 | MRI SRGAN Training | 0:35 | 12:40–13:15 | Cao |
+| 16 | IXI Quantitative Results | 1:20 | 13:15–14:35 | Rất cao |
+| 17 | IXI Qualitative Results | 0:50 | 14:35–15:25 | Cao |
+| 18 | Live Demo | 3:30 | 15:25–18:55 | Rất cao |
+| 19 | Conclusion | 0:45 | 18:55–19:40 | Cao |
+| | **Dự phòng chuyển người, thao tác, sự cố** | **0:20** | **19:40–20:00** | |
 | | **Tổng cộng** | **20:00** | | |
 
 ### Phân bổ theo mạch nội dung
@@ -40,7 +41,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 ## 2. Kịch bản lời nói
 
-> Phần **Lời thoại** là nội dung để nói. Phần *Thao tác* là chỉ dẫn sân khấu, không đọc thành lời. Những chi tiết bổ sung trong mục Q&A không nằm trong 19:05 chính.
+> Phần **Lời thoại** là nội dung để nói. Phần *Thao tác* là chỉ dẫn sân khấu, không đọc thành lời. Những chi tiết bổ sung trong mục Q&A không nằm trong 19:40 chính.
 
 ### Slide 1 — Title
 
@@ -217,21 +218,29 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 > We train from scratch using Charbonnier loss for intensity, a Fourier loss for frequency agreement and SSIM for structure. We validate every ten thousand updates. Foreground PSNR reaches 26.18 dB on the 57 validation subjects at the selected 60k checkpoint.
 
-### Slide 15 — IXI Quantitative Results
+### Slide 15 — MRI SRGAN Training
 
-**12:40–14:00 | 80 giây**
+**12:40–13:15 | 35 giây**
+
+> A second stage starts from the selected SRResNet-MRI generator. It adds a spectral-normalized U-Net discriminator, a shallow VGG19 feature loss, a frequency loss and a small adversarial term. The discriminator guides texture while the reconstruction losses keep structure. We train for twenty-five thousand updates, select the step with the lowest validation DISTS under an SSIM guardrail, and deploy step fifteen thousand.
+
+*Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator 2D, khác objective.
+
+### Slide 16 — IXI Quantitative Results
+
+**13:15–14:35 | 80 giây**
 
 > We average slices within each subject, then average the 60 subject scores. The MRI model reaches 26.16 dB in the foreground region, up 3.06 dB over Bicubic. The 95 percent bootstrap interval is 25.74 to 26.61 dB. The same model scores 26.15 dB in the eight-bit deployment simulation. The zero-shot GAN gives lower feature distances but lower paired fidelity.
 
-### Slide 16 — IXI Qualitative Results
+### Slide 17 — IXI Qualitative Results
 
-**14:00–14:50 | 50 giây**
+**14:35–15:25 | 50 giây**
 
 > The red box locates the same 84 by 84 region on IXI363 for both methods. Crop MAE falls from 0.0816 with Bicubic to 0.0612 with SRResNet-MRI. Both error maps use the same scale. These are individual crop scores.
 
-### Slide 17 — Live Demo
+### Slide 18 — Live Demo
 
-**14:50–18:20 | 3 phút 30 giây, gồm cả thao tác**
+**15:25–18:55 | 3 phút 30 giây, gồm cả thao tác**
 
 **Mục tiêu:** chứng minh hệ thống thực sự hoạt động từ input đến output, cho phép chọn mô hình theo mục đích và xử lý cả hai domain. Không dùng demo để giải thích lại kiến trúc.
 
@@ -250,12 +259,12 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 - Ảnh natural và MRI có sample tích hợp (DIV2K 0518, IXI T1). Chuẩn bị sẵn một ảnh LR chân dung có thể so sánh được với SRGAN-Face; chọn case dựa trên chạy thử thực tế, không dùng ảnh collage kết quả làm đầu vào.
 - Nếu muốn hiện HR bên cạnh, chuẩn bị cặp HR phù hợp cho ảnh upload. Không tự nhận một ảnh HR khác là ground truth.
 - Mở sẵn tab web, file PDF và ảnh demo, ghi nhớ cách chuyển nhanh. Chuẩn bị một video capture hoặc ảnh kết quả chạy thật làm phương án dự phòng; video chưa được cung cấp trong deck.
-- Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 17, không để mất toàn bộ thời lượng demo.
-- B4 ghi median API 147,9 ms cho SRGAN-Face trên RTX 4090, và 35,93 ms cho MRI 2D (64×64). MRI runner CPU đo riêng 158,19 ms.
+- Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 18, không để mất toàn bộ thời lượng demo.
+- B4 ghi median API 143,5 ms cho SRGAN-Face trên RTX 4090, và 25,69 ms cho MRI 2D (64×64). MRI runner CPU đo riêng 158,19 ms.
 
-### Slide 18 — Conclusion
+### Slide 19 — Conclusion
 
-**18:20–19:05 | 45 giây**
+**18:55–19:40 | 45 giây**
 
 **Lời thoại**
 
@@ -270,7 +279,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 ## 3. Nếu bị chậm giờ
 
-Mục tiêu bắt đầu demo ở **14:50**. Mốc bắt buộc kết thúc demo khoảng **18:20**, chuyển sang kết luận, đừng dùng hết 20 phút cho thao tác web.
+Mục tiêu bắt đầu demo ở **15:25**. Mốc bắt buộc kết thúc demo khoảng **18:55**, chuyển sang kết luận, đừng dùng hết 20 phút cho thao tác web.
 
 | Mức trễ | Cách rút gọn |
 |---|---|
@@ -282,14 +291,14 @@ Mục tiêu bắt đầu demo ở **14:50**. Mốc bắt buộc kết thúc demo
 
 ## 4. Chuẩn bị Q&A — chỉ mở backup khi được hỏi
 
-Không tính B1–B4 vào 19:05. Phần này để cả team thống nhất câu trả lời.
+Không tính B1–B4 vào 19:40. Phần này để cả team thống nhất câu trả lời.
 
 | Backup | Câu hỏi có thể gặp | Trả lời ngắn |
 |---|---|---|
 | B1 | Why do IXI sites differ? | The site groups differ in size and acquisition. The smallest has eight subjects, so the comparison is descriptive. |
 | B2 | Does heatmap loss explain the entire NME reduction? | No. At 20k, NME is 0.01921 without heatmap loss and 0.01862 with it, but the runs also differ in forward precision. The 40.1% reduction represents the full 50k adaptation relative to the original SRGAN. |
 | B3 | Does face adaptation reduce performance on general natural images? | On DIV2K, PSNR rises from 26.74 to 27.26 and SSIM from 0.749 to 0.767, while LPIPS increases from 0.125 to 0.136. General super-resolution capability is retained, with a different fidelity-perception trade-off. |
-| B4 | How fast is inference? | On an RTX 4090 (Linux), SRGAN-Face took 147.9 ms median over ten warm local API requests; the 64×64 MRI 2D workload took 35.93 ms. The MRI CPU runner took 158.19 ms median over 30 single-thread CPU calls without HTTP. |
+| B4 | How fast is inference? | On an RTX 4090 (Linux), SRGAN-Face took 143.5 ms median over ten warm local API requests; the 64×64 MRI 2D workload took 25.69 ms. The MRI CPU runner took 158.19 ms median over 30 single-thread CPU calls without HTTP. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

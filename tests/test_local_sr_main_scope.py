@@ -39,7 +39,7 @@ class MainScopeTests(unittest.TestCase):
         app = create_app(self.root, Background(), Background())
         try:
             health = endpoint(app, "/api/health")()
-            self.assertEqual(health["methods"], ["srresnet", "srgan", "srgan_face50k", "srresnet_mri_2d", "bicubic"])
+            self.assertEqual(health["methods"], ["srresnet", "srgan", "srgan_face50k", "srresnet_mri_2d", "srgan_mri_2d", "bicubic"])
             for method in ["gfpgan", "codeformer"]:
                 self.assertNotIn(method, health["features"])
                 self.assertNotIn(method, health)
@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory() as folder:
     forbidden = ['local_sr.face_restore', 'local_sr.codeformer', 'local_sr.face_assets',
                  'local_sr.codeformer_assets', 'gfpgan', 'facexlib', 'basicsr']
     assert not any(name in sys.modules for name in forbidden), [name for name in forbidden if name in sys.modules]
-    assert health['methods'] == ['srresnet', 'srgan', 'srgan_face50k', 'srresnet_mri_2d', 'bicubic']
+    assert health['methods'] == ['srresnet', 'srgan', 'srgan_face50k', 'srresnet_mri_2d', 'srgan_mri_2d', 'bicubic']
 print('Main app is independent of face experiments')
 """
         result = subprocess.run([sys.executable, "-X", "utf8", "-c", script],

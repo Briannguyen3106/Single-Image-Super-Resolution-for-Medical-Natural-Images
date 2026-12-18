@@ -37,6 +37,7 @@ __pycache__/
 !/models/srgan_best145k.pt
 !/models/srgan_face50k.pt
 !/models/srresnet_mri_2d.pt
+!/models/srgan_mri_2d.pt
 
 # Generated output/data copied into historical submission snapshots
 /submission/source/outputs/

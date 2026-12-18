@@ -54,7 +54,7 @@ for item in manifest["assets"]:
 # exact checkpoint digests, input dimensions and numbers presented in LaTeX.
 service = json.loads((ROOT/'submission/results/web/service_latency_all_models.json').read_text('utf-8'))
 models = json.loads((ROOT/'models/manifest.json').read_text('utf-8'))['models']
-assert {r['method'] for r in service['workloads']} == {'srresnet', 'srgan', 'srgan_face50k', 'srresnet_mri_2d'}
+assert {r['method'] for r in service['workloads']} == {'srresnet', 'srgan', 'srgan_face50k', 'srresnet_mri_2d', 'srgan_mri_2d'}
 assert service['repeats_per_method'] == 10 and service['warmups_per_method'] == 2
 for row in service['workloads']:
     assert row['output_size'] == [s*4 for s in row['input_size']]
@@ -144,6 +144,23 @@ for metric, stats in offline["ci95"].items():
         continue
     places = 2 if metric.startswith("PSNR") else 4
     assert f"{stats['ci95_low']:.{places}f}, {stats['ci95_high']:.{places}f}" in text, metric
+
+gan_offline = json.loads((mri / "srgan_2d/summary.json").read_text())
+assert gan_offline["step"] == models["srgan_mri_2d"]["step"]
+with (mri / "srgan_2d/per_subject_srgan_mri_2d.csv").open() as f:
+    gan_records = list(csv.DictReader(f))
+assert len({row["subject_id"] for row in gan_records}) == 60
+assert sum(int(row["n_slices"]) for row in gan_records) == 7059
+for metric, stats in gan_offline["ci95"].items():
+    if metric == "SSIM_full":
+        continue
+    places = 2 if metric.startswith("PSNR") else 4
+    assert f"{stats['mean']:.{places}f}" in text, ("srgan_mri_2d", metric)
+    assert f"{stats['ci95_low']:.{places}f}, {stats['ci95_high']:.{places}f}" in text, ("srgan_mri_2d", metric)
+for site, site_stats in gan_offline["by_site"].items():
+    assert f"{site_stats['PSNR_roi']:.2f}" in text, (site, "srgan_mri_2d")
+    assert f"{site_stats['SSIM_roi']:.4f}" in text, (site, "srgan_mri_2d")
+    assert f"{site_stats['DISTS']:.4f}" in text, (site, "srgan_mri_2d")
 subjects_by_method = {}
 for method, summary in deployed["results"].items():
     grouped = defaultdict(list)

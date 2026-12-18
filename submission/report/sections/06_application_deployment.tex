@@ -8,18 +8,18 @@ The browser combines the natural-image and MRI workflows in one local \(\times4\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{live_application_demo.png}
-\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The displayed 2.37\,s is the runner time for a separate interactive run (which can include model loading; warm-up state unverified). The controlled warm runner and HTTP upload-to-PNG medians are 12.0\,ms and 147.93\,ms, respectively (Table~\ref{tab:service_latency}).}
+\caption{Browser comparison panel after running SRGAN-Face on the built-in $192\times128$ DIV2K demonstration crop. The slider compares the input and the $768\times512$ result. The displayed 2.37\,s is the runner time for a separate interactive run (which can include model loading; warm-up state unverified). The controlled warm runner and HTTP upload-to-PNG medians are 7.0\,ms and 143.49\,ms, respectively (Table~\ref{tab:service_latency}).}
 \label{fig:application}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{mri_application_demo.png}
-\caption{Built-in IXI019 sample through the packaged CPU runner. From left to right, the $64\times64$ input, $256\times256$ SRResNet-MRI output and paired HR image.}
+\caption{Built-in IXI019 sample through the packaged CPU runner: $64\times64$ LR input, SRResNet-MRI output (default), SRGAN-MRI output and paired $256\times256$ HR reference. Both MRI models use the same single-grayscale input and output interface.}
 \label{fig:mri_application}
 \end{figure}
 
-The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers only SRResNet-MRI (2D, default). Users can select one or multiple methods and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and the 2D generator uses that single channel directly. It exports an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
+The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers SRResNet-MRI (2D, default) and SRGAN-MRI. Users can select one or multiple methods and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and the 2D generator uses that single channel directly. It exports an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
 
 For large images, inference is divided into LR tiles (core 192, halo 48) so only each tile's core output is written into the CPU buffer, bounding peak GPU activation memory while preserving $O(HW)$ host output storage. The halo supplies neighboring context for boundary convolutions. The first $3\times3$ convolution and the 32 residual-block convolutions contribute 33 LR pixels of receptive-field radius. For the two upsampling convolutions and two output convolutions, the furthest contributing index is bounded by backtracking through PixelShuffle on the 1, 2 and 4 times finer grids: $1+2(16)+1+1/2+1/4+1/4=35$ LR pixels. The bilinear shortcut has smaller support. The configured 48-pixel halo exceeds this conservative bound; the numerical audit covers only two recorded input sizes. Outputs are clamped, rounded to uint8, and saved as PNG; the browser workbench provides a before/after slider, synchronized zoom/pan, side-by-side methods, and an optional matched HR reference.
 
@@ -128,20 +128,21 @@ We additionally send actual image bytes to the running FastAPI service using its
 \toprule
 Method & LR size & Runner median & API median & API range \\
 \midrule
-SRResNet & $192\times128$ & 12.0 & 118.41 & 106.27--120.40 \\
-SRGAN & $192\times128$ & 12.0 & 146.41 & 143.74--148.09 \\
-SRGAN-Face & $192\times128$ & 12.0 & 147.93 & 145.31--156.41 \\
-SRResNet-MRI (2D) & $64\times64$ & 5.0 & 35.93 & 35.68--36.24 \\
+SRResNet & $192\times128$ & 7.0 & 99.46 & 98.86--102.84 \\
+SRGAN & $192\times128$ & 7.0 & 144.33 & 143.85--147.59 \\
+SRGAN-Face & $192\times128$ & 7.0 & 143.49 & 143.30--144.79 \\
+SRResNet-MRI (2D) & $64\times64$ & 2.0 & 25.69 & 25.46--26.38 \\
+SRGAN-MRI (2D) & $64\times64$ & 2.0 & 24.44 & 24.13--52.39 \\
 \bottomrule
 \end{tabular}
 \end{table}
-A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the single-slice MRI workload.
+A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the single-slice MRI workloads.
 
 For the API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
 
 \section{Choosing a method in the application}
 
-Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI 2D is the sole MRI option because it achieves the highest IXI FG-ROI PSNR and SSIM among the single-slice Bicubic-input methods (26.16\,dB and 0.8421; Section~\ref{sec:mri_results}).
+Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI 2D is the MRI default because it achieves the highest IXI FG-ROI PSNR and SSIM among the single-slice Bicubic-input methods (26.16\,dB and 0.8421; Section~\ref{sec:mri_results}). SRGAN-MRI offers an optional feature-similarity-oriented comparison.
 
 \begin{center}\small
 \captionof{table}{Model choices for the application and observations under the evaluated protocols.}
@@ -154,7 +155,8 @@ Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventio
 SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
 SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
 \Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
-SRResNet-MRI 2D & Highest IXI FG-ROI PSNR and SSIM among Bicubic-input methods; lowest HFEN and highest FSIM & Higher DISTS and LPIPS than SRGAN-DIV2K & Single-slice MRI research visualization prioritizing paired reconstruction fidelity \\
+SRResNet-MRI 2D & Highest IXI FG-ROI PSNR and SSIM among Bicubic-input methods; lowest HFEN & Higher DISTS and LPIPS than SRGAN-MRI & Single-slice MRI research visualization prioritizing paired reconstruction fidelity \\
+SRGAN-MRI & Lowest IXI DISTS and LPIPS; 24.44\,ms API median & Lower mean FG-ROI PSNR ($-1.06$\,dB) and SSIM ($-0.0418$) than SRResNet-MRI & MRI research visualization prioritizing perceptual feature similarity and apparent detail \\
 \bottomrule
 \end{tabularx}
 \end{center}

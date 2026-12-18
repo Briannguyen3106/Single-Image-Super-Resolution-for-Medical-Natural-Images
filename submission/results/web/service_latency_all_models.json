@@ -28,9 +28,9 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 369.0,
-          "upload_to_status_ready_ms": 458.9088759967126,
-          "upload_to_png_download_ms": 461.7746160365641,
+          "runner_ms": 190.0,
+          "upload_to_status_ready_ms": 291.85597199921176,
+          "upload_to_png_download_ms": 309.95131300005596,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -39,8 +39,8 @@
         {
           "warmup": true,
           "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 116.82695196941495,
-          "upload_to_png_download_ms": 119.184501003474,
+          "upload_to_status_ready_ms": 118.54508400028863,
+          "upload_to_png_download_ms": 120.847448000859,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -48,9 +48,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 116.42142897471786,
-          "upload_to_png_download_ms": 119.02773997280747,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 99.34503699969355,
+          "upload_to_png_download_ms": 101.15850799957116,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -58,9 +58,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 117.11414996534586,
-          "upload_to_png_download_ms": 119.44197595585138,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.51897099977214,
+          "upload_to_png_download_ms": 99.40841200022987,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -68,9 +68,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 117.07952700089663,
-          "upload_to_png_download_ms": 119.78872399777174,
+          "runner_ms": 8.0,
+          "upload_to_status_ready_ms": 97.80087099989032,
+          "upload_to_png_download_ms": 100.03492800024105,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -78,9 +78,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 116.49336200207472,
-          "upload_to_png_download_ms": 118.81106701912358,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.22198200051935,
+          "upload_to_png_download_ms": 99.37793100016279,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -88,9 +88,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 117.81206197338179,
-          "upload_to_png_download_ms": 120.3966949833557,
+          "runner_ms": 8.0,
+          "upload_to_status_ready_ms": 100.06136199990578,
+          "upload_to_png_download_ms": 102.84038200006762,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -98,9 +98,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 115.91560702072456,
-          "upload_to_png_download_ms": 117.9783460102044,
+          "runner_ms": 8.0,
+          "upload_to_status_ready_ms": 97.08236000005854,
+          "upload_to_png_download_ms": 98.96072999981698,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -108,9 +108,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 9.0,
-          "upload_to_status_ready_ms": 104.47466600453481,
-          "upload_to_png_download_ms": 106.27420502714813,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.68905099917902,
+          "upload_to_png_download_ms": 99.99603999949613,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -118,9 +118,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 108.65923296660185,
-          "upload_to_png_download_ms": 110.7229869812727,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.3253170004682,
+          "upload_to_png_download_ms": 99.04649800046172,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -128,9 +128,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 116.25508504221216,
-          "upload_to_png_download_ms": 118.00023604882881,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.44041600060882,
+          "upload_to_png_download_ms": 99.51829600049678,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -138,9 +138,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 105.65142903942615,
-          "upload_to_png_download_ms": 108.19190600886941,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 97.0256620003056,
+          "upload_to_png_download_ms": 98.86102800010121,
           "png_bytes": 294675,
           "device": "cuda",
           "checkpoint_step": 995000,
@@ -148,22 +148,22 @@
         }
       ],
       "median": {
-        "runner_ms": 12.0,
-        "upload_to_status_ready_ms": 116.338257008465,
-        "upload_to_png_download_ms": 118.4056515339762
+        "runner_ms": 7.0,
+        "upload_to_status_ready_ms": 97.47969350019048,
+        "upload_to_png_download_ms": 99.46335400036332
       },
       "range": {
         "runner_ms": [
-          9.0,
-          13.0
+          7.0,
+          8.0
         ],
         "upload_to_status_ready_ms": [
-          104.47466600453481,
-          117.81206197338179
+          97.0256620003056,
+          100.06136199990578
         ],
         "upload_to_png_download_ms": [
-          106.27420502714813,
-          120.3966949833557
+          98.86102800010121,
+          102.84038200006762
         ]
       }
     },
@@ -182,9 +182,9 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 113.0,
-          "upload_to_status_ready_ms": 251.18461798410863,
-          "upload_to_png_download_ms": 254.03853098396212,
+          "runner_ms": 24.0,
+          "upload_to_status_ready_ms": 159.36879699984274,
+          "upload_to_png_download_ms": 163.915506000194,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -192,9 +192,9 @@
         },
         {
           "warmup": true,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 143.0438250536099,
-          "upload_to_png_download_ms": 146.24510402791202,
+          "runner_ms": 8.0,
+          "upload_to_status_ready_ms": 149.3791009997949,
+          "upload_to_png_download_ms": 152.00490899951546,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -202,9 +202,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 145.21350199356675,
-          "upload_to_png_download_ms": 148.09060900006443,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 144.3880850001733,
+          "upload_to_png_download_ms": 147.59030299956066,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -212,9 +212,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 143.18424102384597,
-          "upload_to_png_download_ms": 146.31861197995022,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 143.67114799915726,
+          "upload_to_png_download_ms": 145.96715199968457,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -222,9 +222,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.6561329755932,
-          "upload_to_png_download_ms": 146.53707295656204,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.89528300014354,
+          "upload_to_png_download_ms": 145.56077399993228,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -232,9 +232,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.54910497786477,
-          "upload_to_png_download_ms": 146.49606897728518,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.66698400003952,
+          "upload_to_png_download_ms": 143.84907299972838,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -242,9 +242,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 141.31450100103393,
-          "upload_to_png_download_ms": 143.73534102924168,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.91532000040752,
+          "upload_to_png_download_ms": 144.4164289996479,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -252,9 +252,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 141.84562297305092,
-          "upload_to_png_download_ms": 144.29634396219626,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.62079200013977,
+          "upload_to_png_download_ms": 143.854425000427,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -262,9 +262,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 144.56055301707238,
-          "upload_to_png_download_ms": 146.919290011283,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.81022899992968,
+          "upload_to_png_download_ms": 144.24878000045283,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -272,9 +272,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 142.14969897875562,
-          "upload_to_png_download_ms": 145.10149095440283,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.95535799990466,
+          "upload_to_png_download_ms": 144.1722600002322,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -282,9 +282,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 141.92416798323393,
-          "upload_to_png_download_ms": 144.41639196593314,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.8598740001471,
+          "upload_to_png_download_ms": 144.08794200062403,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -292,9 +292,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.953072023578,
-          "upload_to_png_download_ms": 146.62176102865487,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.11466999950062,
+          "upload_to_png_download_ms": 144.7121100000004,
           "png_bytes": 543575,
           "device": "cuda",
           "checkpoint_step": 145000,
@@ -302,22 +302,22 @@
         }
       ],
       "median": {
-        "runner_ms": 12.0,
-        "upload_to_status_ready_ms": 143.36667300085537,
-        "upload_to_png_download_ms": 146.4073404786177
+        "runner_ms": 7.0,
+        "upload_to_status_ready_ms": 141.9353390001561,
+        "upload_to_png_download_ms": 144.33260450005037
       },
       "range": {
         "runner_ms": [
-          10.0,
-          12.0
+          7.0,
+          7.0
         ],
         "upload_to_status_ready_ms": [
-          141.31450100103393,
-          145.21350199356675
+          141.62079200013977,
+          144.3880850001733
         ],
         "upload_to_png_download_ms": [
-          143.73534102924168,
-          148.09060900006443
+          143.84907299972838,
+          147.59030299956066
         ]
       }
     },
@@ -336,9 +336,9 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 114.0,
-          "upload_to_status_ready_ms": 247.12261598324403,
-          "upload_to_png_download_ms": 249.71402896335348,
+          "runner_ms": 23.0,
+          "upload_to_status_ready_ms": 153.42276899991703,
+          "upload_to_png_download_ms": 155.54777099987405,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -346,9 +346,9 @@
         },
         {
           "warmup": true,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 146.30266197491437,
-          "upload_to_png_download_ms": 150.24668094702065,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.38107099936315,
+          "upload_to_png_download_ms": 145.12291699975322,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -356,9 +356,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 151.99831797508523,
-          "upload_to_png_download_ms": 156.41372499521822,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.59785499962163,
+          "upload_to_png_download_ms": 144.68776699959562,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -366,9 +366,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.934503023047,
-          "upload_to_png_download_ms": 148.64335401216522,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.14109599995572,
+          "upload_to_png_download_ms": 143.30362399959995,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -376,9 +376,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 146.59950701752678,
-          "upload_to_png_download_ms": 149.42896604770795,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.31732399982866,
+          "upload_to_png_download_ms": 143.44178000010288,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -386,9 +386,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 142.6505900453776,
-          "upload_to_png_download_ms": 145.30740299960598,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.55516600021656,
+          "upload_to_png_download_ms": 143.64108100016892,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -396,9 +396,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 148.95016001537442,
-          "upload_to_png_download_ms": 151.82019100757316,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.38012400073785,
+          "upload_to_png_download_ms": 144.48423600060778,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -406,9 +406,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 144.46879096794873,
-          "upload_to_png_download_ms": 147.22009300021455,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.19449999998324,
+          "upload_to_png_download_ms": 143.38499399946159,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -416,9 +416,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 143.10553995892406,
-          "upload_to_png_download_ms": 145.59324097353965,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.3886710006409,
+          "upload_to_png_download_ms": 143.5438160006015,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -426,9 +426,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.57781602302566,
-          "upload_to_png_download_ms": 146.69154601870105,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.83015699927637,
+          "upload_to_png_download_ms": 144.78675499958626,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -436,9 +436,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.98213801905513,
-          "upload_to_png_download_ms": 146.6825870447792,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.2247539992677,
+          "upload_to_png_download_ms": 143.4326519993192,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -446,9 +446,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 149.34712805552408,
-          "upload_to_png_download_ms": 153.25717604719102,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.2931019995085,
+          "upload_to_png_download_ms": 143.4119709992956,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -456,22 +456,22 @@
         }
       ],
       "median": {
-        "runner_ms": 12.0,
-        "upload_to_status_ready_ms": 144.22546449350193,
-        "upload_to_png_download_ms": 147.93172350618988
+        "runner_ms": 7.0,
+        "upload_to_status_ready_ms": 141.35299750023478,
+        "upload_to_png_download_ms": 143.4927980003522
       },
       "range": {
         "runner_ms": [
-          10.0,
-          13.0
+          7.0,
+          7.0
         ],
         "upload_to_status_ready_ms": [
-          142.6505900453776,
-          151.99831797508523
+          141.14109599995572,
+          142.59785499962163
         ],
         "upload_to_png_download_ms": [
-          145.30740299960598,
-          156.41372499521822
+          143.30362399959995,
+          144.78675499958626
         ]
       }
     },
@@ -490,9 +490,9 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 112.0,
-          "upload_to_status_ready_ms": 137.95440597459674,
-          "upload_to_png_download_ms": 140.07910195505247,
+          "runner_ms": 23.0,
+          "upload_to_status_ready_ms": 48.92176499924972,
+          "upload_to_png_download_ms": 50.77858999993623,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -500,9 +500,9 @@
         },
         {
           "warmup": true,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 35.34608200425282,
-          "upload_to_png_download_ms": 36.96661500725895,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 24.215956999796617,
+          "upload_to_png_download_ms": 25.77039399966452,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -510,9 +510,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.108396037481725,
-          "upload_to_png_download_ms": 35.80693999538198,
+          "runner_ms": 1.0,
+          "upload_to_status_ready_ms": 23.923820999698364,
+          "upload_to_png_download_ms": 25.469681999311433,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -520,9 +520,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 6.0,
-          "upload_to_status_ready_ms": 34.30528100579977,
-          "upload_to_png_download_ms": 35.927521996200085,
+          "runner_ms": 1.0,
+          "upload_to_status_ready_ms": 24.10571800010075,
+          "upload_to_png_download_ms": 25.661359999503475,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -530,9 +530,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.10618199268356,
-          "upload_to_png_download_ms": 36.04047797853127,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 24.114236000059464,
+          "upload_to_png_download_ms": 25.72574799978611,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -540,9 +540,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 6.0,
-          "upload_to_status_ready_ms": 34.40621797926724,
-          "upload_to_png_download_ms": 36.186456971336156,
+          "runner_ms": 1.0,
+          "upload_to_status_ready_ms": 23.79606100021192,
+          "upload_to_png_download_ms": 25.457689000177197,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -550,9 +550,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 6.0,
-          "upload_to_status_ready_ms": 34.22405902529135,
-          "upload_to_png_download_ms": 35.71610199287534,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 23.868616000072507,
+          "upload_to_png_download_ms": 25.54085399970063,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -560,9 +560,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.1908450354822,
-          "upload_to_png_download_ms": 35.68362898658961,
+          "runner_ms": 1.0,
+          "upload_to_status_ready_ms": 24.638114000481437,
+          "upload_to_png_download_ms": 26.3758119999693,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -570,9 +570,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 6.0,
-          "upload_to_status_ready_ms": 34.337831020820886,
-          "upload_to_png_download_ms": 35.95620603300631,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 24.257635999674676,
+          "upload_to_png_download_ms": 25.891115999911563,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -580,9 +580,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.07087898813188,
-          "upload_to_png_download_ms": 35.856775008141994,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 24.31930900002044,
+          "upload_to_png_download_ms": 25.90613000029407,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -590,9 +590,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.466650045942515,
-          "upload_to_png_download_ms": 36.23666404746473,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 23.99494200017216,
+          "upload_to_png_download_ms": 25.594517999707023,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -600,9 +600,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 5.0,
-          "upload_to_status_ready_ms": 34.244415001012385,
-          "upload_to_png_download_ms": 35.931474005337805,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 24.347409999791125,
+          "upload_to_png_download_ms": 25.972940999963612,
           "png_bytes": 55026,
           "device": "cuda",
           "checkpoint_step": 60000,
@@ -610,22 +610,176 @@
         }
       ],
       "median": {
-        "runner_ms": 5.0,
-        "upload_to_status_ready_ms": 34.23423701315187,
-        "upload_to_png_download_ms": 35.929498000768945
+        "runner_ms": 2.0,
+        "upload_to_status_ready_ms": 24.109977000080107,
+        "upload_to_png_download_ms": 25.69355399964479
       },
       "range": {
         "runner_ms": [
-          5.0,
-          6.0
+          1.0,
+          2.0
         ],
         "upload_to_status_ready_ms": [
-          34.07087898813188,
-          34.466650045942515
+          23.79606100021192,
+          24.638114000481437
         ],
         "upload_to_png_download_ms": [
-          35.68362898658961,
-          36.23666404746473
+          25.457689000177197,
+          26.3758119999693
+        ]
+      }
+    },
+    {
+      "method": "srgan_mri_2d",
+      "input": "local_sr/static/assets/ixi_t1_sample_lr.png",
+      "input_sha256": "c2a6400e5266c9166d6f07e63c78b6afd119ee822a78e83003938bb62a8de733",
+      "input_size": [
+        64,
+        64
+      ],
+      "output_size": [
+        256,
+        256
+      ],
+      "samples": [
+        {
+          "warmup": true,
+          "runner_ms": 19.0,
+          "upload_to_status_ready_ms": 50.52703700039274,
+          "upload_to_png_download_ms": 53.018071000224154,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": true,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 23.659397000301396,
+          "upload_to_png_download_ms": 25.298409000242827,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 22.926786999960314,
+          "upload_to_png_download_ms": 24.328604999936942,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 23.09391400012828,
+          "upload_to_png_download_ms": 24.37358600036532,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 1.0,
+          "upload_to_status_ready_ms": 23.186561000329675,
+          "upload_to_png_download_ms": 24.556528000175604,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 22.82502599973668,
+          "upload_to_png_download_ms": 24.13028699993447,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 23.007550000329502,
+          "upload_to_png_download_ms": 24.50096000029589,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 22.967504000007466,
+          "upload_to_png_download_ms": 24.339869999494113,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 22.91950699964218,
+          "upload_to_png_download_ms": 24.281900999994832,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 37.52345399971091,
+          "upload_to_png_download_ms": 40.12041500027408,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 50.16908000015974,
+          "upload_to_png_download_ms": 52.390835000551306,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        },
+        {
+          "warmup": false,
+          "runner_ms": 2.0,
+          "upload_to_status_ready_ms": 25.637076000748493,
+          "upload_to_png_download_ms": 27.12056800010032,
+          "png_bytes": 66827,
+          "device": "cuda",
+          "checkpoint_step": 15000,
+          "checkpoint_sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
+        }
+      ],
+      "median": {
+        "runner_ms": 2.0,
+        "upload_to_status_ready_ms": 23.05073200022889,
+        "upload_to_png_download_ms": 24.437273000330606
+      },
+      "range": {
+        "runner_ms": [
+          1.0,
+          2.0
+        ],
+        "upload_to_status_ready_ms": [
+          22.82502599973668,
+          50.16908000015974
+        ],
+        "upload_to_png_download_ms": [
+          24.13028699993447,
+          52.390835000551306
         ]
       }
     }

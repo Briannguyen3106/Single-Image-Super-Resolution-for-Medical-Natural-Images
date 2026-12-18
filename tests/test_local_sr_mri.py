@@ -80,11 +80,15 @@ class LocalSRMRITests(unittest.TestCase):
         ckpt_res_2d = self.root / "srresnet_mri_2d.pt"
         _save_mri_checkpoint(ckpt_res_2d, "srresnet_mri_2d", step=60000)
         spec_res_2d = dict(MODEL_SPECS["srresnet_mri_2d"], checkpoint=ckpt_res_2d)
+        ckpt_gan_2d = self.root / "srgan_mri_2d.pt"
+        _save_mri_checkpoint(ckpt_gan_2d, "srgan_mri_2d", step=MODEL_SPECS["srgan_mri_2d"]["step"] or 0)
+        spec_gan_2d = dict(MODEL_SPECS["srgan_mri_2d"], checkpoint=ckpt_gan_2d)
 
-        with patch.dict(MODEL_SPECS, {"srresnet_mri_2d": spec_res_2d}):
+        with patch.dict(MODEL_SPECS, {"srresnet_mri_2d": spec_res_2d, "srgan_mri_2d": spec_gan_2d}):
             app = create_app(
                 self.root / "jobs",
                 mri_resnet_2d_runner=SRRunner(device="cpu", method="srresnet_mri_2d"),
+                mri_gan_2d_runner=SRRunner(device="cpu", method="srgan_mri_2d"),
             )
             with TestClient(app, base_url="http://127.0.0.1") as client:
                 # 1. Security headers on index and API
@@ -98,8 +102,9 @@ class LocalSRMRITests(unittest.TestCase):
                 # 2. Health endpoint reports MRI 2D readiness
                 health = client.get("/api/health").json()
                 self.assertTrue(health["features"]["mri_2d"])
-                self.assertEqual([k for k in health["models"] if "mri" in k], ["srresnet_mri_2d"])
+                self.assertEqual([k for k in health["models"] if "mri" in k], ["srresnet_mri_2d", "srgan_mri_2d"])
                 self.assertTrue(health["models"]["srresnet_mri_2d"]["checkpoint_exists"])
+                self.assertTrue(health["models"]["srgan_mri_2d"]["checkpoint_exists"])
 
                 # 3. MRI static sample LR & HR assets exist and /api/reference auto-matches IXI019 HR
                 sample_resp = client.get("/static/assets/ixi_t1_sample_lr.png")

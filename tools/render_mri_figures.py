@@ -37,17 +37,46 @@ def render_report_assets():
     fig.savefig(figures / "srresnet_2d_training_curves.png", dpi=200)
     plt.close(fig)
 
+    gan_hist_path = ROOT / "submission/results/mri/srgan_2d/history.json"
+    if gan_hist_path.is_file():
+        gan_hist = json.loads(gan_hist_path.read_text())
+        fig, axes = plt.subplots(2, 2, figsize=(8, 5.6), layout="constrained", sharex=True)
+        panels = [
+            ("PSNR_roi", "Validation FG-ROI PSNR (dB)", True),
+            ("SSIM_roi", "Validation FG-ROI SSIM", False),
+            ("DISTS", "Validation DISTS", False),
+            ("LPIPS", "Validation LPIPS", False),
+        ]
+        for ax, (key, title, best_high) in zip(axes.flat, panels):
+            xs = [r["step"] / 1000 for r in gan_hist]
+            ys = [r["subject_macro"][key] for r in gan_hist]
+            ax.plot(xs, ys, "o-", color="#16727A", ms=4)
+            ax.axvline(15, color="#9a1b3c", ls="--", lw=1)
+            best_idx = max(range(len(ys)), key=lambda i: ys[i]) if best_high else min(range(len(ys)), key=lambda i: ys[i])
+            ax.plot(xs[best_idx], ys[best_idx], "o", ms=7, mfc="none", mec="#9a1b3c", mew=1.4)
+            ax.set(title=title, xlabel="Stage II updates (thousands)")
+            ax.grid(alpha=.2)
+        fig.suptitle("SRGAN-MRI validation trajectory on 57 subjects; dashed line = selected 15k", fontsize=10)
+        fig.savefig(figures / "mri_srgan_2d_training_curves.png", dpi=200)
+        assets_slides = ROOT / "submission/slides/beamer_assets"
+        assets_slides.mkdir(exist_ok=True)
+        fig.savefig(assets_slides / "mri_srgan_history.png", dpi=180)
+        plt.close(fig)
+
     assets = ROOT / "local_sr/static/assets"
     lr = Image.open(assets / "ixi_t1_sample_lr.png").convert("RGB")
     hr = Image.open(assets / "ixi_t1_sample_hr.png").convert("RGB")
     sr = SRRunner("cpu", method="srresnet_mri_2d").run(lr, lambda *_: None)
-    assert sr.size == hr.size == (256, 256)
-    fig, axes = plt.subplots(1, 3, figsize=(8, 3), layout="constrained")
-    for ax, img, title in zip(axes, [lr, sr, hr], ["LR input", "SRResNet-MRI", "HR reference"]):
+    gan = SRRunner("cpu", method="srgan_mri_2d").run(lr, lambda *_: None)
+    assert sr.size == hr.size == (256, 256) and gan.size == (256, 256)
+    fig, axes = plt.subplots(2, 2, figsize=(6.4, 6.4), layout="constrained")
+    for ax, img, title in zip(axes.flat, [lr, sr, gan, hr],
+                              ["LR input", "SRResNet-MRI (default)", "SRGAN-MRI", "HR reference"]):
         ax.imshow(img, interpolation="nearest")
         ax.set_title(title)
         ax.axis("off")
     fig.savefig(figures / "mri_application_demo.png", dpi=200)
+    fig.savefig(ROOT / "submission/slides/beamer_assets/mri_application_demo.png", dpi=180)
     plt.close(fig)
 
 
@@ -90,6 +119,13 @@ def main() -> None:
     m_div_res = _load_div2k_frozen(ROOT / "models/srresnet_best995k.pt", device)
     m_div_gan = _load_div2k_frozen(ROOT / "models/srgan_best145k.pt", device)
     m_mri_res, _ = _load_mri_model(ROOT / "models/srresnet_mri_2d.pt", "mri_msrresnet_ixi_t1_v1_inference", device)
+    srgan_mri_path = ROOT / "models/srgan_mri_2d.pt"
+    m_mri_gan = None
+    mri_gan_step = None
+    if srgan_mri_path.is_file():
+        m_mri_gan, ck_gan = _load_mri_model(srgan_mri_path, "mri_srgan2d_ixi_t1_v1_inference", device)
+        mri_gan_step = int(ck_gan["step"])
+    gan_label = f"SRGAN-MRI\n({mri_gan_step // 1000}k)" if mri_gan_step and mri_gan_step % 1000 == 0 else f"SRGAN-MRI\n({mri_gan_step})"
 
     def predict_all(idx: int) -> dict[str, np.ndarray]:
         s = ds[idx]
@@ -101,6 +137,7 @@ def main() -> None:
             div_res = infer_float_batch(m_div_res, lr, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
             div_gan = infer_float_batch(m_div_gan, lr, scale=4, use_bf16=False)[0][0, 0].cpu().numpy()
             mri_res = infer_float_batch(m_mri_res, lr, scale=4, use_bf16=True)[0][0, 0].cpu().numpy()
+            mri_gan = infer_float_batch(m_mri_gan, lr, scale=4, use_bf16=True)[0][0, 0].cpu().numpy() if m_mri_gan is not None else None
 
         def upright(arr: np.ndarray) -> np.ndarray:
             # Rotate sagittal IXI slice 90 deg CCW so superior (crown) is at top
@@ -115,6 +152,7 @@ def main() -> None:
             "srresnet_div2k": upright(div_res),
             "srgan_div2k": upright(div_gan),
             "srresnet_mri": upright(mri_res),
+            **({"srgan_mri": upright(mri_gan)} if mri_gan is not None else {}),
         }
 
     # Pick one clean mid-slice representative subject per site (Guys, HH, IOP)
@@ -142,6 +180,7 @@ def main() -> None:
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
         ("srgan_div2k", "SRGAN-DIV2K\n(Zero-Shot)"),
         ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
+        *([("srgan_mri", gan_label)] if m_mri_gan is not None else []),
     ]
 
     fig, axes = plt.subplots(2, len(cols_fig1), figsize=(14.5, 6.2), gridspec_kw={"wspace": 0.08, "hspace": 0.22})
@@ -213,6 +252,7 @@ def main() -> None:
         ("bicubic", "Bicubic x4"),
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
         ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
+        *([("srgan_mri", gan_label)] if m_mri_gan is not None else []),
         ("hr", "Ground Truth\n(IXI T1 HR)"),
     ]
 
@@ -266,7 +306,10 @@ def main() -> None:
     stats.write_text(json.dumps(report_stats, indent=2) + "\n")
     assets = ROOT / "submission/slides/beamer_assets"
     assets.mkdir(exist_ok=True)
-    for name, key in (("hr", "hr"), ("bicubic", "bicubic"), ("srresnet", "srresnet_mri")):
+    slide_keys = [("hr", "hr"), ("bicubic", "bicubic"), ("srresnet", "srresnet_mri")]
+    if m_mri_gan is not None:
+        slide_keys.append(("srgan", "srgan_mri"))
+    for name, key in slide_keys:
         crop = p_hh[key][y0:y1, x0:x1]
         plt.imsave(assets / f"mri_crop_{name}.png", crop, cmap="gray", vmin=0, vmax=1)
         if key != "hr":

@@ -32,6 +32,14 @@
       "kind": "mri_msrresnet_ixi_t1_v1_inference",
       "config_kind": "mri_msrresnet_ixi_t1_v1",
       "sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+    },
+    "srgan_mri_2d": {
+      "file": "srgan_mri_2d.pt",
+      "step": 15000,
+      "run_id": "mri_srgan_bicubic_2d_v1",
+      "kind": "mri_srgan2d_ixi_t1_v1_inference",
+      "config_kind": "mri_srgan2d_ixi_t1_v1",
+      "sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
     }
   }
 }

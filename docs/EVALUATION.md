@@ -35,9 +35,11 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 | SRResNet-DIV2K (0-shot) | 25.43 | 26.70 | 0.8120 | 0.1910 | 0.4746 | 0.8639 | 0.1817 |
 | SRGAN-DIV2K (0-shot) | 23.18 | 24.45 | 0.7285 | 0.1589 | 0.5875 | 0.8536 | 0.1127 |
 | **SRResNet-MRI (2D, 60k)** | **26.16** | **27.43** | **0.8421** | 0.1706 | **0.4347** | **0.8940** | 0.1615 |
+| SRGAN-MRI (2D, 15k) | 25.10 | 26.36 | 0.8003 | **0.1013** | 0.4784 | 0.8926 | **0.0694** |
 
 - 95% subject-bootstrap interval for SRResNet-MRI PSNR_roi: [25.74, 26.61] dB.
-- [Offline results](../submission/results/mri/srresnet_2d/summary.json), [site breakdown](../submission/results/mri/srresnet_2d/site_summary.csv) and [validation history](../submission/results/mri/srresnet_2d/history.json).
+- SRGAN-MRI intervals: PSNR_roi [24.69, 25.55] dB, SSIM_roi [0.7927, 0.8087], DISTS [0.0995, 0.1032], LPIPS [0.0669, 0.0719].
+- [Offline SRResNet-MRI results](../submission/results/mri/srresnet_2d/summary.json), [site breakdown](../submission/results/mri/srresnet_2d/site_summary.csv), [validation history](../submission/results/mri/srresnet_2d/history.json), and [SRGAN-MRI results](../submission/results/mri/srgan_2d/summary.json) with its [validation history](../submission/results/mri/srgan_2d/history.json).
 - [Deployment simulation](../submission/results/mri/deployed/deployed_summary.json) rounds LR and SR to 8 bits and uses FP32 inference. FG-ROI PSNR is 26.15 dB and SSIM is 0.8404 on the same 60 subjects.
 - Evaluation scripts: [training/mri_sr/evaluate_mri.py](../training/mri_sr/evaluate_mri.py) and [training/mri_sr/evaluate_deployed.py](../training/mri_sr/evaluate_deployed.py).
 

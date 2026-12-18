@@ -568,6 +568,35 @@ Validation on 57 subjects rose from 25.90 dB at 10k to \best{26.18 dB at 60k}.
 \note{Separate validation used for selection from the held-out test set.}
 \end{frame}
 
+\begin{frame}{MRI SRGAN Training}
+\subline{Stage II starts from the 60k SRResNet-MRI EMA generator; 25k updates, selected at 15k}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.51\textwidth}
+\small
+\[
+\mathcal{L}_{G}^{\mathrm{MRI}}=\mathcal{L}_{\mathrm{Charb}}+0.1\,\mathcal{L}_{\mathrm{FFT}}+0.15\,\mathcal{L}_{\mathrm{VGG}}+0.005\,\mathcal{L}_{\mathrm{GAN}}
+\]
+\panelhead{Training setup}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Same 2D generator: 1.52M params, one grayscale input.
+\item UNetDiscriminatorSN: 4.38M params, spectral norm, training only.
+\item Shallow VGG19 features; grayscale replicated to three channels.
+\item Batch 32, Adam $10^{-4}\to10^{-6}$, EMA 0.999, BF16; one D step per G step (BCE).
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.95cm,keepaspectratio]{mri_srgan_history.png}\par
+\vspace{0.05cm}
+\footnotesize Validation on 57 subjects; dashed = selected 15k.\par
+\end{column}
+\end{columns}
+\vspace{0.02cm}
+\small\textbf{Selection and trade-off:} SSIM guardrail 0.7581; minimum DISTS selects 15k (PSNR 25.11\,dB, SSIM 0.8005, DISTS 0.0999, LPIPS 0.0681). From step 0: DISTS $-40.7\%$, LPIPS $-57.1\%$, PSNR $-1.07$\,dB.
+\src{Chapter 5, Section 5.2 and Figure 5.2}
+\note{1:00. Stage II is the MRI-adapted GAN: UNet discriminator and shallow VGG features. Report the selected step, selection rule, and the fidelity-perception trade-off.}
+\end{frame}
+
 \begin{frame}{IXI Quantitative Results}
 \subline{60 held-out subjects, 7,059 eligible slices; subject-macro averages}
 \centering
@@ -582,19 +611,25 @@ Bicubic & 23.10 & 0.716 & 0.327 & 0.227\\
 SRResNet-DIV2K & 25.43 & 0.812 & 0.182 & 0.191\\
 SRGAN-DIV2K & 23.18 & 0.729 & \best{0.113} & \best{0.159}\\
 SRResNet-MRI 2D & \best{26.16} & \best{0.842} & 0.162 & 0.171\\
+SRGAN-MRI & 25.10 & 0.800 & \best{0.069} & \best{0.101}\\
 \bottomrule
 \end{tabularx}\par
 \vspace{0.35cm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{0.48\textwidth}
-\panelhead{MRI model vs. Bicubic}
-{\fontsize{21}{23}\selectfont\bfseries\color{Teal} +3.06 dB}\par
-95\% interval for MRI mean PSNR: 25.74--26.61 dB.
+\begin{column}{0.32\textwidth}
+\panelhead{SRResNet-MRI vs. Bicubic}
+{\large\bfseries\color{Teal} +3.06 dB}\par
+95\% interval: 25.74--26.61 dB.
 \end{column}
-\begin{column}{0.48\textwidth}
-\panelhead{Eight-bit deployment simulation}
-{\fontsize{21}{23}\selectfont\bfseries\color{Teal} 26.15 dB}\par
-FP32 inference with rounded LR input and SR output. ROI SSIM is 0.8404.
+\begin{column}{0.32\textwidth}
+\panelhead{Eight-bit deployment}
+{\large\bfseries\color{Teal} 26.15 dB}\par
+SRResNet-MRI; ROI SSIM 0.8404.
+\end{column}
+\begin{column}{0.32\textwidth}
+\panelhead{SRGAN-MRI vs. SRResNet-MRI}
+{\large\bfseries\color{Teal} $-1.06$ dB, DISTS $-40.6\%$}\par
+PSNR 25.10 dB, SSIM 0.8003, LPIPS 0.0694.
 \end{column}
 \end{columns}
 \src{Chapter 5, offline and eight-bit results}
@@ -604,28 +639,30 @@ FP32 inference with rounded LR input and SR output. ROI SSIM is 0.8404.
 \begin{frame}{IXI Qualitative Results}
 \subline{Held-out IXI363, sagittal slice 59, matched $84\times84$ regions}
 \centering
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 {\small
-\begin{tabular}{@{}cccc@{}}
-\textbf{HR target} & \textbf{Bicubic} & \textbf{SRResNet-MRI} & \\[2pt]
-\includegraphics[width=2.42cm]{mri_crop_hr.png} &
-\includegraphics[width=2.42cm]{mri_crop_bicubic.png} &
-\includegraphics[width=2.42cm]{mri_crop_srresnet.png} & \\[3pt]
-Full slice and ROI & MAE 0.0816 & \best{MAE 0.0612} & \shortstack{Absolute\\error}\\[2pt]
-\includegraphics[width=2.42cm]{mri_error_hr.png} &
-\includegraphics[width=2.42cm]{mri_error_bicubic.png} &
-\includegraphics[width=2.42cm]{mri_error_srresnet.png} &
+\begin{tabular}{@{}ccccc@{}}
+\textbf{HR target} & \textbf{Bicubic} & \textbf{SRResNet-MRI} & \textbf{SRGAN-MRI} & \\[2pt]
+\includegraphics[width=1.95cm]{mri_crop_hr.png} &
+\includegraphics[width=1.95cm]{mri_crop_bicubic.png} &
+\includegraphics[width=1.95cm]{mri_crop_srresnet.png} &
+\includegraphics[width=1.95cm]{mri_crop_srgan.png} & \\[3pt]
+Full slice and ROI & \shortstack{MAE 0.0816\\PSNR 18.95} & \shortstack{\textbf{MAE 0.0612}\\\textbf{PSNR 20.97}} & \shortstack{MAE 0.0685\\PSNR 20.17} & \shortstack{Absolute\\error}\\[2pt]
+\includegraphics[width=1.95cm]{mri_error_hr.png} &
+\includegraphics[width=1.95cm]{mri_error_bicubic.png} &
+\includegraphics[width=1.95cm]{mri_error_srresnet.png} &
+\includegraphics[width=1.95cm]{mri_error_srgan.png} &
 \raisebox{0.22cm}{\begin{tikzpicture}[baseline=(scale.south)]
-\node[inner sep=0pt] (scale) {\includegraphics[width=0.25cm,height=1.97cm]{mri_error_scale.png}};
+\node[inner sep=0pt] (scale) {\includegraphics[width=0.25cm,height=1.60cm]{mri_error_scale.png}};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.north east) {$0.20+$};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.east) {$0.10$};
 \node[anchor=west,font=\scriptsize] at ([xshift=0.08cm]scale.south east) {$0.00$};
 \end{tikzpicture}}
 \end{tabular}\par}
 \vspace{0.15cm}
-\small For this crop, SRResNet-MRI reduces MAE from 0.0816 to 0.0612 relative to Bicubic.
-\src{Figure 5.3. Error maps share the same absolute-error color scale.}
-\note{1:00. Draw attention to the same crop and error-map scale. Report the crop-level MAE only, not a dataset-wide mean.}
+\small SRResNet-MRI has the lowest crop MAE; SRGAN-MRI shows more texture and lower feature distances.
+\src{Figure 5.4. Error maps share the same absolute-error color scale.}
+\note{1:00. Draw attention to the same crop and error-map scale. Report crop-level MAE only, not a dataset-wide mean.}
 \end{frame}
 
 \begin{frame}{Live Demo}
@@ -650,12 +687,12 @@ Full slice and ROI & MAE 0.0816 & \best{MAE 0.0612} & \shortstack{Absolute\\erro
 \panelhead{Brain MRI}
 \centering
 \includegraphics[width=\linewidth,height=4.20cm,keepaspectratio]{mri_application_demo.png}\par
-\small SRResNet-MRI 2D, one grayscale input.\par
+\small SRResNet-MRI 2D (default) and SRGAN-MRI share one grayscale input; compare both, then download PNG.\par
 IXI019: $64\times64$ LR to $256\times256$ SR.
 \end{column}
 \end{columns}
 \src{Figures 6.1 and 6.2}
-\note{3:30. Compare natural models, show face adaptation, then use IXI019 and download the result.}
+\note{3:30. Compare natural models, show face adaptation, then use IXI019: run SRResNet-MRI and SRGAN-MRI, compare the matched views, and download the result.}
 \end{frame}
 
 \begin{frame}{Conclusion}
@@ -671,7 +708,7 @@ IXI019: $64\times64$ LR to $256\times256$ SR.
 \end{column}
 \begin{column}{0.32\textwidth}
 {\fontsize{20}{23}\selectfont\bfseries\color{Teal} 26.16 dB}\par
-\small IXI foreground ROI PSNR
+\small IXI: SRResNet-MRI PSNR; SRGAN-MRI DISTS 0.101
 \end{column}
 \end{columns}
 \vspace{0.22cm}
@@ -686,6 +723,7 @@ Natural images: pixel fidelity & SRResNet\\
 Natural images: perceptual feature similarity & SRGAN\\
 Aligned portraits: landmark consistency & SRGAN-Face\\
 MRI: reference fidelity & SRResNet-MRI\\
+MRI: perceptual feature similarity & SRGAN-MRI\\
 \bottomrule
 \end{tabularx}
 \vspace{0.22cm}
@@ -720,6 +758,7 @@ Bicubic & 22.64 & 0.7028 & 0.2233 & 22.79 & 0.7038 & 0.2279 & 25.69 & 0.7983 & 0
 SRResNet-DIV2K & 24.91 & 0.8006 & 0.1926 & 24.82 & 0.8041 & 0.1912 & 29.05 & 0.8775 & 0.1844\\
 SRGAN-DIV2K & 22.62 & 0.7149 & 0.1587 & 22.42 & 0.7154 & 0.1590 & 27.27 & 0.8160 & 0.1596\\
 SRResNet-MRI 2D & 25.66 & 0.8333 & 0.1727 & 25.41 & 0.8343 & 0.1712 & 29.97 & 0.8970 & 0.1601\\
+SRGAN-MRI & 24.59 & 0.7898 & \best{0.1001} & 24.37 & 0.7904 & \best{0.1055} & 28.90 & 0.8671 & \best{0.0966}\\
 \midrule
 Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 0.7899 & 0.2278\\
 \bottomrule
@@ -727,7 +766,7 @@ Fourier zero-fill & 23.32 & 0.6743 & 0.2224 & 23.50 & 0.6648 & 0.2264 & 26.79 & 
 \vspace{0.22cm}
 \small Fourier zero-fill uses a separate simulated degradation.\par
 \medskip
-\key{Consistent direction}{SRResNet-MRI leads in PSNR and SSIM at every site. Zero-shot SRGAN has the lowest DISTS.}
+\key{Consistent direction}{SRResNet-MRI leads in PSNR and SSIM at every site. SRGAN-MRI has the lowest DISTS at every site.}
 \src{Table 5.2}
 \end{frame}
 
@@ -815,7 +854,7 @@ Tiled & 66.69 & 526.8\\
 \end{column}
 \end{columns}
 \vspace{0.20cm}
-\small\textbf{Local API (10 requests, RTX 4090):} SRGAN-Face median 147.9 ms for $192\times128$ LR; SRResNet-MRI 2D median 35.93 ms for $64\times64$ LR. MRI CPU runner alone: 158.19 ms median (one i9-13900K thread, 30 calls).
+\small\textbf{Local API (10 requests, RTX 4090):} SRGAN-Face median 143.5 ms for $192\times128$ LR; SRResNet-MRI 2D median 25.7 ms and SRGAN-MRI 2D median 24.4 ms for $64\times64$ LR. MRI CPU runner alone: 158.19 ms median (one i9-13900K thread, 30 calls).
 \src{Tables 6.1--6.4; benchmark scopes differ}
 \end{frame}
 

@@ -25,6 +25,10 @@
       "srresnet_mri": {
         "crop_psnr": 20.97,
         "crop_mae": 0.0612
+      },
+      "srgan_mri": {
+        "crop_psnr": 20.17,
+        "crop_mae": 0.0685
       }
     }
   },
@@ -50,6 +54,10 @@
         "srresnet_mri": {
           "crop_psnr": 23.77,
           "crop_mae": 0.0438
+        },
+        "srgan_mri": {
+          "crop_psnr": 22.62,
+          "crop_mae": 0.0513
         }
       }
     },
@@ -74,6 +82,10 @@
         "srresnet_mri": {
           "crop_psnr": 20.97,
           "crop_mae": 0.0612
+        },
+        "srgan_mri": {
+          "crop_psnr": 20.17,
+          "crop_mae": 0.0685
         }
       }
     },
@@ -98,6 +110,10 @@
         "srresnet_mri": {
           "crop_psnr": 29.44,
           "crop_mae": 0.021
+        },
+        "srgan_mri": {
+          "crop_psnr": 28.74,
+          "crop_mae": 0.023
         }
       }
     }

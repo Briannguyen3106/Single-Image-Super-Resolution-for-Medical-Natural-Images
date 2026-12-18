@@ -105,11 +105,11 @@
     },
     {
       "path": "local_sr/app.py",
-      "sha256": "8e2f242e95c571d154363e0cd46c0c7caa4f34fc1af3717e466ed85f9f076421"
+      "sha256": "49fecf0922c876bc7dfafd5922cbc13c38d4e92c35c5a0029aed93f22077f43c"
     },
     {
       "path": "local_sr/inference.py",
-      "sha256": "2c86c2a0a8a47bcdc6ad97fa58bdd01e24a04d7c87bf71963eb76277a87cc8af"
+      "sha256": "d47d39d0a993f3d94aac29da1479f569ffeccf9d2a9e0506fed37e223c6e4f77"
     },
     {
       "path": "local_sr/model_arch.py",
@@ -121,7 +121,7 @@
     },
     {
       "path": "local_sr/static/app.js",
-      "sha256": "9d8eda723f3b8716fa2743feff0e527727600d7d185e0c0a572608ec2c7ded3a"
+      "sha256": "793a82a98868901c14eef67ba4702adaa88e05be27d48268c2bccc4100d0ff0b"
     },
     {
       "path": "local_sr/static/assets/div2k_0518_crop.png",
@@ -149,7 +149,7 @@
     },
     {
       "path": "local_sr/static/index.html",
-      "sha256": "2d7f76797bb293a1edbe1654c8f0c2bb6338493165c3c6783a1a6b05c39d4cc3"
+      "sha256": "d914dd34fd95b32d271cb087bdc76bccbb3a82619bcebe936e90659aa1f99621"
     },
     {
       "path": "local_sr/static/style.css",
@@ -157,11 +157,11 @@
     },
     {
       "path": "models/README.md",
-      "sha256": "215f72cc1a4b80abec31d0e262b8f8aa3a567443f226deeb7315b433a0854213"
+      "sha256": "d9c7a93347ced6da4d590e3fa43339126164bdca29100996beb03e4787e42aa8"
     },
     {
       "path": "models/manifest.json",
-      "sha256": "502d762d2b6f04f006e645853970367ab52cebeae7a08cd014557a445a7a20f0"
+      "sha256": "865050aa118ac75f44d4b1d211d9327d0de2e292037303b05f698998cbc44436"
     },
     {
       "path": "models/srgan_best145k.pt",
@@ -170,6 +170,10 @@
     {
       "path": "models/srgan_face50k.pt",
       "sha256": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e"
+    },
+    {
+      "path": "models/srgan_mri_2d.pt",
+      "sha256": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
     },
     {
       "path": "models/srresnet_best995k.pt",
@@ -417,7 +421,7 @@
     },
     {
       "path": "submission/results/mri/crop_metrics.json",
-      "sha256": "3ec51ff80f85a955b5e542ad9d761bfb1a94c91c4dee6a15e95adc808707eada"
+      "sha256": "50d9c512fb7116f582e18faad1aa40ce1878737292184ee3a65c7af87674c4c8"
     },
     {
       "path": "submission/results/mri/deployed/2d_single_per_slice.csv",
@@ -442,6 +446,26 @@
     {
       "path": "submission/results/mri/deployed/mri_2d_examples.png",
       "sha256": "69c8efce3769ae682644bee9f0299a03f7f62bd84ab9b043bdaa74ce2bf04e00"
+    },
+    {
+      "path": "submission/results/mri/srgan_2d/config.json",
+      "sha256": "e3fc9ad98382a38b1303324189ce31c8b6a7d938cf519771264c66356b0acb78"
+    },
+    {
+      "path": "submission/results/mri/srgan_2d/history.json",
+      "sha256": "8ed99ec15cac0f61144ce96142b004498893fa14607f3f230a6895b09cb273d1"
+    },
+    {
+      "path": "submission/results/mri/srgan_2d/per_subject_srgan_mri_2d.csv",
+      "sha256": "2a2dd25ff722e60a91b4e794a0b579f70a7aa099a61622531beaa583d8885bee"
+    },
+    {
+      "path": "submission/results/mri/srgan_2d/site_summary.csv",
+      "sha256": "89b018da355a56069abb4ad3781020ed48fcc42cf7fb01920501e488471e0e8c"
+    },
+    {
+      "path": "submission/results/mri/srgan_2d/summary.json",
+      "sha256": "7d378c91ab04bbc2436228e26a343aa2e59d5f6e7a3b1c3711ff6a5201537e74"
     },
     {
       "path": "submission/results/mri/srresnet_2d/config.json",
@@ -597,7 +621,7 @@
     },
     {
       "path": "submission/results/web/service_latency_all_models.json",
-      "sha256": "3060b9ecc801063f482bbb59bde4f7244762e6737a72d7597a3c5c3045ee7640"
+      "sha256": "976a2f4d1c9bc1ddad61cb19239b61ae53070b4477afacbaa737762553b22501"
     },
     {
       "path": "tools/benchmark_mri_cpu.py",
@@ -609,7 +633,7 @@
     },
     {
       "path": "tools/benchmark_service.py",
-      "sha256": "eeb5d0b51ad94299cfc706b81b24efc3184439a1708b323d89313dfe3922c32f"
+      "sha256": "62749e425c7d99facb639bc4f2066aa5da231312eecf933870defae9faaca3ec"
     },
     {
       "path": "tools/check_mri_demo.py",
@@ -621,7 +645,7 @@
     },
     {
       "path": "tools/render_mri_figures.py",
-      "sha256": "91051a6bc6a2c196212c938a2ab94d00dbdd6e885d9ffb81c9401349c1241ca2"
+      "sha256": "8819dde90001075ad553a09afa096ad1f9c5b598d7fcb1669ef047e5c7ebef7d"
     },
     {
       "path": "tools/run_face_ablation.py",
@@ -684,6 +708,54 @@
       "sha256": "a9cc6af8c61a4d3bdc4c6b1658b23aa9e6eb77404ee5a3c11b608d273c5aa66b"
     },
     {
+      "path": "training/face_sr/repro/assets_template/LICENSE.BasicSR.txt",
+      "sha256": "5447872f21ddc29dc0dc060d5c885513c01c904e9da9931bba69898a6fb4d415"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/LICENSE.FAN.txt",
+      "sha256": "cc001863f05fce94105ec8488ee55a273e1a85bffc788920705c63f2e7aeac0f"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/LICENSE.FaceXLib.txt",
+      "sha256": "db131d6ba4392941108e6adea4216475221b30accd1f59c20f69de619fd39fd8"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/div2k_inventory.json",
+      "sha256": "6077ce9419209d732a4550a2776f204467a56d57b863c207fcfdef84d4cf3f1f"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/face_sr_manifest.json",
+      "sha256": "61a8a2c80429ab09ba03faaa58eeb6bd844b0b36a688a16f1dc5bdaead3fb4c0"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/recorded_official100.json",
+      "sha256": "7164eda6faecc0c9bfc9df62a58b16bbe322da96b28332c5feac3fe169f75fba"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/split.json",
+      "sha256": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/vendor/LICENSE.LPIPS.txt",
+      "sha256": "59d091d66b48f09a8a5107216f2007d9e775ffb4cc467a25733ec25f7c5c8fa1"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/vendor/lpips/__init__.py",
+      "sha256": "36ee004a45e2cc2c5ab47fa3955f00c0e41f6a151ef0249fb6f362533ed58b22"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/vendor/lpips/lpips.py",
+      "sha256": "780d09b907cb9b661e0ae28b2d163ddfba92f9e870d7feba34d4790cc6590658"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/vendor/lpips/pretrained_networks.py",
+      "sha256": "6a27f714c51796db466e86bebba6a617c1bfc4d566f3a1756497629c1248686e"
+    },
+    {
+      "path": "training/face_sr/repro/assets_template/vendor/lpips/trainer.py",
+      "sha256": "c44726c274bd31ff20cc1491375a3dc930e61e5dc2660a63e863ce607ceac213"
+    },
+    {
       "path": "training/face_sr/test_face_recipe.py",
       "sha256": "1d45489b07aae374a67fafe1aa0c0761a4770e7879007eb27c633d24662f8ce0"
     },
@@ -693,7 +765,7 @@
     },
     {
       "path": "training/mri_sr/README.md",
-      "sha256": "5369c4a9c2ee1001a9ad4ead2a263004e2a9e4947f51ad790a6b683a51ac72d6"
+      "sha256": "6f302193588949da30223423e38347b76cb10a7af33691027bf1d8b4a012f064"
     },
     {
       "path": "training/mri_sr/__init__.py",
@@ -705,7 +777,7 @@
     },
     {
       "path": "training/mri_sr/config.py",
-      "sha256": "60086c84dba6a1ef6a96ac6bd733cf8cf8f3c5139bd6f2b000e1ceb9c80c3046"
+      "sha256": "d80e3da2254b85e9529a1fc86dc33e0ed0e5abe1691d4da745abe4dc740dd5be"
     },
     {
       "path": "training/mri_sr/dataset.py",
@@ -717,7 +789,7 @@
     },
     {
       "path": "training/mri_sr/evaluate_mri.py",
-      "sha256": "1d065dba0fc69cd2491c1dab508980d2ff94391e82221c1590d0b3a537426201"
+      "sha256": "5af7c34ec38cdc0f4fd178bd31c5bf76d8411e8e832e13f563d9f9ec24e178a7"
     },
     {
       "path": "training/mri_sr/metrics.py",
@@ -725,11 +797,15 @@
     },
     {
       "path": "training/mri_sr/models.py",
-      "sha256": "c438b24879bea119574d2b6e48ebf2948c6b60bfce843dbad12da94e4b44775c"
+      "sha256": "e7ce37ec09de64abee3d21eaf3d31cd67595315d1516d223a2e84cf7e4f62fa2"
     },
     {
       "path": "training/mri_sr/prepare_ixi.py",
       "sha256": "61c6590b892beef877fac079891e24867a96d5b131f7708e7df4578bb06b5df1"
+    },
+    {
+      "path": "training/mri_sr/train_srgan.py",
+      "sha256": "25ad03faa9fbd8d2ec09b63ebec242f8f6a9b48d7ccc9cb9e680e34a0c6d894d"
     },
     {
       "path": "training/mri_sr/train_srresnet.py",
@@ -835,15 +911,19 @@
     },
     {
       "name": "mri_application_demo.png",
-      "sha256": "830d5e6e867c362bd6de122ea4ad7ec7d2c363e3d9bbb69231387d837042b02c"
+      "sha256": "55e7e11e43132337b5b12bf67cd5fc62f42f68f767c0442ffc76683726a46bcb"
     },
     {
       "name": "mri_ixi_comparison.png",
-      "sha256": "1ce5147f82354a030d64a5ec9c04152ecb5cc0d19685c97dbf507b38738bc01b"
+      "sha256": "a0cf971c726853df13872ed332cdcda70a49fca8b9e3d009555585ab195f8c2d"
     },
     {
       "name": "mri_ixi_sites_zoom.png",
-      "sha256": "86f6c892edf0a7de696b4fdedca49defecab7d9108a6d422b3f32daf06f38748"
+      "sha256": "02c19855942fb1e49712bbfba833caae5340504178a333353da45f99d5956fa0"
+    },
+    {
+      "name": "mri_srgan_2d_training_curves.png",
+      "sha256": "a36c390eb3bde9d6aac54b1c56540aa850a00e7ed2355faba21a3c8e93c4a335"
     },
     {
       "name": "srgan_face_training.pdf",
@@ -901,6 +981,7 @@
     "srresnet": "7aa73d903b34c446677d1c7b271a707df6e6f02dc3125d24c55e21f914065efc",
     "srgan": "5b1d4cb11d9debbdaa41312f018199131c426a1454aa0447d4adf0d3e7744b8f",
     "srgan_face50k": "42421a6c146c8e34416977d71a28383c3a407e1944346b7909038b4d82d3857e",
-    "srresnet_mri_2d": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41"
+    "srresnet_mri_2d": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41",
+    "srgan_mri_2d": "4a3f913f0bbf1ed00c84611ec0bed8c1d0b14a3592d741b5ed6a8cbd6f50dbc8"
   }
 }

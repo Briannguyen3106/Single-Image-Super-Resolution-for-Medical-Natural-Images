@@ -180,7 +180,7 @@ function render(items) {
   const LABELS = {
     input: "Ảnh đầu vào", hr: "HR tham chiếu", srresnet: "SRResNet",
     srgan: "SRGAN", srgan_face50k: "SRGAN-Face",
-    srresnet_mri_2d: "SRResNet-MRI 2D", bicubic: "Bicubic"
+    srresnet_mri_2d: "SRResNet-MRI 2D", srgan_mri_2d: "SRGAN-MRI 2D", bicubic: "Bicubic"
   };
   for (const item of items) {
     const card = document.createElement("article");
@@ -192,7 +192,7 @@ function render(items) {
     tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4"
       : item.method === "hr" ? `${item.dataset === "train" || item.dataset === "valid" ? "DIV2K " + item.dataset : item.dataset} · ${item.image_id}`
       : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4`
-      : item.method === "srresnet_mri_2d" ? "IXI T1 MRI · 2D · ×4"
+      : item.method === "srresnet_mri_2d" || item.method === "srgan_mri_2d" ? "IXI T1 MRI · 2D · ×4"
       : "KẾT QUẢ ×4";
     if (item.method === "srgan_face50k") tag.textContent = "FINE-TUNE MẶT · BEST 50K · ×4";
     header.append(title, tag);
@@ -399,6 +399,7 @@ fetch("/api/health").then(apiJSON).then(health => {
   for (const [elementId, method] of [
     ["face50k-option", "srgan_face50k"],
     ["mri-resnet-option", "srresnet_mri_2d"],
+    ["mri-gan-option", "srgan_mri_2d"],
   ]) {
     const option = $(elementId);
     if (!option) continue;

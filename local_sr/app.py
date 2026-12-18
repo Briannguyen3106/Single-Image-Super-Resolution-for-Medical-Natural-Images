@@ -34,6 +34,7 @@ class Mode(str, Enum):
     srgan = "srgan"
     srgan_face50k = "srgan_face50k"
     srresnet_mri_2d = "srresnet_mri_2d"
+    srgan_mri_2d = "srgan_mri_2d"
     bicubic = "bicubic"
     both = "both"
     all = "all"
@@ -42,9 +43,10 @@ class Mode(str, Enum):
 METHODS = {Mode.srresnet: ("srresnet",), Mode.bicubic: ("bicubic",),
            Mode.srgan_face50k: ("srgan_face50k",),
            Mode.srresnet_mri_2d: ("srresnet_mri_2d",),
+           Mode.srgan_mri_2d: ("srgan_mri_2d",),
            Mode.srgan: ("srgan",), Mode.both: ("srresnet", "bicubic"),
            Mode.all: ("srresnet", "srgan", "bicubic")}
-METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "srresnet_mri_2d", "bicubic")
+METHOD_ORDER = ("srresnet", "srgan", "srgan_face50k", "srresnet_mri_2d", "srgan_mri_2d", "bicubic")
 
 
 def selected_methods(methods: tuple[str, ...] | list[str] | Mode) -> tuple[str, ...]:
@@ -114,15 +116,18 @@ def _checkpoint_display_path(path: Path) -> str:
 class JobStore:
     def __init__(self, output_root: Path, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
                  references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
-                 mri_resnet_2d_runner: SRRunner | None = None):
+                 mri_resnet_2d_runner: SRRunner | None = None,
+                 mri_gan_2d_runner: SRRunner | None = None):
         self.root = output_root
         self.runner = runner or SRRunner()
         self.gan_runner = gan_runner or SRRunner(method="srgan")
         self.face_runner = face_runner or SRRunner(method="srgan_face50k")
         self.mri_resnet_2d_runner = mri_resnet_2d_runner or SRRunner(method="srresnet_mri_2d")
+        self.mri_gan_2d_runner = mri_gan_2d_runner or SRRunner(method="srgan_mri_2d")
         self.runners = {"srresnet": self.runner, "srgan": self.gan_runner,
                         "srgan_face50k": self.face_runner,
-                        "srresnet_mri_2d": self.mri_resnet_2d_runner}
+                        "srresnet_mri_2d": self.mri_resnet_2d_runner,
+                        "srgan_mri_2d": self.mri_gan_2d_runner}
         self.references = references or DatasetReferences(ROOT / "data/DIV2K")
         self.reference_previews: dict[str, Path] = {}
         self.jobs: dict[str, Job] = {}
@@ -242,9 +247,11 @@ class JobStore:
 
 def create_app(output_root: Path | None = None, runner: SRRunner | None = None, gan_runner: SRRunner | None = None,
                references: DatasetReferences | None = None, *, face_runner: SRRunner | None = None,
-               mri_resnet_2d_runner: SRRunner | None = None):
+               mri_resnet_2d_runner: SRRunner | None = None,
+               mri_gan_2d_runner: SRRunner | None = None):
     store = JobStore(output_root or ROOT / "outputs/local_web", runner, gan_runner, references,
-                     face_runner=face_runner, mri_resnet_2d_runner=mri_resnet_2d_runner)
+                     face_runner=face_runner, mri_resnet_2d_runner=mri_resnet_2d_runner,
+                     mri_gan_2d_runner=mri_gan_2d_runner)
 
     @asynccontextmanager
     async def lifespan(app):

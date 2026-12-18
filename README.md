@@ -7,7 +7,7 @@ This repo contains code and curated results for the report: **×4 SR** for natur
 
 - **Natural RGB (`DIV2K`)**: SRResNet (L1 baseline) and SRGAN (perceptual/adversarial) with the same Modified SRResNet generator (no BN, 64 feat, 16 residual blocks, ×4, ~1.52M params).
 - **Face adaptation (`FFHQ128`)**: SRGAN-Face fine-tuned from SRGAN with frozen FAN68 landmark heatmap guidance + L1 + VGG perceptual loss + frozen-SRGAN natural-image retention; evaluated with an independent WFLW 98-point landmark model.
-- **Brain MRI (`IXI T1`)**: single-slice 2D MSRResNetMRI (×4) with SRResNet-MRI (Charbonnier + FFT + SSIM).
+- **Brain MRI (`IXI T1`)**: single-slice 2D MSRResNetMRI (×4) with SRResNet-MRI (Charbonnier + FFT + SSIM) and SRGAN-MRI (ShallowVGG19 + UNetDiscriminatorSN Stage II).
 - **Local demo**: FastAPI workbench (`local_sr/`) with Natural and MRI tabs.
 - **Curated experiment outputs**: `submission/results/`.
 
@@ -46,7 +46,7 @@ For training or evaluation, also run `python -m pip install -r requirements-eval
 
 ## 2) Packaged checkpoints (demo / evaluation)
 
-Packaged inference checkpoints are in `models/` (see `models/manifest.json`): `srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`, `srresnet_mri_2d.pt`.
+Packaged inference checkpoints are in `models/` (see `models/manifest.json`): `srresnet_best995k.pt`, `srgan_best145k.pt`, `srgan_face50k.pt`, `srresnet_mri_2d.pt`, `srgan_mri_2d.pt`.
 
 The [report](submission/report/report.pdf) and [presentation](submission/slides/project28_beamer.pdf) use recorded runs. Run `python submission/report/check_report.py` to verify the available evidence and `python tools/check_mri_demo.py` to exercise the MRI upload and download in process. Run `python -m pytest -q` for the test suite.
 
@@ -61,7 +61,7 @@ python -m local_sr
 Open http://127.0.0.1:8765 (Windows: `start_local_web.cmd`).
 
 - **Natural tab**: SRGAN-Face default; can compare SRResNet/SRGAN/Bicubic. Accepts PNG/JPEG, exports ×4 PNG.
-- **MRI tab**: SRResNet-MRI 2D, single-slice input (26.15 dB with 8-bit I/O, 26.16 dB offline FG-ROI PSNR on the full IXI test set; see `docs/EVALUATION.md` §3). The uploaded slice is converted to luminance and passed as one channel, then exported as ×4 RGB PNG.
+- **MRI tab**: SRResNet-MRI 2D (default) and SRGAN-MRI 2D, single-slice input (see `docs/EVALUATION.md` §3). The uploaded slice is converted to luminance and passed as one channel, then exported as ×4 RGB PNG.
 - No HR reference is required; if a matching DIV2K/IXI sample reference is known, the UI can show it.
 
 ## 4) Data preparation
@@ -190,6 +190,16 @@ python -m training.mri_sr.train_srresnet \
 
 MRI training uses BF16 AMP, EMA 0.999, deterministic/cuDNN settings as configured in code.
 
+Stage II SRGAN-MRI starts from the 2D SRResNet-MRI checkpoint and uses ShallowVGG19 + UNetDiscriminatorSN:
+
+```bash
+python -m training.mri_sr.train_srgan \
+  --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
+  --pretrain-g models/srresnet_mri_2d.pt \
+  --run-dir outputs/runs/srgan_mri/bicubic_2d_v1 \
+  --degradation bicubic --total-updates 25000 --val-every 2500 --batch-size 32
+```
+
 ## 6) Evaluation / experiments
 
 ### Natural-image quality (DIV2K validation)
@@ -204,14 +214,14 @@ Use a fresh output directory for each quality run. The collect task checks saved
 ### MRI evaluation (IXI test, single-slice 2D)
 
 ```bash
-python -m training.mri_sr.evaluate_mri --srresnet-mri models/srresnet_mri_2d.pt
+python -m training.mri_sr.evaluate_mri --srresnet-mri models/srresnet_mri_2d.pt --srgan-mri models/srgan_mri_2d.pt
 python -m training.mri_sr.evaluate_deployed \
   --h5-path data/IXI/prepared/ixi_t1_x4.h5 \
   --srresnet-2d models/srresnet_mri_2d.pt \
   --out-dir outputs/evaluation/mri/deployed --batch-size 8
 ```
 
-The first command writes `outputs/evaluation/mri/summary.json` and per-subject tables. Compare its `methods.srresnet_mri_2d` entry with `submission/results/mri/srresnet_2d/summary.json`. The second writes `outputs/evaluation/mri/deployed/deployed_summary.json`. Compare with the corresponding file under `submission/results/mri/deployed/`. To evaluate your own training run, replace both checkpoint arguments with `outputs/runs/srresnet_mri/single_image_v1/best.pt`.
+The first command writes `outputs/evaluation/mri/summary.json` and per-subject tables. Compare its `methods.srresnet_mri_2d` entry with `submission/results/mri/srresnet_2d/summary.json` and its `methods.srgan_mri_2d` entry with `submission/results/mri/srgan_2d/summary.json`. The second writes `outputs/evaluation/mri/deployed/deployed_summary.json`. Compare with the corresponding file under `submission/results/mri/deployed/`. To evaluate your own training runs, pass the selected checkpoints with `--srresnet-mri` and `--srgan-mri`.
 
 Run `python tools/render_mri_figures.py` after preparation to regenerate the report figures, slide crops and `submission/results/mri/crop_metrics.json` with the packaged models. The figure script uses CPU FP32. The main offline evaluator uses BF16 on CUDA for MRI and FP32 on CPU. See [evaluation details](docs/EVALUATION.md), [report build](submission/report/README.md) and [slide build](submission/slides/README_BEAMER.md).
 

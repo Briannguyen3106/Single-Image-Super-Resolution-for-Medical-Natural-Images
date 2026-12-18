@@ -9,6 +9,8 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.nn.utils import spectral_norm
+from torchvision.models import VGG19_Weights, vgg19
 
 from local_sr.model_arch import MSRResNetMRI
 
@@ -55,6 +57,93 @@ class ModelEMA:
 
     def load_state_dict(self, state: dict[str, torch.Tensor]) -> None:
         self.ema.load_state_dict(state, strict=True)
+
+
+class UNetDiscriminatorSN(nn.Module):
+    """Real-ESRGAN U-Net discriminator with spectral normalization (BasicSR), adapted to MRI."""
+
+    def __init__(self, num_in_ch: int = 1, num_feat: int = 64, skip_connection: bool = True) -> None:
+        super().__init__()
+        self.skip_connection = skip_connection
+        self.conv0 = nn.Conv2d(num_in_ch, num_feat, 3, 1, 1)
+        self.conv1 = spectral_norm(nn.Conv2d(num_feat, num_feat * 2, 4, 2, 1, bias=False))
+        self.conv2 = spectral_norm(nn.Conv2d(num_feat * 2, num_feat * 4, 4, 2, 1, bias=False))
+        self.conv3 = spectral_norm(nn.Conv2d(num_feat * 4, num_feat * 8, 4, 2, 1, bias=False))
+        self.conv4 = spectral_norm(nn.Conv2d(num_feat * 8, num_feat * 4, 3, 1, 1, bias=False))
+        self.conv5 = spectral_norm(nn.Conv2d(num_feat * 4, num_feat * 2, 3, 1, 1, bias=False))
+        self.conv6 = spectral_norm(nn.Conv2d(num_feat * 2, num_feat, 3, 1, 1, bias=False))
+        self.conv7 = spectral_norm(nn.Conv2d(num_feat, num_feat, 3, 1, 1, bias=False))
+        self.conv8 = spectral_norm(nn.Conv2d(num_feat, num_feat, 3, 1, 1, bias=False))
+        self.conv9 = nn.Conv2d(num_feat, 1, 3, 1, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x0 = F.leaky_relu(self.conv0(x), 0.2, inplace=True)
+        x1 = F.leaky_relu(self.conv1(x0), 0.2, inplace=True)
+        x2 = F.leaky_relu(self.conv2(x1), 0.2, inplace=True)
+        x3 = F.leaky_relu(self.conv3(x2), 0.2, inplace=True)
+        x3 = F.interpolate(x3, scale_factor=2, mode="bilinear", align_corners=False)
+        x4 = F.leaky_relu(self.conv4(x3), 0.2, inplace=True)
+        if self.skip_connection:
+            x4 = x4 + x2
+        x4 = F.interpolate(x4, scale_factor=2, mode="bilinear", align_corners=False)
+        x5 = F.leaky_relu(self.conv5(x4), 0.2, inplace=True)
+        if self.skip_connection:
+            x5 = x5 + x1
+        x5 = F.interpolate(x5, scale_factor=2, mode="bilinear", align_corners=False)
+        x6 = F.leaky_relu(self.conv6(x5), 0.2, inplace=True)
+        if self.skip_connection:
+            x6 = x6 + x0
+        out = F.leaky_relu(self.conv7(x6), 0.2, inplace=True)
+        out = F.leaky_relu(self.conv8(out), 0.2, inplace=True)
+        return self.conv9(out)
+
+
+class ShallowVGG19Perceptual(nn.Module):
+    """Frozen local VGG19 feature loss (conv2_2 + conv3_4) used by the MRI SRGAN recipe."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        features = vgg19(weights=VGG19_Weights.IMAGENET1K_V1).features
+        self.block_2_2 = features[:8]
+        self.block_3_4 = features[8:17]
+        for p in self.parameters():
+            p.requires_grad_(False)
+        self.eval()
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def _norm3(self, x: torch.Tensor) -> torch.Tensor:
+        if x.shape[1] == 1:
+            x = x.repeat(1, 3, 1, 1)
+        return (x - self.mean) / self.std
+
+    def forward(self, sr: torch.Tensor, hr: torch.Tensor) -> torch.Tensor:
+        with torch.amp.autocast("cuda", enabled=False):
+            sr_n = self._norm3(sr.float().clamp(0.0, 1.0))
+            hr_n = self._norm3(hr.float().clamp(0.0, 1.0))
+            f2_sr = self.block_2_2(sr_n)
+            f3_sr = self.block_3_4(f2_sr)
+            with torch.no_grad():
+                f2_hr = self.block_2_2(hr_n)
+                f3_hr = self.block_3_4(f2_hr)
+            return 0.5 * F.l1_loss(f2_sr.float(), f2_hr.float()) + 0.5 * F.l1_loss(f3_sr.float(), f3_hr.float())
+
+
+class DISTSPerceptualLoss(nn.Module):
+    """Differentiable DISTS perceptual loss wrapper for 1-channel MRI."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        import piq
+        self.dists = piq.DISTS().eval()
+        for p in self.dists.parameters():
+            p.requires_grad_(False)
+
+    def forward(self, sr: torch.Tensor, hr: torch.Tensor) -> torch.Tensor:
+        with torch.amp.autocast("cuda", enabled=False):
+            sr3 = sr.float().clamp(0.0, 1.0).repeat(1, 3, 1, 1)
+            hr3 = hr.float().clamp(0.0, 1.0).repeat(1, 3, 1, 1)
+            return self.dists(sr3, hr3)
 
 
 def charbonnier_fft_ssim_loss(

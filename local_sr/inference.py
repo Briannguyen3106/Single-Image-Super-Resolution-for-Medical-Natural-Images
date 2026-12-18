@@ -48,6 +48,15 @@ MODEL_SPECS = {
         "run_id": "mri_srresnet_bicubic_2d_v1",
         "mri_2d": True,
     },
+    "srgan_mri_2d": {
+        "label": "SRGAN-MRI 2D",
+        "checkpoint": MODELS_DIR / "srgan_mri_2d.pt",
+        "step": 15000,
+        "kind": "mri_srgan2d_ixi_t1_v1_inference",
+        "config_kind": "mri_srgan2d_ixi_t1_v1",
+        "run_id": "mri_srgan_bicubic_2d_v1",
+        "mri_2d": True,
+    },
 }
 
 
@@ -72,7 +81,7 @@ class SRRunner:
             for key, value in expected.items():
                 if config[key] != value:
                     raise RuntimeError(f"Checkpoint config mismatch for {spec['label']}.")
-            if checkpoint["step"] != spec["step"]:
+            if spec["step"] is not None and checkpoint["step"] != spec["step"]:
                 raise RuntimeError(f"Checkpoint step mismatch for {spec['label']}.")
             model = MSRResNetMRI(num_in_ch=1, num_out_ch=1, num_feat=64, num_block=16, upscale=4)
         else:
