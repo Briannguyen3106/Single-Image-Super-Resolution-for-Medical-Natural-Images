@@ -617,7 +617,7 @@
     },
     {
       "path": "submission/results/web/service_latency.json",
-      "sha256": "9e8e4878b99f4048fe2cc9f24a7de07121025efcca0c3e67b40b87601eb37414"
+      "sha256": "b59d38979c57ba86a1080814cdc56cddd158111da4f412c8028af2c83ae0da09"
     },
     {
       "path": "submission/results/web/service_latency_all_models.json",

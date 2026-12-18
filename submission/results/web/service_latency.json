@@ -28,9 +28,9 @@
       "samples": [
         {
           "warmup": true,
-          "runner_ms": 114.0,
-          "upload_to_status_ready_ms": 247.12261598324403,
-          "upload_to_png_download_ms": 249.71402896335348,
+          "runner_ms": 23.0,
+          "upload_to_status_ready_ms": 153.42276899991703,
+          "upload_to_png_download_ms": 155.54777099987405,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -38,9 +38,9 @@
         },
         {
           "warmup": true,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 146.30266197491437,
-          "upload_to_png_download_ms": 150.24668094702065,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.38107099936315,
+          "upload_to_png_download_ms": 145.12291699975322,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -48,9 +48,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 151.99831797508523,
-          "upload_to_png_download_ms": 156.41372499521822,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.59785499962163,
+          "upload_to_png_download_ms": 144.68776699959562,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -58,9 +58,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.934503023047,
-          "upload_to_png_download_ms": 148.64335401216522,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.14109599995572,
+          "upload_to_png_download_ms": 143.30362399959995,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -68,9 +68,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 146.59950701752678,
-          "upload_to_png_download_ms": 149.42896604770795,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.31732399982866,
+          "upload_to_png_download_ms": 143.44178000010288,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -78,9 +78,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 13.0,
-          "upload_to_status_ready_ms": 142.6505900453776,
-          "upload_to_png_download_ms": 145.30740299960598,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.55516600021656,
+          "upload_to_png_download_ms": 143.64108100016892,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -88,9 +88,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 148.95016001537442,
-          "upload_to_png_download_ms": 151.82019100757316,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 142.38012400073785,
+          "upload_to_png_download_ms": 144.48423600060778,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -98,9 +98,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 144.46879096794873,
-          "upload_to_png_download_ms": 147.22009300021455,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.19449999998324,
+          "upload_to_png_download_ms": 143.38499399946159,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -108,9 +108,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 10.0,
-          "upload_to_status_ready_ms": 143.10553995892406,
-          "upload_to_png_download_ms": 145.59324097353965,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.3886710006409,
+          "upload_to_png_download_ms": 143.5438160006015,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -118,9 +118,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.57781602302566,
-          "upload_to_png_download_ms": 146.69154601870105,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.83015699927637,
+          "upload_to_png_download_ms": 144.78675499958626,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -128,9 +128,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 12.0,
-          "upload_to_status_ready_ms": 143.98213801905513,
-          "upload_to_png_download_ms": 146.6825870447792,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.2247539992677,
+          "upload_to_png_download_ms": 143.4326519993192,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -138,9 +138,9 @@
         },
         {
           "warmup": false,
-          "runner_ms": 11.0,
-          "upload_to_status_ready_ms": 149.34712805552408,
-          "upload_to_png_download_ms": 153.25717604719102,
+          "runner_ms": 7.0,
+          "upload_to_status_ready_ms": 141.2931019995085,
+          "upload_to_png_download_ms": 143.4119709992956,
           "png_bytes": 515394,
           "device": "cuda",
           "checkpoint_step": 50000,
@@ -148,22 +148,22 @@
         }
       ],
       "median": {
-        "runner_ms": 12.0,
-        "upload_to_status_ready_ms": 144.22546449350193,
-        "upload_to_png_download_ms": 147.93172350618988
+        "runner_ms": 7.0,
+        "upload_to_status_ready_ms": 141.35299750023478,
+        "upload_to_png_download_ms": 143.4927980003522
       },
       "range": {
         "runner_ms": [
-          10.0,
-          13.0
+          7.0,
+          7.0
         ],
         "upload_to_status_ready_ms": [
-          142.6505900453776,
-          151.99831797508523
+          141.14109599995572,
+          142.59785499962163
         ],
         "upload_to_png_download_ms": [
-          145.30740299960598,
-          156.41372499521822
+          143.30362399959995,
+          144.78675499958626
         ]
       }
     }

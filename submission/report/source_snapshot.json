@@ -1,6 +1,6 @@
 {
-  "base_git_revision": "51d6e9d29011147d24e891536e0451625ed6f95a",
-  "content_sha256": "56abd272bb0370056ed24ac76573b5a636f82d335ea67eab5f8aec31e277c58b",
+  "base_git_revision": "e3d446e7bc860fad9718b95806971dea6c5a5a04",
+  "content_sha256": "cc1e67ab36c2ccfbd0c331cf23ba784eca7b5dc9f58facb21a54513696072400",
   "files": {
     "README.md": "3fbfbcad88d8ed46fdd265351f3872507b47e7c03e6e70640dd2341931fab239",
     "data/splits/div2k_750_50_seed42.json": "6b143c06fd5d383aa2c2288753a68fb06c7569ad3a40474ab6c36ee87c908b48",
@@ -41,7 +41,7 @@
     "submission/report/build.ps1": "051316abb8607ab35aa31ec66ff196dbcc0b0587872dfbf11ac0357c26734e2a",
     "submission/report/check_report.py": "800a07a340db77420cb9d4835a656ce861d34e5584ef118439caca259ac7fb46",
     "submission/report/draw_domain_architectures.py": "ce666ee5646835e18c0ab140c5c575ee6e308b78138e3b030cea6877e9778347",
-    "submission/report/evidence_manifest.json": "00be66dbd4f3af4f283894e4485a6e3484b0f635d87b7fd24f727e760dccfa4f",
+    "submission/report/evidence_manifest.json": "1ee97a114506ef1caa813ca8ed7620ef40bdff597ea0bf234cc1265e2c164be9",
     "submission/report/figures/application_example.png": "c4d30823bd9a8849ad3f495735b5f665e698f9eb062d3bfdfa212ab31a065322",
     "submission/report/figures/application_pipeline.pdf": "269f8dc6b01fff5ac448eed956cbd5b20e4f4dd63a6eb4d6ed99c5a2deae1805",
     "submission/report/figures/baseline_crops.png": "bf5e7d278016987dabd6295720d7ae7858a14f3c1bda4ce98c1a8da6e23644ff",
@@ -201,7 +201,7 @@
     "submission/results/web/mri_report_demo.json": "4399f0890e58f1798121cb012cc08f6fe419799435cc1ae0763c1cbacf9d2c85",
     "submission/results/web/packaged_demo.json": "ce53e78e0c0ac9f48c4ae730102ff4249e720eb873144d78abf3ed36c5bc599a",
     "submission/results/web/report_demo.json": "b1f6f508e745ff27ed4cd284ec615b3e1a97eceeb617b6bd31dc54835227524a",
-    "submission/results/web/service_latency.json": "9e8e4878b99f4048fe2cc9f24a7de07121025efcca0c3e67b40b87601eb37414",
+    "submission/results/web/service_latency.json": "b59d38979c57ba86a1080814cdc56cddd158111da4f412c8028af2c83ae0da09",
     "submission/results/web/service_latency_all_models.json": "976a2f4d1c9bc1ddad61cb19239b61ae53070b4477afacbaa737762553b22501",
     "tests/test_evaluate_project.py": "ab162b6c15db7387be416e8e6bd7579445ad10370030b27549c8f26c449e91a4",
     "tests/test_face_validation.py": "87ef1c8ba418270df03b3327cc649053f516d1aec2b5ae2f70b92862ca688291",
