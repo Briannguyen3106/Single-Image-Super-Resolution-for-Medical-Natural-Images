@@ -420,6 +420,10 @@
       "sha256": "e88f130c22294f4e617ed4cc8822bd511c1a534dd9d79d46dc5b36d38166f0f8"
     },
     {
+      "path": "submission/results/mri/cpu_runner_srgan.json",
+      "sha256": "380a128a5b323113898292a99609908884e0c3120841c65a61fae281dfe0052a"
+    },
+    {
       "path": "submission/results/mri/crop_metrics.json",
       "sha256": "50d9c512fb7116f582e18faad1aa40ce1878737292184ee3a65c7af87674c4c8"
     },
