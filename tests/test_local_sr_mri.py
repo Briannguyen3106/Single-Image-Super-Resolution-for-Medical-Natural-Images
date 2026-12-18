@@ -125,7 +125,7 @@ class LocalSRMRITests(unittest.TestCase):
                 # 4. Run the MRI 2D model via API on a small slice
                 img = Image.new("RGB", (12, 10), (120, 120, 120))
                 resp = client.post(
-                    "/api/jobs?methods=srresnet_mri_2d",
+                    "/api/jobs?methods=srresnet_mri_2d&methods=srgan_mri_2d",
                     content=_png_bytes(img),
                     headers={"content-type": "application/octet-stream"},
                 )
@@ -140,7 +140,7 @@ class LocalSRMRITests(unittest.TestCase):
                     time.sleep(0.02)
                 self.assertIsNotNone(job)
                 self.assertEqual(job["status"], "done", job)
-                self.assertEqual([r["method"] for r in job["results"]], ["srresnet_mri_2d"])
+                self.assertEqual([r["method"] for r in job["results"]], ["srresnet_mri_2d", "srgan_mri_2d"])
                 for r in job["results"]:
                     self.assertEqual((r["width"], r["height"]), (48, 40))
                     self.assertIsNotNone(r["checkpoint_step"])
@@ -154,6 +154,7 @@ class LocalSRMRITests(unittest.TestCase):
                 app.state.jobs.executor.submit(lambda: None).result(timeout=5)
                 meta = json.loads((self.root / "jobs" / job_id / "metadata.json").read_text("utf-8"))
                 self.assertEqual(meta["provenance"]["models"]["srresnet_mri_2d"]["checkpoint_step"], 60000)
+                self.assertEqual(meta["provenance"]["models"]["srgan_mri_2d"]["checkpoint_step"], 15000)
 
 if __name__ == "__main__":
     unittest.main()

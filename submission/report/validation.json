@@ -44,7 +44,7 @@
     "SRGAN",
     "Face50k"
   ],
-  "source_snapshot_sha256": "cc1e67ab36c2ccfbd0c331cf23ba784eca7b5dc9f58facb21a54513696072400",
+  "source_snapshot_sha256": "4007398ad31eef1e9b21583471e9bb95c2b0179c06469a5c101cb32645bab780",
   "mri_deployed_slices_verified": 7059,
   "mri_offline_site_rows_verified": 15,
   "pdf_checked": true,

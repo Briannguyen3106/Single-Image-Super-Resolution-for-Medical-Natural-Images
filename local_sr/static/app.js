@@ -65,7 +65,7 @@ function setDomain(domain) {
     if (!visible) input.checked = false;
   });
   if (domain === "mri") {
-    $("domain-note").textContent = "MRI T1 não · SRResNet-MRI (1 lát cắt). Ảnh được chuyển sang mức xám và phóng lớn ×4.";
+    $("domain-note").textContent = "MRI T1 não · SRResNet-MRI (mặc định) và SRGAN-MRI. Ảnh được chuyển sang mức xám và phóng lớn ×4.";
     $("sample-note").textContent = "IXI019 lát cắt giữa não (tập test) · 64 × 64 → 256 × 256 px kèm HR gốc";
     const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri_2d"]:not(:disabled)');
     document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
@@ -192,7 +192,7 @@ function render(items) {
     tag.textContent = item.method === "input" ? "Đầu vào · cùng vùng nhìn ×4"
       : item.method === "hr" ? `${item.dataset === "train" || item.dataset === "valid" ? "DIV2K " + item.dataset : item.dataset} · ${item.image_id}`
       : item.method === "srgan" && item.checkpoint_step ? `BEST ${item.checkpoint_step / 1000}K · ×4`
-      : item.method === "srresnet_mri_2d" || item.method === "srgan_mri_2d" ? "IXI T1 MRI · 2D · ×4"
+      : item.method === "srresnet_mri_2d" || item.method === "srgan_mri_2d" ? "IXI T1 MRI · ×4"
       : "KẾT QUẢ ×4";
     if (item.method === "srgan_face50k") tag.textContent = "FINE-TUNE MẶT · BEST 50K · ×4";
     header.append(title, tag);

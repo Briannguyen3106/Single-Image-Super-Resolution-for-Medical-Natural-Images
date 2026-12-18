@@ -121,7 +121,7 @@
     },
     {
       "path": "local_sr/static/app.js",
-      "sha256": "474b91592ff4ab3012024747a10acb16a3f50c5b73f034e6460b8f811240e719"
+      "sha256": "923fdaad7f9712a809e5c8173270d3708cf60415d8a1e5e839033899a58aa345"
     },
     {
       "path": "local_sr/static/assets/div2k_0518_crop.png",
@@ -149,7 +149,7 @@
     },
     {
       "path": "local_sr/static/index.html",
-      "sha256": "b1bc813e3593ce5702ef425860ccfcc301b63fe4cbf27ffde7ee01aaab047acd"
+      "sha256": "639972d43d54464f3b545972428e9d5b3d06ded4e117e470d6050c8dfa7a6930"
     },
     {
       "path": "local_sr/static/style.css",
