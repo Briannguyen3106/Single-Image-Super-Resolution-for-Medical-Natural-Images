@@ -7,7 +7,7 @@ This repo contains code and curated results for the report: **×4 SR** for natur
 
 - **Natural RGB (`DIV2K`)**: SRResNet (L1 baseline) and SRGAN (perceptual/adversarial) with the same Modified SRResNet generator (no BN, 64 feat, 16 residual blocks, ×4, ~1.52M params).
 - **Face adaptation (`FFHQ128`)**: SRGAN-Face fine-tuned from SRGAN with frozen FAN68 landmark heatmap guidance + L1 + VGG perceptual loss + frozen-SRGAN natural-image retention; evaluated with an independent WFLW 98-point landmark model.
-- **Brain MRI (`IXI T1`)**: single-slice 2D MSRResNetMRI (×4) with SRResNet-MRI (Charbonnier + FFT + SSIM) and SRGAN-MRI (ShallowVGG19 + UNetDiscriminatorSN Stage II).
+- **Brain MRI (`IXI T1`)**: MSRResNetMRI (×4) with SRResNet-MRI (Charbonnier + FFT + SSIM) and SRGAN-MRI (ShallowVGG19 + UNetDiscriminatorSN Stage II).
 - **Local demo**: FastAPI workbench (`local_sr/`) with Natural and MRI tabs.
 - **Curated experiment outputs**: `submission/results/`.
 
@@ -61,7 +61,7 @@ python -m local_sr
 Open http://127.0.0.1:8765 (Windows: `start_local_web.cmd`).
 
 - **Natural tab**: SRGAN-Face default; can compare SRResNet/SRGAN/Bicubic. Accepts PNG/JPEG, exports ×4 PNG.
-- **MRI tab**: SRResNet-MRI 2D (default) and SRGAN-MRI 2D, single-slice input (see `docs/EVALUATION.md` §3). The uploaded slice is converted to luminance and passed as one channel, then exported as ×4 RGB PNG.
+- **MRI tab**: SRResNet-MRI (default) and SRGAN-MRI, grayscale MRI input (see `docs/EVALUATION.md` §3). The uploaded slice is converted to luminance and passed as one channel, then exported as ×4 RGB PNG.
 - No HR reference is required; if a matching DIV2K/IXI sample reference is known, the UI can show it.
 
 ## 4) Data preparation
@@ -176,7 +176,7 @@ Controlled ablation/evaluation (report protocol):
 python tools/run_face_ablation.py --data-root data
 ```
 
-### 5.4 MRI SR (IXI T1, 2D single slice)
+### 5.4 MRI SR (IXI T1)
 
 The packaged/report MRI checkpoint was produced with bicubic degradation (`mri_srresnet_bicubic_2d_v1`). Use the same degradation for report-matching runs:
 
@@ -190,7 +190,7 @@ python -m training.mri_sr.train_srresnet \
 
 MRI training uses BF16 AMP, EMA 0.999, deterministic/cuDNN settings as configured in code.
 
-Stage II SRGAN-MRI starts from the 2D SRResNet-MRI checkpoint and uses ShallowVGG19 + UNetDiscriminatorSN:
+Stage II SRGAN-MRI starts from the SRResNet-MRI checkpoint and uses ShallowVGG19 + UNetDiscriminatorSN:
 
 ```bash
 python -m training.mri_sr.train_srgan \
@@ -211,7 +211,7 @@ python tools/evaluate_project.py --task quality --data-root data/DIV2K --output 
 
 Use a fresh output directory for each quality run. The collect task checks saved validation records without running inference. Curated report results are in `submission/results/evaluation/` (e.g. `quality_summary.json`, `rigorous_benchmark_rtx4090.json`).
 
-### MRI evaluation (IXI test, single-slice 2D)
+### MRI evaluation (IXI test)
 
 ```bash
 python -m training.mri_sr.evaluate_mri --srresnet-mri models/srresnet_mri_2d.pt --srgan-mri models/srgan_mri_2d.pt

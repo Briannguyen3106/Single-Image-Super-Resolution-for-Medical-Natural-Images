@@ -65,7 +65,7 @@ function setDomain(domain) {
     if (!visible) input.checked = false;
   });
   if (domain === "mri") {
-    $("domain-note").textContent = "MRI T1 não · SRResNet-MRI 2D (1 lát cắt). Ảnh được chuyển sang mức xám và phóng lớn ×4.";
+    $("domain-note").textContent = "MRI T1 não · SRResNet-MRI (1 lát cắt). Ảnh được chuyển sang mức xám và phóng lớn ×4.";
     $("sample-note").textContent = "IXI019 lát cắt giữa não (tập test) · 64 × 64 → 256 × 256 px kèm HR gốc";
     const mriRes = document.querySelector('input[name="methods"][value="srresnet_mri_2d"]:not(:disabled)');
     document.querySelectorAll('input[name="methods"]').forEach(input => { input.checked = false; });
@@ -180,7 +180,7 @@ function render(items) {
   const LABELS = {
     input: "Ảnh đầu vào", hr: "HR tham chiếu", srresnet: "SRResNet",
     srgan: "SRGAN", srgan_face50k: "SRGAN-Face",
-    srresnet_mri_2d: "SRResNet-MRI 2D", srgan_mri_2d: "SRGAN-MRI 2D", bicubic: "Bicubic"
+    srresnet_mri_2d: "SRResNet-MRI", srgan_mri_2d: "SRGAN-MRI", bicubic: "Bicubic"
   };
   for (const item of items) {
     const card = document.createElement("article");

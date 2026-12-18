@@ -226,7 +226,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 > Giai đoạn hai bắt đầu từ generator SRResNet-MRI đã chọn. Mô hình thêm discriminator U-Net chuẩn hóa phổ, loss đặc trưng VGG19 nông, loss tần số và thành phần đối kháng nhỏ. Discriminator dẫn dắt texture, còn các loss tái tạo giữ cấu trúc. Nhóm huấn luyện 25.000 bước cập nhật, chọn bước có DISTS validation thấp nhất kèm điều kiện SSIM, và triển khai bước 15.000.
 
-*Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator 2D, khác objective.
+*Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator ảnh đơn, khác objective.
 
 ### Slide 16 — IXI Quantitative Results
 

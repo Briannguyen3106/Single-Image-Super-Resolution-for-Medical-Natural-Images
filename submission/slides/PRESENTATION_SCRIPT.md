@@ -224,7 +224,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 
 > A second stage starts from the selected SRResNet-MRI generator. It adds a spectral-normalized U-Net discriminator, a shallow VGG19 feature loss, a frequency loss and a small adversarial term. The discriminator guides texture while the reconstruction losses keep structure. We train for twenty-five thousand updates, select the step with the lowest validation DISTS under an SSIM guardrail, and deploy step fifteen thousand.
 
-*Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator 2D, khác objective.
+*Thao tác:* chỉ flow Stage II; nhấn mạnh cùng generator ảnh đơn, khác objective.
 
 ### Slide 16 — IXI Quantitative Results
 
@@ -260,7 +260,7 @@ Nếu cả bốn thành viên cùng trình bày, có thể chia theo mạch: ng�
 - Nếu muốn hiện HR bên cạnh, chuẩn bị cặp HR phù hợp cho ảnh upload. Không tự nhận một ảnh HR khác là ground truth.
 - Mở sẵn tab web, file PDF và ảnh demo, ghi nhớ cách chuyển nhanh. Chuẩn bị một video capture hoặc ảnh kết quả chạy thật làm phương án dự phòng; video chưa được cung cấp trong deck.
 - Nếu một lần chạy chậm trên 10 giây, chuyển sang ảnh/sample đã chạy sẵn hoặc ảnh chụp slide 18, không để mất toàn bộ thời lượng demo.
-- B4 ghi median API 143,5 ms cho SRGAN-Face trên RTX 4090, và 25,69 ms cho MRI 2D (64×64). MRI runner CPU đo riêng 158,19 ms.
+- B4 ghi median API 143,5 ms cho SRGAN-Face trên RTX 4090, và 25,69 ms cho MRI (64×64). MRI runner CPU đo riêng 158,19 ms.
 
 ### Slide 19 — Conclusion
 
@@ -298,7 +298,7 @@ Không tính B1–B4 vào 19:40. Phần này để cả team thống nhất câu
 | B1 | Why do IXI sites differ? | The site groups differ in size and acquisition. The smallest has eight subjects, so the comparison is descriptive. |
 | B2 | Does heatmap loss explain the entire NME reduction? | No. At 20k, NME is 0.01921 without heatmap loss and 0.01862 with it, but the runs also differ in forward precision. The 40.1% reduction represents the full 50k adaptation relative to the original SRGAN. |
 | B3 | Does face adaptation reduce performance on general natural images? | On DIV2K, PSNR rises from 26.74 to 27.26 and SSIM from 0.749 to 0.767, while LPIPS increases from 0.125 to 0.136. General super-resolution capability is retained, with a different fidelity-perception trade-off. |
-| B4 | How fast is inference? | On an RTX 4090 (Linux), SRGAN-Face took 143.5 ms median over ten warm local API requests; the 64×64 MRI 2D workload took 25.69 ms. The MRI CPU runner took 158.19 ms median over 30 single-thread CPU calls without HTTP. |
+| B4 | How fast is inference? | On an RTX 4090 (Linux), SRGAN-Face took 143.5 ms median over ten warm local API requests; the 64×64 MRI workload took 25.69 ms. The MRI CPU runner took 158.19 ms median over 30 single-thread CPU calls without HTTP. |
 
 **Các điểm cần nắm để giải thích thêm:**
 

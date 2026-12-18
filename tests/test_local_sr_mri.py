@@ -1,4 +1,4 @@
-"""Tests for Brain MRI single-slice 2D support and security headers in the local_sr web workbench."""
+"""Tests for Brain MRI single-image support and security headers in the local_sr web workbench."""
 from __future__ import annotations
 
 from io import BytesIO

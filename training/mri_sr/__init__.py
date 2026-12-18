@@ -1,1 +1,1 @@
-"""Standalone single-slice 2D IXI T1 x4 Brain MRI Super-Resolution pipeline."""
+"""Standalone single-image IXI T1 x4 Brain MRI Super-Resolution pipeline."""

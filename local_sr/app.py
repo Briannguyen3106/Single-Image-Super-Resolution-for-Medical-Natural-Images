@@ -222,7 +222,7 @@ class JobStore:
         finally:
             metadata = self.get(job_id)
             metadata["provenance"] = {
-                "architecture": "Modified SRResNet / MSRResNet MRI single-slice noBN, 64 features, 16 blocks, x4",
+                "architecture": "Modified SRResNet / MSRResNet MRI noBN, 64 features, 16 blocks, x4",
                 "models": {method: {"label": MODEL_SPECS[method]["label"],
                            "checkpoint": _checkpoint_display_path(MODEL_SPECS[method]["checkpoint"]),
                            "checkpoint_step": MODEL_SPECS[method]["step"],

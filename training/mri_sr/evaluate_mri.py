@@ -187,7 +187,7 @@ def main() -> None:
     parser.add_argument("--srresnet-div2k", type=Path, default=Path("models/srresnet_best995k.pt"))
     parser.add_argument("--srgan-div2k", type=Path, default=Path("models/srgan_best145k.pt"))
     parser.add_argument("--srresnet-mri", type=Path, default=Path("models/srresnet_mri_2d.pt"))
-    parser.add_argument("--srgan-mri", type=Path, default=None, help="Stage II 2D SRGAN-MRI inference checkpoint")
+    parser.add_argument("--srgan-mri", type=Path, default=None, help="Stage II SRGAN-MRI inference checkpoint")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -233,7 +233,7 @@ def main() -> None:
         predictors.append(
             (
                 "srresnet_mri_2d",
-                "SRResNet-MRI (2D)",
+                "SRResNet-MRI",
                 ds,
                 lambda lr_b, m=m_mri_res: infer_float_batch(m, lr_b, scale=4, use_bf16=True),
                 {"checkpoint": str(args.srresnet_mri), "step": ck_res.get("step"), "degradation": args.degradation},
@@ -247,7 +247,7 @@ def main() -> None:
         predictors.append(
             (
                 "srgan_mri_2d",
-                "SRGAN-MRI (2D)",
+                "SRGAN-MRI",
                 ds,
                 lambda lr_b, m=m_mri_gan: infer_float_batch(m, lr_b, scale=4, use_bf16=True),
                 {"checkpoint": str(args.srgan_mri), "step": ck_gan.get("step"), "degradation": args.degradation},

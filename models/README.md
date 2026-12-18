@@ -7,7 +7,7 @@ These are the packaged inference checkpoints used by the web application and the
 | `srresnet_best995k.pt` | SRResNet baseline trained on DIV2K |
 | `srgan_best145k.pt` | SRGAN baseline trained on DIV2K |
 | `srgan_face50k.pt` | SRGAN-Face; default natural web model, 50k face adaptation |
-| `srresnet_mri_2d.pt` | SRResNet-MRI 2D; default MRI web model for single-slice uploads, 60k |
-| `srgan_mri_2d.pt` | SRGAN-MRI 2D; optional MRI feature-similarity model, Stage II from SRResNet-MRI 2D |
+| `srresnet_mri_2d.pt` | SRResNet-MRI; default MRI web model, 60k |
+| `srgan_mri_2d.pt` | SRGAN-MRI; optional MRI feature-similarity model, Stage II from SRResNet-MRI |
 
 The generator implementation is adapted from BasicSR at the commit documented in the source; see [BasicSR license](../LICENSES/BasicSR.txt). Dataset, pretrained feature-network and other third-party terms remain with their respective sources. This repository does not assert ownership of third-party datasets.

@@ -8,4 +8,4 @@ Use the built-in IXI019 sample for the demo. The offline table uses normalized i
 
 To refresh MRI figures, run `python tools/render_mri_figures.py` from the repository root after preparing IXI. The figure script uses the packaged checkpoint, paired HDF5 images, built-in sample and saved validation history.
 
-Use [presenter mode](README.md) for the bilingual speaker notes. The 2.37 s screenshot comes from a separate interactive run. The controlled RTX 4090 (Linux) service benchmark includes HTTP upload, polling and PNG download for the natural models and the single-slice MRI model.
+Use [presenter mode](README.md) for the bilingual speaker notes. The 2.37 s screenshot comes from a separate interactive run. The controlled RTX 4090 (Linux) service benchmark includes HTTP upload, polling and PNG download for the natural models and the MRI models.

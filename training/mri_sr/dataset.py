@@ -1,4 +1,4 @@
-"""PyTorch datasets for single-slice 2D IXI T1 MRI Super-Resolution (train patch + full-slice eval)."""
+"""PyTorch datasets for single-image 2D IXI T1 MRI Super-Resolution (train patch + full-slice eval)."""
 from __future__ import annotations
 
 import hashlib
@@ -15,7 +15,7 @@ def _u16_to_f32(arr: np.ndarray) -> np.ndarray:
 
 
 class MRITrainDataset(Dataset):
-    """Patient-balanced, foreground-aware single-slice patch sampler backed by uint16 HDF5.
+    """Patient-balanced, foreground-aware single-image patch sampler backed by uint16 HDF5.
 
     Returns dict with:
       lr: float32 [1, lr_patch, lr_patch] (slice z)

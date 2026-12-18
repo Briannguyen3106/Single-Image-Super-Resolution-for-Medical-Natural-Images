@@ -1,7 +1,7 @@
-"""Stage 2 MRI Perceptual/GAN Training: 2D single-slice MSRResNet-MRI + UNetDiscriminatorSN (BF16, EMA).
+"""Stage 2 MRI Perceptual/GAN Training: 2D MSRResNet-MRI + UNetDiscriminatorSN (BF16, EMA).
 
 Adapted from the 2.5D MRI SRGAN recipe (ShallowVGG19 + UNetDiscriminatorSN) to the
-single-slice 2D pipeline: G is MSRResNetMRI (1->1 ch), initialized from the 2D
+single-image 2D pipeline: G is MSRResNetMRI (1->1 ch), initialized from the 2D
 SRResNet-MRI inference checkpoint. Keeps Charbonnier + 2D FFT anchor active.
 """
 from __future__ import annotations

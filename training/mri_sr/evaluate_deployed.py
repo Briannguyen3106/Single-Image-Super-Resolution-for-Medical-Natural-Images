@@ -1,4 +1,4 @@
-"""Full IXI test comparison for the deployed single-slice 2D MRI model.
+"""Full IXI test comparison for the deployed MRI model.
 
 Run from the repository root (no training). Requires the prepared IXI HDF5 and
 the matched 2D checkpoint.
@@ -76,7 +76,7 @@ def main():
         _write_csv(args.out_dir / f"{name}_per_subject.csv", r["per_subject"])
 
     report = {
-        "protocol": "Same 60 IXI held-out subjects, 7059 Bicubic LR slices, subject-macro aggregation. FP32, inputs and predictions quantized to uint8-equivalent values to model grayscale PNG uploads/exports; HR stays original normalized reference. Bicubic uses the evaluation pipeline, not the Pillow web baseline. This is batched offline evaluation of the deployed single-slice input, not exact HTTP output or latency.",
+        "protocol": "Same 60 IXI held-out subjects, 7059 Bicubic LR slices, subject-macro aggregation. FP32, inputs and predictions quantized to uint8-equivalent values to model grayscale PNG uploads/exports; HR stays original normalized reference. Bicubic uses the evaluation pipeline, not the Pillow web baseline. This is batched offline evaluation of the deployed image input, not exact HTTP output or latency.",
         "checkpoint": ckpt,
         "device": str(device),
         "results": {
@@ -111,7 +111,7 @@ def render_examples(ds, predictors, device, out_dir):
         panels = [
             ("HR", hr, 0, 1),
             (f"Bicubic\nPSNR {psnr_pair(hr, bic):.2f} dB", bic, 0, 1),
-            (f"SRResNet-MRI 2D\nPSNR {psnr_pair(hr, sr):.2f} dB", sr, 0, 1),
+            (f"SRResNet-MRI\nPSNR {psnr_pair(hr, sr):.2f} dB", sr, 0, 1),
             ("|2D - HR|", np.abs(sr - hr), 0, 0.2),
         ]
         for ax, (title, img, vmin, vmax) in zip(axes[row], panels):

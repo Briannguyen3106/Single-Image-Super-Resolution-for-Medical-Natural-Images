@@ -19,7 +19,7 @@ The browser combines the natural-image and MRI workflows in one local \(\times4\
 \label{fig:mri_application}
 \end{figure}
 
-The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers SRResNet-MRI (2D, default) and SRGAN-MRI. Users can select one or multiple methods and use built-in samples in either tab. For a single-slice MRI upload, the server converts the input to luminance and the 2D generator uses that single channel directly. It exports an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
+The two branches share an upload, preview, and download workflow. The web application uses FastAPI and a single inference worker. It validates the uploaded image, enforces security headers (strict CSP, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), handles orientation and RGB conversion, loads each selected generator on demand, and runs on CUDA when available or CPU otherwise. The Natural RGB tab offers SRResNet, SRGAN, \Gface\ (default), and Bicubic. The Brain MRI tab offers SRResNet-MRI (default) and SRGAN-MRI. Users can select one or multiple methods and use built-in samples in either tab. For an MRI upload, the server converts the input to luminance and the MRI generator uses that single channel directly. It exports an RGB PNG. Each checkpoint is identified by method key, step, run ID, and SHA256. The selected generator produces the final SR image directly.
 
 For large images, inference is divided into LR tiles (core 192, halo 48) so only each tile's core output is written into the CPU buffer, bounding peak GPU activation memory while preserving $O(HW)$ host output storage. The halo supplies neighboring context for boundary convolutions. The first $3\times3$ convolution and the 32 residual-block convolutions contribute 33 LR pixels of receptive-field radius. For the two upsampling convolutions and two output convolutions, the furthest contributing index is bounded by backtracking through PixelShuffle on the 1, 2 and 4 times finer grids: $1+2(16)+1+1/2+1/4+1/4=35$ LR pixels. The bilinear shortcut has smaller support. The configured 48-pixel halo exceeds this conservative bound; the numerical audit covers only two recorded input sizes. Outputs are clamped, rounded to uint8, and saved as PNG; the browser workbench provides a before/after slider, synchronized zoom/pan, side-by-side methods, and an optional matched HR reference.
 
@@ -49,7 +49,7 @@ Precision determines bytes per element. For full-image inference at fixed archit
 \subsection{Training versus inference}
 SRResNet training adds backward computation, parameter gradients, and Adam states to the generator forward pass. SRGAN training additionally runs D on real/generated patches, updates D, and propagates VGG and D input gradients to G. Frozen VGG weights save parameter updates but do not remove the feature computations or the SR branch's backward path. The face extension instead adds frozen FAN/VGG guidance and a frozen teacher for retention, with only G optimized. Saved activations, trainable/frozen weights, gradients, and optimizer states all contribute to training memory; their lifetimes and precision affect the peak.
 
-At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI 2D generator has 1,515,265 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. Discriminator counts for the Natural SRGAN training workload appear in Chapter~\ref{ch:natural}. Section~\ref{sec:runtime_results} reports measured costs.
+At batch one, the three Natural checkpoints share a generator with 1,517,571 parameters. The convolution-only counts are 10.39, 41.55, and 166.21 GMACs at $64\times64$, $128\times128$, and $256\times256$ LR. The MRI generator has 1,515,265 parameters and 10.31 GMACs at $64\times64$ LR. We use two FLOPs per MAC. Discriminator counts for the Natural SRGAN training workload appear in Chapter~\ref{ch:natural}. Section~\ref{sec:runtime_results} reports measured costs.
 
 \section{Inference latency and memory}
 \label{sec:runtime_results}
@@ -118,7 +118,7 @@ SRGAN-Face & Tiled (192/48) & $384\times512$ & $177.64 \pm 3.52$ & 183.70 & 631.
 \end{table}
 
 \subsection{End-to-end local service latency}
-We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on an RTX 4090 under Linux (Python 3.10.21, PyTorch 2.5.1+cu121, FP32). Natural workloads use the built-in $192\times128$ DIV2K 0518 crop; the MRI workload is the built-in $64\times64$ single-slice IXI T1 sample. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
+We additionally send actual image bytes to the running FastAPI service using its HTTP job endpoint, wait for completion by polling every 10\,ms, and download the entire resulting PNG. Each workload is repeated ten times after two warm-up requests, sequentially with one selected method per job, on an RTX 4090 under Linux (Python 3.10.21, PyTorch 2.5.1+cu121, FP32). Natural workloads use the built-in $192\times128$ DIV2K 0518 crop; the MRI workload is the built-in $64\times64$ IXI T1 sample. All downloads returned the expected $\times4$ dimensions. The API timing includes upload, file decoding, job dispatch, application runner, PNG encoding and the HTTP download; it excludes cold checkpoint loading and browser rendering. The runner column is the service's own measured processing time before PNG saving, rounded to milliseconds.
 
 \begin{table}[htbp]
 \centering\small
@@ -131,18 +131,18 @@ Method & LR size & Runner median & API median & API range \\
 SRResNet & $192\times128$ & 7.0 & 99.46 & 98.86--102.84 \\
 SRGAN & $192\times128$ & 7.0 & 144.33 & 143.85--147.59 \\
 SRGAN-Face & $192\times128$ & 7.0 & 143.49 & 143.30--144.79 \\
-SRResNet-MRI (2D) & $64\times64$ & 2.0 & 25.69 & 25.46--26.38 \\
-SRGAN-MRI (2D) & $64\times64$ & 2.0 & 24.44 & 24.13--52.39 \\
+SRResNet-MRI & $64\times64$ & 2.0 & 25.69 & 25.46--26.38 \\
+SRGAN-MRI & $64\times64$ & 2.0 & 24.44 & 24.13--52.39 \\
 \bottomrule
 \end{tabular}
 \end{table}
-A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the single-slice MRI workloads.
+A separate single-thread CPU run of SRResNet-MRI on the $64\times64$ IXI019 sample took 158.19 ms median and 164.23 ms at the 95th percentile across 30 calls after five warm-ups (Core i9-13900K, PyTorch 2.5.1, FP32). This includes input conversion and output rounding and excludes HTTP, PNG encoding and model loading. The API table also includes the MRI workloads.
 
 For the API measurements, the additional time reflects the full request pipeline and polling, not only GPU computation. These measurements are for a local, serial, already-warmed service; they do not characterize multi-user load or cold-start delays. The raw repeat measurements are retained in Appendix~\ref{app:repro}'s evidence sources.
 
 \section{Choosing a method in the application}
 
-Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI 2D is the MRI default because it achieves the highest IXI FG-ROI PSNR and SSIM among the single-slice Bicubic-input methods (26.16\,dB and 0.8421; Section~\ref{sec:mri_results}). SRGAN-MRI offers an optional feature-similarity-oriented comparison.
+Table~\ref{tab:selection_summary} connects measured results to the options in each domain. SRResNet-MRI is the MRI default because it achieves the highest IXI FG-ROI PSNR and SSIM among the Bicubic-input methods (26.16\,dB and 0.8421; Section~\ref{sec:mri_results}). SRGAN-MRI offers an optional feature-similarity-oriented comparison.
 
 \begin{center}\small
 \captionof{table}{Model choices for the application and observations under the evaluated protocols.}
@@ -155,7 +155,7 @@ Bicubic & CPU interpolation & Higher LPIPS in our paired comparisons & Conventio
 SRResNet & Highest DIV2K PSNR and SSIM & Higher DIV2K LPIPS than SRGAN & Natural images prioritizing paired fidelity \\
 SRGAN & Lowest DIV2K LPIPS & Lower PSNR and SSIM than SRResNet & Natural images prioritizing apparent texture \\
 \Gface & Lower mean FFHQ NME than SRGAN & Higher mean face LPIPS than SRGAN & Aligned portraits where landmark agreement is a priority \\
-SRResNet-MRI 2D & Highest IXI FG-ROI PSNR and SSIM among Bicubic-input methods; lowest HFEN & Higher DISTS and LPIPS than SRGAN-MRI & Single-slice MRI research visualization prioritizing paired reconstruction fidelity \\
+SRResNet-MRI & Highest IXI FG-ROI PSNR and SSIM among Bicubic-input methods; lowest HFEN & Higher DISTS and LPIPS than SRGAN-MRI & MRI research visualization prioritizing paired reconstruction fidelity \\
 SRGAN-MRI & Lowest IXI DISTS and LPIPS; 24.44\,ms API median & Lower mean FG-ROI PSNR ($-1.06$\,dB) and SSIM ($-0.0418$) than SRResNet-MRI & MRI research visualization prioritizing perceptual feature similarity and apparent detail \\
 \bottomrule
 \end{tabularx}

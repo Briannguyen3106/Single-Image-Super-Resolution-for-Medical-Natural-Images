@@ -28,12 +28,12 @@ We deliver a local $\times4$ web service for the IT3320E Application Track. \tex
 \label{fig:application_overview}
 \end{minipage}\par\medskip
 
-To guide model selection, we evaluate reconstruction gains over Bicubic (DIV2K and IXI T1), the fidelity--feature-similarity trade-off of adversarial training, portrait adaptation (FFHQ128 and DIV2K), and the value of MRI-domain training for single-slice reconstruction. We also measure processing cost and local upload-to-download response time.
+To guide model selection, we evaluate reconstruction gains over Bicubic (DIV2K and IXI T1), the fidelity--feature-similarity trade-off of adversarial training, portrait adaptation (FFHQ128 and DIV2K), and the value of MRI-domain training for single-image MRI reconstruction. We also measure processing cost and local upload-to-download response time.
 
 \section{Project contributions}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
 \item \textbf{Local application.} Four generators and Bicubic, with latency, memory, and tiled-output measurements.
 \item \textbf{Natural images.} Modified SRResNet and an initialized SRGAN trained with pixel, VGG-feature, and adversarial losses.
 \item \textbf{Face adaptation.} A 50k landmark-guided fine-tune, compared with SRResNet and a no-heatmap control.
-\item \textbf{2D brain MRI.} A single-slice frequency-aware model evaluated with zero-shot baselines on patient-disjoint, multi-site IXI T1 data.
+\item \textbf{Brain MRI.} A single-image frequency-aware model evaluated with zero-shot baselines on patient-disjoint, multi-site IXI T1 data.
 \end{enumerate}

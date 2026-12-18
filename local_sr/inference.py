@@ -40,7 +40,7 @@ MODEL_SPECS = {
         "run_id": "45341c03c2e84c50ca440e91",
     },
     "srresnet_mri_2d": {
-        "label": "SRResNet-MRI 2D",
+        "label": "SRResNet-MRI",
         "checkpoint": MODELS_DIR / "srresnet_mri_2d.pt",
         "step": 60000,
         "kind": "mri_msrresnet_ixi_t1_v1_inference",
@@ -49,7 +49,7 @@ MODEL_SPECS = {
         "mri_2d": True,
     },
     "srgan_mri_2d": {
-        "label": "SRGAN-MRI 2D",
+        "label": "SRGAN-MRI",
         "checkpoint": MODELS_DIR / "srgan_mri_2d.pt",
         "step": 15000,
         "kind": "mri_srgan2d_ixi_t1_v1_inference",

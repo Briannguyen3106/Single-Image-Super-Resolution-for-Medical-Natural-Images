@@ -26,7 +26,7 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 - Artifacts: [final_report.json](../submission/results/face50k/final_report.json), [face_ablation/summary.json](../submission/results/face_ablation/summary.json).
 - Ablation script: [tools/run_face_ablation.py](../tools/run_face_ablation.py).
 
-## 3. Brain MRI Single-Slice Track (IXI T1 Held-Out Test, 60 Patients / 7,059 Slices)
+## 3. Brain MRI Track (IXI T1 Held-Out Test, 60 Patients / 7,059 Slices)
 
 | Method | PSNR_roi (dB) ↑ | PSNR_full ↑ | SSIM_roi ↑ | DISTS ↓ | HFEN_full ↓ | FSIM ↑ | LPIPS ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -34,8 +34,8 @@ Full quantitative results, 95% confidence intervals, visual comparisons, and ben
 | k-Space Zero-Fill (1/4) | 23.84 | 24.97 | 0.6867 | 0.2244 | 0.6283 | 0.8227 | 0.2972 |
 | SRResNet-DIV2K (0-shot) | 25.43 | 26.70 | 0.8120 | 0.1910 | 0.4746 | 0.8639 | 0.1817 |
 | SRGAN-DIV2K (0-shot) | 23.18 | 24.45 | 0.7285 | 0.1589 | 0.5875 | 0.8536 | 0.1127 |
-| **SRResNet-MRI (2D, 60k)** | **26.16** | **27.43** | **0.8421** | 0.1706 | **0.4347** | **0.8940** | 0.1615 |
-| SRGAN-MRI (2D, 15k) | 25.10 | 26.36 | 0.8003 | **0.1013** | 0.4784 | 0.8926 | **0.0694** |
+| **SRResNet-MRI (60k)** | **26.16** | **27.43** | **0.8421** | 0.1706 | **0.4347** | **0.8940** | 0.1615 |
+| SRGAN-MRI (15k) | 25.10 | 26.36 | 0.8003 | **0.1013** | 0.4784 | 0.8926 | **0.0694** |
 
 - 95% subject-bootstrap interval for SRResNet-MRI PSNR_roi: [25.74, 26.61] dB.
 - SRGAN-MRI intervals: PSNR_roi [24.69, 25.55] dB, SSIM_roi [0.7927, 0.8087], DISTS [0.0995, 0.1032], LPIPS [0.0669, 0.0719].
