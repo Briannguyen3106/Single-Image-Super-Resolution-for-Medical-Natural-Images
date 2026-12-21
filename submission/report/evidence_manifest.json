@@ -445,7 +445,7 @@
     },
     {
       "path": "submission/results/mri/deployed/deployed_summary.json",
-      "sha256": "26d6acbf80702eedb55cabd04f0dd6b357bea4e2561a1bbf06369750faa21910"
+      "sha256": "982538b7976deeda5d6f65789d47f4afe0344d3081a24dd0d21a1a26dd137b40"
     },
     {
       "path": "submission/results/mri/deployed/mri_2d_examples.png",
@@ -469,7 +469,7 @@
     },
     {
       "path": "submission/results/mri/srgan_2d/summary.json",
-      "sha256": "7d378c91ab04bbc2436228e26a343aa2e59d5f6e7a3b1c3711ff6a5201537e74"
+      "sha256": "c5b248e25fb35fcc00d221b12aa95e167814c146b6b10bf8bce25f3543737f4c"
     },
     {
       "path": "submission/results/mri/srresnet_2d/config.json",
@@ -505,7 +505,7 @@
     },
     {
       "path": "submission/results/mri/srresnet_2d/summary.json",
-      "sha256": "a97d87e8af1030517fba8dffaba5d469ace31f3a9e044d30076f4ddb0456c50a"
+      "sha256": "de89922966943181e7583f1f4cca905b9d5ab860ef807fe1d3405ab224ad578a"
     },
     {
       "path": "submission/results/mri/srresnet_2d/train_losses.jsonl",
@@ -649,7 +649,7 @@
     },
     {
       "path": "tools/render_mri_figures.py",
-      "sha256": "8819dde90001075ad553a09afa096ad1f9c5b598d7fcb1669ef047e5c7ebef7d"
+      "sha256": "09bca59d8c7f2d6dba0ceaf5c09bd82f66d21733d44c889d6eac0258a34ff1f1"
     },
     {
       "path": "tools/run_face_ablation.py",
@@ -809,7 +809,7 @@
     },
     {
       "path": "training/mri_sr/train_srgan.py",
-      "sha256": "b42a40c11a294afa76f4cd3f9779e22121e7086b8b36497a286959af5ecb4123"
+      "sha256": "7894f2721f06df5c244da7ccaea9217f32106aaf7b657d1b61d587c9abc2f748"
     },
     {
       "path": "training/mri_sr/train_srresnet.py",
@@ -919,11 +919,11 @@
     },
     {
       "name": "mri_ixi_comparison.png",
-      "sha256": "a0cf971c726853df13872ed332cdcda70a49fca8b9e3d009555585ab195f8c2d"
+      "sha256": "4910a54a8ef94857a43af957e86e8bd5d6ea8b65dc5dfb1a0f48ae044417ef37"
     },
     {
       "name": "mri_ixi_sites_zoom.png",
-      "sha256": "02c19855942fb1e49712bbfba833caae5340504178a333353da45f99d5956fa0"
+      "sha256": "3bfe8da766999e80b94f077b815d1694b10dbe18b681e16fae34967ff884be53"
     },
     {
       "name": "mri_srgan_2d_training_curves.png",

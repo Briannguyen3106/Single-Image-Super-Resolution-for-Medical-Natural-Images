@@ -1,5 +1,5 @@
 {
-  "protocol": "Single-slice 2D SRResNet-MRI on 60 held-out IXI T1 test subjects (7059 slices), Bicubic x4 LR, subject-macro aggregation; 1000-resample subject bootstrap 95% CIs.",
+  "protocol": "SRResNet-MRI on 60 held-out IXI T1 test subjects (7059 slices), Bicubic x4 LR, subject-macro aggregation; 1000-resample subject bootstrap 95% CIs.",
   "method": "srresnet_mri_2d",
   "checkpoint": "models/srresnet_mri_2d.pt",
   "step": 60000,

@@ -179,7 +179,7 @@ def main() -> None:
         ("bicubic", "Bicubic x4"),
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
         ("srgan_div2k", "SRGAN-DIV2K\n(Zero-Shot)"),
-        ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
+        ("srresnet_mri", "SRResNet-MRI\n(60k)"),
         *([("srgan_mri", gan_label)] if m_mri_gan is not None else []),
     ]
 
@@ -251,7 +251,7 @@ def main() -> None:
         ("full", "Full Slice\n(+ Zoom Box)"),
         ("bicubic", "Bicubic x4"),
         ("srresnet_div2k", "SRResNet-DIV2K\n(Zero-Shot)"),
-        ("srresnet_mri", "SRResNet-MRI\n(2D, 60k)"),
+        ("srresnet_mri", "SRResNet-MRI\n(60k)"),
         *([("srgan_mri", gan_label)] if m_mri_gan is not None else []),
         ("hr", "Ground Truth\n(IXI T1 HR)"),
     ]

@@ -8,7 +8,7 @@ Mở [report.pdf](report.pdf) hoặc xem [main.tex](main.tex) và các chương 
 | 2 | Công trình liên quan về tái tạo, texture, ảnh mặt và MRI |
 | 3 | Phát biểu bài toán và nguyên tắc đánh giá chung |
 | 4 | Natural Images, từ DIV2K và thiết kế SRResNet/SRGAN đến đánh giá FFHQ và giới hạn |
-| 5 | Brain MRI, từ IXI T1 và thiết kế 2D đến kết quả và giới hạn |
+| 5 | Brain MRI, từ IXI T1 đến kết quả và giới hạn |
 | 6 | Luồng dùng web, chi phí tính toán, latency và bộ nhớ |
 | 7 | Kết luận và hướng mở rộng |
 

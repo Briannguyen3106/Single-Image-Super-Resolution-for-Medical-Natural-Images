@@ -1,6 +1,6 @@
 {
-  "protocol": "Subject-macro IXI T1 test results. Single-slice 2D SRGAN-MRI at selected step.",
-  "method": "SRGAN-MRI (2D)",
+  "protocol": "Subject-macro IXI T1 test results. SRGAN-MRI at selected step.",
+  "method": "SRGAN-MRI",
   "checkpoint": "models/srgan_mri_2d.pt",
   "step": 15000,
   "subject_macro": {

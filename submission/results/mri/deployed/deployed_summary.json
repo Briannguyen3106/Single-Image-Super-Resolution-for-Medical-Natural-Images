@@ -1,5 +1,5 @@
 {
-  "protocol": "Same 60 IXI held-out subjects, 7059 Bicubic LR slices, subject-macro aggregation. FP32, inputs and predictions quantized to uint8-equivalent values to model grayscale PNG uploads/exports; HR stays original normalized reference. Bicubic uses the evaluation pipeline, not the Pillow web baseline. This is batched offline evaluation of the deployed single-slice input, not exact HTTP output or latency.",
+  "protocol": "Same 60 IXI held-out subjects, 7059 Bicubic LR slices, subject-macro aggregation. FP32, inputs and predictions quantized to uint8-equivalent values to model grayscale PNG uploads/exports; HR stays original normalized reference. Bicubic uses the evaluation pipeline, not the Pillow web baseline. This is batched offline evaluation of the deployed image input, not exact HTTP output or latency.",
   "checkpoint": {
     "path": "models/srresnet_mri_2d.pt",
     "sha256": "e80e496d7ab50e98db5c5ce53ddfb1f00693ed1ded9013d428f59cf43b56dd41",

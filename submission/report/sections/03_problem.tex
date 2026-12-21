@@ -9,7 +9,7 @@ Let $x\in[0,1]^{C_{\mathrm{in}}\times H\times W}$ be a low-resolution (LR) input
 \hat y = G_\theta(x),\qquad \hat y\in\mathbb{R}^{C_{\mathrm{out}}\times4H\times4W}.
 \label{eq:mapping}
 \end{equation}
-Natural RGB uses $(C_{\mathrm{in}},C_{\mathrm{out}})=(3,3)$ (color channels); 2D MRI uses $(1,1)$ (a single grayscale slice). The MRI application accepts one slice per request.
+Natural RGB uses $(C_{\mathrm{in}},C_{\mathrm{out}})=(3,3)$ (color channels); MRI uses $(1,1)$ (a single grayscale slice). The MRI application accepts one slice per request.
 
 The output is clamped to $[0,1]$ for evaluation and export. With paired data $\mathcal D_{\mathrm{train}}$, reconstruction training solves
 \begin{equation}
